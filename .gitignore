@@ -1,0 +1,31 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.coverage
+htmlcov/
+
+# Django
+staticfiles/
+media/
+*.log
+*.sqlite3
+
+# Database dumps
+*.sql
+*.dump
+
+# Editors, OS and local tool settings
+.vscode/
+.idea/
+.DS_Store
+.claude/settings.local.json
+
+# Leftover root-owned folder from a removed app
+backend/ignore/
