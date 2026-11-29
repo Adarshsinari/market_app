@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user authentication, tenant middleware and the profile endpoint. Products, the admin portal and the frontend do not exist yet.
+Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user and store admin authentication, tenant middleware, both profile endpoints and the catalog tables. Product APIs, the rest of the admin portal and the frontend do not exist yet.
 
 Login is email OTP only. Do not add passwords.
 
@@ -29,20 +29,32 @@ DB_HOST=localhost DB_PORT=5444 ../venv/bin/python manage.py test
 
 - `settings.py` loads `backend/.env` and then the root `.env`; variables already set in the shell win. Do not `source` the env file, as `SECRET_KEY` contains shell metacharacters.
 - The host venv is Python 3.10 and its package versions can differ from `requirements.txt`; the Docker image is Python 3.13.
-- No linter or formatter is configured. Tests live in `users/tests.py` and `user_authentication/tests.py`.
+- No linter or formatter is configured. Tests live in `tests.py` in `users`, `user_authentication`, `store_admins` and `catalog`.
 
 ## Architecture
 
 ### Tenancy
 
-`clients.middleware.TenantMiddleware` sets `request.client` on every request. **`Client` id=1 (which must be `active`) is hardcoded on purpose**: there is not yet enough setup (domains) to tell tenants apart. Keep it until asked to enable the commented-out `Host` header lookup. Without that row every request returns 404 "Unknown tenant". No migration or fixture creates it, so a fresh database (including a test database) needs it inserted.
+`clients.middleware.TenantMiddleware` sets `request.client` on every request. **`Client` id=1 (which must be `ACTIVE`) is hardcoded on purpose**: there is not yet enough setup (domains) to tell tenants apart. Keep it until asked to enable the commented-out `Host` header lookup. Without that row every request returns 404 "Unknown tenant". No migration or fixture creates it, so a fresh database (including a test database) needs it inserted.
 
 Tenant data is isolated only by filtering on the client in each query. `User` is unique per client on email and on phone number, and needs at least one of the two.
 
 ### Two user domains
 
 - End users: `users` + `user_authentication`, mounted at `/api/users/` and `/api/auth/` in `marketapp/urls.py`.
-- Store admins (admin portal): `store_admins`. Unfinished: only the `StoreAdmin` model, its migration and an update serializer exist; there are no routes, views or admin login.
+- Store admins (admin portal): `store_admins`, mounted at `/api/admin/`. Only login and `GET me/` exist (`StoreAdminUpdateSerializer` is not used yet). Create a store's first owner with:
+
+```bash
+docker compose exec backend python manage.py create_store_admin --client 1 --email owner@example.com --name "Owner"
+```
+
+### Catalog
+
+`catalog` has models only: `Category`, `Product`, `ProductVariant`, `ProductImage`.
+
+- Each store manages its own categories, nested through `parent`, at most 3 levels (`MAX_CATEGORY_DEPTH`). A product has exactly one category.
+- Price and whole-unit stock live on `ProductVariant`, whose `options` JSON holds choices such as size and color. Every sellable product needs at least one variant (`{}` if it has no options); nothing enforces this yet. Option values are not normalised.
+- Same-store, depth and loop rules are in the models' `clean()`, which only `full_clean()` runs. Code that writes catalog rows must call it.
 
 ### Authentication
 
@@ -52,6 +64,9 @@ Tenant data is isolated only by filtering on the client in each query. `User` is
 - Layering: views validate with serializers and call `LoginOTPService` or `TokenService` (`services.py`). Services signal user errors with `AuthError` (views map it to 400) or DRF `AuthenticationFailed`. Public views extend `PublicAPIView`.
 - Access tokens are HS256 JWTs (`tokens.py`). Refresh tokens are opaque random strings stored only as SHA-256 hashes. OTPs are stored hashed with Django's password hashers, expire after 5 minutes, are single use and allow 5 attempts. A new OTP cannot be requested while an unused one is unexpired, which also caps guessing.
 - `LoginOTPService.verify` raises after its transaction block so that failed attempt counts are committed.
+- Store admins share this flow and its tables. `StoreAdminLoginOTPService`, `StoreAdminTokenService` and `StoreAdminJWTAuthentication` subclass the customer classes and set which account they serve. `OtpVerification` and `RefreshToken` rows have exactly one of `user` or `store_admin`; every lookup must filter on the account so neither side can use the other's OTP or token. Access tokens carry `user_id` or `store_admin_id`.
+- Admin login differs on purpose: it never creates accounts, and its responses never reveal whether an email is an admin's (no "already sent", delivery or attempt-limit errors).
+- Admin endpoints extend `StoreAdminAPIView`, because the default authentication class only accepts customers. `OWNER` and `STAFF` roles exist but are not yet enforced.
 - `authentication.JWTAuthentication` is the DRF default and scopes the user lookup to active users of `request.client`. Protected views need `IsAuthenticated` (there is no project-wide default permission). 
 - `send-otp/` and `verify-otp/` are rate limited per IP (`DEFAULT_THROTTLE_RATES`, in-process cache). Tests clear the cache in `setUp`.
 - `DEBUG` and `ALLOWED_HOSTS` come from the environment and default to off and localhost.
@@ -59,6 +74,6 @@ Tenant data is isolated only by filtering on the client in each query. `User` is
 
 ### Model conventions
 
-Models set an explicit `db_table` and `db_column`. The tenant foreign key is always named `client` (column `client_id`). Status and purpose values are `TextChoices` on their model.
+Models set an explicit `db_table` and `db_column`. The tenant foreign key is always named `client` (column `client_id`). Status and purpose values are `TextChoices` on their model. Status values are uppercase (`ACTIVE`, `INACTIVE`).
 
 Imports are relative inside an app and absolute across apps.

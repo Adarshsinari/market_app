@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "users",
     "user_authentication",
     "store_admins",
+    "catalog",
 ]
 
 MIDDLEWARE = [

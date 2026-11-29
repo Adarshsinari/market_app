@@ -8,6 +8,13 @@ from .tokens import JWTService
 
 
 class JWTAuthentication(BaseAuthentication):
+    """
+    Authenticates customers. Subclasses set the class attributes to serve
+    another account type.
+    """
+
+    account_model = User
+    id_claim = "user_id"
 
     def authenticate_header(self, request):
         return "Bearer"
@@ -38,22 +45,22 @@ class JWTAuthentication(BaseAuthentication):
                 "Invalid or expired token."
             )
 
-        user_id = payload.get("user_id")
+        account_id = payload.get(self.id_claim)
 
-        if payload.get("type") != "access" or not user_id:
+        if payload.get("type") != "access" or not account_id:
             raise AuthenticationFailed(
                 "Invalid token payload."
             )
 
-        user = User.objects.filter(
-            id=user_id,
+        account = self.account_model.objects.filter(
+            id=account_id,
             client=request.client,
-            status=User.Status.ACTIVE,
+            status=self.account_model.Status.ACTIVE,
         ).first()
 
-        if not user:
+        if not account:
             raise AuthenticationFailed(
                 "User not found."
             )
 
-        return (user, token)
+        return (account, token)

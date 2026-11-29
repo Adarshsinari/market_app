@@ -12,10 +12,10 @@ class UserProfileViewTests(APITestCase):
         # TenantMiddleware currently resolves every request to Client id=1.
         self.client_obj = Client.objects.create(
             id=1, name="Acme", email="acme@example.com",
-            domain="acme.example.com", status="active",
+            domain="acme.example.com", status="ACTIVE",
         )
         self.user = User.objects.create(
-            client=self.client_obj, email="a@example.com", status="active",
+            client=self.client_obj, email="a@example.com", status="ACTIVE",
         )
         self.url = reverse("user-me")
 
@@ -29,7 +29,7 @@ class UserProfileViewTests(APITestCase):
 
     def test_inactive_user_is_rejected(self):
         self.authenticate()
-        User.objects.filter(id=self.user.id).update(status="inactive")
+        User.objects.filter(id=self.user.id).update(status="INACTIVE")
         self.assertEqual(self.client.get(self.url).status_code, 401)
 
     def test_patch_returns_and_stores_new_values(self):
@@ -48,7 +48,7 @@ class UserProfileViewTests(APITestCase):
     def test_duplicate_phone_number_is_rejected(self):
         User.objects.create(
             client=self.client_obj, email="b@example.com",
-            phone_number="12345", status="active",
+            phone_number="12345", status="ACTIVE",
         )
         self.authenticate()
         response = self.client.patch(

@@ -19,7 +19,7 @@ class AuthFlowTests(APITestCase):
         # TenantMiddleware currently resolves every request to Client id=1.
         Client.objects.create(
             id=1, name="Acme", email="acme@example.com",
-            domain="acme.example.com", status="active",
+            domain="acme.example.com", status="ACTIVE",
         )
 
     def post(self, name, data):
@@ -55,7 +55,7 @@ class AuthFlowTests(APITestCase):
         self.assertEqual(self.send().status_code, 200)
 
     def test_inactive_user_cannot_request_otp(self):
-        User.objects.create(client_id=1, email=self.email, status="inactive")
+        User.objects.create(client_id=1, email=self.email, status="INACTIVE")
         self.assertEqual(self.send().status_code, 400)
 
     def test_email_failure_hides_details_and_saves_nothing(self):
@@ -72,7 +72,7 @@ class AuthFlowTests(APITestCase):
         self.assertEqual(self.verify().status_code, 400)
 
     def test_user_without_otp_is_rejected(self):
-        User.objects.create(client_id=1, email=self.email, status="active")
+        User.objects.create(client_id=1, email=self.email, status="ACTIVE")
         self.assertEqual(self.verify().status_code, 400)
 
     def test_used_otp_is_rejected(self):
@@ -119,12 +119,12 @@ class AuthFlowTests(APITestCase):
 
     def test_inactive_user_cannot_refresh(self):
         token = self.login()["refresh_token"]
-        User.objects.update(status="inactive")
+        User.objects.update(status="INACTIVE")
         response = self.post("refresh-token", {"refresh_token": token})
         self.assertEqual(response.status_code, 401)
 
     def test_inactive_tenant_is_rejected(self):
-        Client.objects.update(status="inactive")
+        Client.objects.update(status="INACTIVE")
         self.assertEqual(self.send().status_code, 404)
 
     def test_send_otp_is_rate_limited(self):

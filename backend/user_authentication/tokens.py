@@ -10,15 +10,16 @@ from django.conf import settings
 class JWTService:
 
     @staticmethod
-    def generate_access_token(user):
+    def generate_access_token(account, id_claim="user_id"):
+        """id_claim names the account type: "user_id" or "store_admin_id"."""
 
         now = datetime.now(timezone.utc)
 
         payload = {
             "type": "access",
-            "user_id": user.id,
-            "client_id": user.client_id,
-            "email": user.email,
+            id_claim: account.id,
+            "client_id": account.client_id,
+            "email": account.email,
             "iat": now,
             "exp": now + timedelta(
                 minutes=settings.JWT_ACCESS_TOKEN_LIFETIME

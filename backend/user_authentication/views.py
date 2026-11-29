@@ -83,7 +83,7 @@ class VerifyOTPView(PublicAPIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        user = result["user"]
+        user = result["account"]
 
         return Response(
             {
@@ -98,18 +98,24 @@ class VerifyOTPView(PublicAPIView):
 class RefreshTokenView(PublicAPIView):
     """POST /api/auth/refresh/"""
 
+    token_service = TokenService
+
     def post(self, request):
         data = self.validate(RefreshTokenSerializer)
 
-        return Response(TokenService.refresh(data["refresh_token"], request.client))
+        return Response(
+            self.token_service.refresh(data["refresh_token"], request.client)
+        )
 
 
 class LogoutView(PublicAPIView):
     """POST /api/auth/logout/"""
 
+    token_service = TokenService
+
     def post(self, request):
         data = self.validate(RefreshTokenSerializer)
 
-        TokenService.revoke(data["refresh_token"], request.client)
+        self.token_service.revoke(data["refresh_token"], request.client)
 
         return Response({"message": "Logged out successfully."})

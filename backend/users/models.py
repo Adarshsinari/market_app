@@ -6,8 +6,8 @@ from clients.models import Client
 class User(models.Model):
 
     class Status(models.TextChoices):
-        ACTIVE = "active"
-        INACTIVE = "inactive"
+        ACTIVE = "ACTIVE"
+        INACTIVE = "INACTIVE"
 
     client = models.ForeignKey(
         Client,

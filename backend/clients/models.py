@@ -4,8 +4,8 @@ from django.db import models
 class Client(models.Model):
 
     class Status(models.TextChoices):
-        ACTIVE = "active"
-        INACTIVE = "inactive"
+        ACTIVE = "ACTIVE"
+        INACTIVE = "INACTIVE"
 
     name = models.CharField(max_length=300)
 
