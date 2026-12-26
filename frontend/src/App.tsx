@@ -1,8 +1,8 @@
 import { lazy, Suspense } from 'react'
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { Link, Route, Routes } from 'react-router-dom'
 
 import { StoreShell } from '@/components/store/StoreShell'
-import { AdminAuthLayout, RequireAuth } from '@/lib/auth'
+import { AdminAuthLayout, AdminHome, RequireAuth, RequireRole } from '@/lib/auth'
 import { RequireCustomer } from '@/lib/customerAuth'
 import { AddressesPage } from '@/pages/store/Addresses'
 import { CartPage } from '@/pages/store/Cart'
@@ -21,6 +21,8 @@ const ProductsPage = lazy(() => import('@/pages/Products').then((m) => ({ defaul
 const ProductCreatePage = lazy(() => import('@/pages/ProductForm').then((m) => ({ default: m.ProductCreatePage })))
 const AdminOrdersPage = lazy(() => import('@/pages/AdminOrders').then((m) => ({ default: m.AdminOrdersPage })))
 const AdminOrderDetailPage = lazy(() => import('@/pages/AdminOrders').then((m) => ({ default: m.AdminOrderDetailPage })))
+const ClientsPage = lazy(() => import('@/pages/Clients').then((m) => ({ default: m.ClientsPage })))
+const ClientDetailPage = lazy(() => import('@/pages/ClientDetail').then((m) => ({ default: m.ClientDetailPage })))
 const ProductEditPage = lazy(() => import('@/pages/ProductForm').then((m) => ({ default: m.ProductEditPage })))
 
 function NotFound() {
@@ -62,13 +64,15 @@ export default function App() {
           </RequireAuth>
         }
       >
-        <Route index element={<Navigate to="products" replace />} />
-        <Route path="products" element={<ProductsPage />} />
-        <Route path="products/new" element={<ProductCreatePage />} />
-        <Route path="products/:id" element={<ProductEditPage />} />
-        <Route path="categories" element={<CategoriesPage />} />
-        <Route path="orders" element={<AdminOrdersPage />} />
-        <Route path="orders/:number" element={<AdminOrderDetailPage />} />
+        <Route index element={<AdminHome />} />
+        <Route path="clients" element={<RequireRole role="SUPER_USER"><ClientsPage /></RequireRole>} />
+        <Route path="clients/:id" element={<RequireRole role="SUPER_USER"><ClientDetailPage /></RequireRole>} />
+        <Route path="products" element={<RequireRole role="ADMIN"><ProductsPage /></RequireRole>} />
+        <Route path="products/new" element={<RequireRole role="ADMIN"><ProductCreatePage /></RequireRole>} />
+        <Route path="products/:id" element={<RequireRole role="ADMIN"><ProductEditPage /></RequireRole>} />
+        <Route path="categories" element={<RequireRole role="ADMIN"><CategoriesPage /></RequireRole>} />
+        <Route path="orders" element={<RequireRole role="ADMIN"><AdminOrdersPage /></RequireRole>} />
+        <Route path="orders/:number" element={<RequireRole role="ADMIN"><AdminOrderDetailPage /></RequireRole>} />
       </Route>
       </Route>
       </Routes>

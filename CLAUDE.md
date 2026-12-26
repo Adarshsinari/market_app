@@ -35,22 +35,24 @@ DB_HOST=localhost DB_PORT=5444 ../venv/bin/python manage.py test
 
 ### Tenancy
 
-`clients.middleware.TenantMiddleware` sets `request.client` on every request. **`Client` id=1 (which must be `ACTIVE`) is hardcoded on purpose**: there is not yet enough setup (domains) to tell tenants apart. Keep it until asked to enable the commented-out `Host` header lookup. Without that row every request returns 404 "Unknown tenant". No migration or fixture creates it, so a fresh database (including a test database) needs it inserted.
+`clients.middleware.TenantMiddleware` sets `request.client` from the request's `Host` header (port ignored, lower case) by matching `Client.domain`; an unknown or `INACTIVE` domain returns 404 "Unknown tenant", so deactivating a client takes its store and admin login offline. There is no fixture: a fresh database (including a test database) needs `Client` rows whose `domain` matches the host (tests use `testserver` for id=1). In dev, point each domain at 127.0.0.1 in `/etc/hosts` and browse `http://<domain>:5173`.
 
 Tenant data is isolated only by filtering on the client in each query. `User` is unique per client on email and on phone number, and needs at least one of the two.
 
 ### Two user domains
 
 - End users: `users` + `user_authentication`, mounted at `/api/users/` and `/api/auth/` in `marketapp/urls.py`.
-- Store admins (admin portal): `store_admins`, mounted at `/api/admin/`. Only login, `GET me/` and the category APIs (below) exist (`StoreAdminUpdateSerializer` is not used yet). Create a store's first owner with:
+- Store admins (admin portal): `store_admins`, mounted at `/api/admin/`. Login, `GET me/` (either role), the store APIs below, and the clients API. There are exactly two roles: **`SUPER_USER`** (one in the whole system, a row on the platform client `PLATFORM_CLIENT_ID`, default 1, signing in on that client's domain) and **`ADMIN`** (exactly one per client). Both are enforced by DB constraints. `StoreAdminAPIView` (store data) allows only `ADMIN`; `SuperUserAPIView` allows only `SUPER_USER`, so neither role can reach the other's screens.
+- Clients API (super user only, `clients/`): `/api/admin/clients/` (GET with `q`, `status`; POST creates the client and its admin in one transaction), `<id>/` (GET, PATCH, DELETE = `INACTIVE`) and `<id>/activate/`. It returns client records, the admin and counts (products, orders, customers) only, never a client's own rows. The platform client cannot be deactivated.
 
 ```bash
-docker compose exec backend python manage.py create_store_admin --client 1 --email owner@example.com --name "Owner"
+docker compose exec backend python manage.py create_super_user --email root@example.com --name "Root"
+docker compose exec backend python manage.py create_store_admin --client 1 --email admin@example.com --name "Admin"
 ```
 
 ### Catalog
 
-`catalog` has `Category`, `Product`, `ProductVariant` and `ProductImage`. Admin APIs exist for categories (`/api/admin/categories/`, `<id>/`) and for products and variants (`/api/admin/products/`, `<id>/`, `<id>/variants/`, `<id>/variants/<id>/`), open to `OWNER` and `STAFF`. Images are managed under `/api/admin/products/<id>/images/` and `.../<image_id>/`. The public storefront API is under `/api/store/` (below).
+`catalog` has `Category`, `Product`, `ProductVariant` and `ProductImage`. Admin APIs exist for categories (`/api/admin/categories/`, `<id>/`) and for products and variants (`/api/admin/products/`, `<id>/`, `<id>/variants/`, `<id>/variants/<id>/`), for the client's `ADMIN`. Images are managed under `/api/admin/products/<id>/images/` and `.../<image_id>/`. The public storefront API is under `/api/store/` (below).
 
 - Views extend `StoreAdminAPIView`; writes go through `CategoryService`, `ProductService` or `VariantService` (`services.py`, `product_services.py`), which locks the store's row so concurrent requests cannot break the tree or duplicate a slug, then calls `full_clean()`. Input serializers check shape only.
 - A slug is generated from the name when omitted (numbered if taken) and does not change on rename.
@@ -99,7 +101,7 @@ Public, read-only, no login: `/api/store/` (store name), `categories/`, `product
 - `LoginOTPService.verify` raises after its transaction block so that failed attempt counts are committed.
 - Store admins share this flow and its tables. `StoreAdminLoginOTPService`, `StoreAdminTokenService` and `StoreAdminJWTAuthentication` subclass the customer classes and set which account they serve. `OtpVerification` and `RefreshToken` rows have exactly one of `user` or `store_admin`; every lookup must filter on the account so neither side can use the other's OTP or token. Access tokens carry `user_id` or `store_admin_id`.
 - Admin login differs on purpose: it never creates accounts, and its responses never reveal whether an email is an admin's (no "already sent", delivery or attempt-limit errors).
-- Admin endpoints extend `StoreAdminAPIView`, because the default authentication class only accepts customers. `OWNER` and `STAFF` roles exist but are not yet enforced.
+- Admin endpoints extend `StoreAdminAPIView`, because the default authentication class only accepts customers.
 - `authentication.JWTAuthentication` is the DRF default and scopes the user lookup to active users of `request.client`. Protected views need `IsAuthenticated` (there is no project-wide default permission). 
 - `send-otp/` and `verify-otp/` are rate limited per IP (`DEFAULT_THROTTLE_RATES`, in-process cache). Tests clear the cache in `setUp`.
 - `DEBUG` and `ALLOWED_HOSTS` come from the environment and default to off and localhost.

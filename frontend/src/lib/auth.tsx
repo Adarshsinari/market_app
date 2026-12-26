@@ -83,3 +83,19 @@ export function AdminAuthLayout() {
     </AuthProvider>
   )
 }
+
+/** Keeps an account out of the screens of the other role. */
+export function RequireRole({ role, children }: { role: Admin['role']; children: ReactNode }) {
+  const { admin } = useAuth()
+
+  if (admin?.role !== role) return <Navigate to="/admin" replace />
+
+  return children
+}
+
+/** The first screen after sign in depends on the role. */
+export function AdminHome() {
+  const { admin } = useAuth()
+
+  return <Navigate to={admin?.role === 'SUPER_USER' ? 'clients' : 'products'} replace />
+}

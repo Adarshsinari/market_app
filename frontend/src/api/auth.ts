@@ -1,6 +1,6 @@
 import { request, type Tokens } from '@/lib/api'
 
-export type Admin = { id: number; name: string; email: string; role: 'OWNER' | 'STAFF' }
+export type Admin = { id: number; name: string; email: string; role: 'SUPER_USER' | 'ADMIN' }
 
 export function sendOtp(email: string) {
   return request('/auth/send-otp/', { method: 'POST', body: { email }, auth: false })

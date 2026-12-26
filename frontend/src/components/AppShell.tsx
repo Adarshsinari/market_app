@@ -1,4 +1,4 @@
-import { LogOut, Package, ReceiptText, Tags } from 'lucide-react'
+import { Building2, LogOut, Package, ReceiptText, Tags } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 
 import { useAuth } from '@/lib/auth'
@@ -6,14 +6,17 @@ import { cn } from '@/lib/utils'
 
 import { Button } from './ui/button'
 
-const links = [
+const storeLinks = [
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
   { to: '/admin/orders', label: 'Orders', icon: ReceiptText },
 ]
 
+const superLinks = [{ to: '/admin/clients', label: 'Clients', icon: Building2 }]
+
 export function AppShell() {
   const { admin, signOut } = useAuth()
+  const links = admin?.role === 'SUPER_USER' ? superLinks : storeLinks
 
   return (
     <div className="flex min-h-screen">

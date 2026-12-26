@@ -11,6 +11,8 @@ export default defineConfig({
     alias: { '@': path.resolve(import.meta.dirname, './src') },
   },
   server: {
+    // Each client is reached on its own domain (see README); allow them all in dev.
+    allowedHosts: true,
     // The browser sees a single origin, so the API needs no CORS setup.
     proxy: {
       '/api': 'http://localhost:8787',

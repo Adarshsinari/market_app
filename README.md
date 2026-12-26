@@ -43,19 +43,22 @@ This starts PostgreSQL (published on host port 5444), runs `migrate`, then serve
 
 A fresh database needs two rows before anything works.
 
-**1. The tenant.** Every request is currently served as `Client` id=1, which must be `ACTIVE`. No migration creates it, and without it every request returns 404 "Unknown tenant".
+**1. The tenant.** Each client is reached by its own domain (the `Host` header must match `Client.domain` of an `ACTIVE` client, otherwise 404 "Unknown tenant"). No migration creates one:
 
 ```bash
 docker compose exec backend python manage.py shell -c "
 from clients.models import Client
-Client.objects.create(id=1, name='Demo Store', email='store@example.com', domain='localhost', status='ACTIVE')
+Client.objects.create(name='Demo Store', email='store@example.com', domain='demo.local', status='ACTIVE')
 "
 ```
 
-**2. A store admin.** Admin login never creates accounts, so create the first owner:
+For development, map each domain to this machine (`127.0.0.1 demo.local` in `/etc/hosts`) and open `http://demo.local:5173`. The super user signs in on the domain of the platform client (`PLATFORM_CLIENT_ID`, default 1).
+
+**2. Admins.** Admin login never creates accounts. Create the one super user (who adds clients and their admins in the portal under Clients), and, for a client made by hand, its one admin:
 
 ```bash
-docker compose exec backend python manage.py create_store_admin --client 1 --email owner@example.com --name "Owner"
+docker compose exec backend python manage.py create_super_user --email root@example.com --name "Root"
+docker compose exec backend python manage.py create_store_admin --client 1 --email admin@example.com --name "Admin"
 ```
 
 ## Try the API
@@ -119,6 +122,6 @@ All code is in `backend/`; the Django project is `marketapp/`.
 - `clients`: the tenant model and `TenantMiddleware`
 - `users`: end-user model and profile endpoint
 - `user_authentication`: OTP login, JWT access tokens and refresh tokens
-- `store_admins`: admin accounts, admin login, profile and the `create_store_admin` command
+- `store_admins`: admin accounts (roles `SUPER_USER` and `ADMIN`), admin login, profile and the `create_super_user` and `create_store_admin` commands
 - `catalog`: categories, products, variants and images (images are uploaded files stored in `backend/media/`; Django serves them at `/media/` only when `DEBUG=true`)
 - `frontend/`: the storefront and the admin portal (see above)
