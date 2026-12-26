@@ -21,6 +21,7 @@ const ProductsPage = lazy(() => import('@/pages/Products').then((m) => ({ defaul
 const ProductCreatePage = lazy(() => import('@/pages/ProductForm').then((m) => ({ default: m.ProductCreatePage })))
 const AdminOrdersPage = lazy(() => import('@/pages/AdminOrders').then((m) => ({ default: m.AdminOrdersPage })))
 const AdminOrderDetailPage = lazy(() => import('@/pages/AdminOrders').then((m) => ({ default: m.AdminOrderDetailPage })))
+const DashboardPage = lazy(() => import('@/pages/Dashboard').then((m) => ({ default: m.DashboardPage })))
 const ClientsPage = lazy(() => import('@/pages/Clients').then((m) => ({ default: m.ClientsPage })))
 const ClientDetailPage = lazy(() => import('@/pages/ClientDetail').then((m) => ({ default: m.ClientDetailPage })))
 const ProductEditPage = lazy(() => import('@/pages/ProductForm').then((m) => ({ default: m.ProductEditPage })))
@@ -65,6 +66,7 @@ export default function App() {
         }
       >
         <Route index element={<AdminHome />} />
+        <Route path="dashboard" element={<DashboardPage />} />
         <Route path="clients" element={<RequireRole role="SUPER_USER"><ClientsPage /></RequireRole>} />
         <Route path="clients/:id" element={<RequireRole role="SUPER_USER"><ClientDetailPage /></RequireRole>} />
         <Route path="products" element={<RequireRole role="ADMIN"><ProductsPage /></RequireRole>} />

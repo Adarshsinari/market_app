@@ -93,9 +93,7 @@ export function RequireRole({ role, children }: { role: Admin['role']; children:
   return children
 }
 
-/** The first screen after sign in depends on the role. */
+/** The first screen after sign in. */
 export function AdminHome() {
-  const { admin } = useAuth()
-
-  return <Navigate to={admin?.role === 'SUPER_USER' ? 'clients' : 'products'} replace />
+  return <Navigate to="dashboard" replace />
 }

@@ -1,5 +1,6 @@
 from django.urls import path
 
+from .dashboard import DashboardView
 from .views import (
     StoreAdminLogoutView,
     StoreAdminProfileView,
@@ -33,5 +34,10 @@ urlpatterns = [
         "me/",
         StoreAdminProfileView.as_view(),
         name="admin-me",
+    ),
+    path(
+        "dashboard/",
+        DashboardView.as_view(),
+        name="admin-dashboard",
     ),
 ]
