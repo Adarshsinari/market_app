@@ -17,6 +17,12 @@ def product_image_path(image, filename):
     return f"products/{image.client_id}/{image.product_id}/{uuid.uuid4().hex}{extension}"
 
 
+def banner_image_path(banner, filename):
+    """banners/<store id>/<random name>.<original extension>"""
+
+    return f"banners/{banner.client_id}/{uuid.uuid4().hex}{Path(filename).suffix.lower()}"
+
+
 class Category(models.Model):
 
     class Status(models.TextChoices):
@@ -338,3 +344,62 @@ class ProductImage(models.Model):
 
     def __str__(self):
         return self.image.name
+
+
+
+class Banner(models.Model):
+    """A slide on the storefront's home page. Hiding one only marks it INACTIVE."""
+
+    class Status(models.TextChoices):
+        ACTIVE = "ACTIVE"
+        INACTIVE = "INACTIVE"
+
+    client = models.ForeignKey(
+        "clients.Client",
+        db_column="client_id",
+        on_delete=models.CASCADE,
+        related_name="banners",
+    )
+
+    title = models.CharField(max_length=120)
+
+    subtitle = models.CharField(max_length=300, blank=True)
+
+    button_label = models.CharField(max_length=40, blank=True)
+
+    # A path inside the store ("/c/shoes") or a full http(s) address. Blank for no link.
+    link = models.CharField(max_length=500, blank=True)
+
+    image = models.ImageField(upload_to=banner_image_path, max_length=500)
+
+    sort_order = models.PositiveIntegerField(default=0)
+
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.ACTIVE,
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "banners"
+
+    def clean(self):
+        link = self.link.strip()
+
+        inside_store = link.startswith("/") and not link.startswith("//")
+        outside = link.lower().startswith(("http://", "https://"))
+
+        if link and not (inside_store or outside):
+            raise ValidationError(
+                {"link": "Use a path such as /c/shoes or an address starting with http:// or https://."}
+            )
+
+        if self.button_label and not link:
+            raise ValidationError({"link": "Add a link for the button."})
+
+    def __str__(self):
+        return self.title

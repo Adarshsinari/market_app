@@ -9,6 +9,8 @@ import {
 } from '@/api/store'
 import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/input'
+import { HeroSlider } from '@/components/store/HeroSlider'
+import { LatestProducts } from '@/components/store/LatestProducts'
 import { ProductCard } from '@/components/store/ProductCard'
 import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -149,6 +151,9 @@ export function CatalogPage() {
 
   const notFound = products.error instanceof ApiError && products.error.status === 404
 
+  // The slider and the Latest row belong to the plain home page only.
+  const isHome = !slug && !q && offset === 0 && !minPrice && !maxPrice && !inStock
+
   const title = q ? `Results for “${q}”` : (category?.name ?? 'All products')
 
   return (
@@ -172,6 +177,12 @@ export function CatalogPage() {
       </nav>
 
       <div className="min-w-0 flex-1 space-y-4">
+        {isHome && (
+          <div className="space-y-6 pb-2">
+            <HeroSlider />
+            <LatestProducts />
+          </div>
+        )}
         {notFound ? (
           <div className="rounded-lg bg-white p-8 text-center">
             <p className="font-medium">This category does not exist.</p>
@@ -183,7 +194,7 @@ export function CatalogPage() {
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h1 className="text-2xl font-semibold">{title}</h1>
+                <h1 id="all" className="text-2xl font-semibold">{title}</h1>
                 {products.data && <p className="text-sm text-slate-500">{count} {count === 1 ? 'product' : 'products'}</p>}
               </div>
               <Select

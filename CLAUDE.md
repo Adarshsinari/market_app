@@ -67,10 +67,12 @@ docker compose exec backend python manage.py create_store_admin --client 1 --ema
 
 ### Storefront
 
-Public, read-only, no login: `/api/store/` (store name), `categories/`, `products/` (`category` slug, `q`, `ordering` = `newest|price_asc|price_desc|name`, `min_price`/`max_price` against the product's starting price, `in_stock`, `limit`/`offset`) and `products/<slug>/`. Views extend `PublicAPIView`; `StorefrontService` (`storefront_services.py`) holds the visibility rules and serializers in `storefront_serializers.py` expose only public fields (no status or stock counts, only `in_stock` and a `low_stock` flag on a variant when 5 or fewer are left, never the number).
+Public, read-only, no login: `/api/store/` (store name), `banners/` (the home page slides), `categories/`, `products/` (`category` slug, `q`, `ordering` = `newest|price_asc|price_desc|name`, `min_price`/`max_price` against the product's starting price, `in_stock`, `limit`/`offset`) and `products/<slug>/`. Views extend `PublicAPIView`; `StorefrontService` (`storefront_services.py`) holds the visibility rules and serializers in `storefront_serializers.py` expose only public fields (no status or stock counts, only `in_stock` and a `low_stock` flag on a variant when 5 or fewer are left, never the number).
 
 - A category is visible when it and all its ancestors are `ACTIVE`; a product is visible when it is `ACTIVE`, in a visible category and has at least one `ACTIVE` variant. Inactive variants and images are hidden. A category page includes its subcategories' products.
 - All prices are Indian rupees by design: there is no currency field or setting, and the API returns plain decimal strings. The frontend formats them with `formatPrice` in `src/lib/money.ts` (₹, Indian digit grouping). Do not add per-store currencies unless asked.
+
+- Banners: `catalog.Banner` (title, subtitle, button label, link, picture, order, status) are the store's home page slides, managed by the `ADMIN` at `/api/admin/banners/` and `<id>/` (multipart for the picture, `BannerService`, at most 10 `ACTIVE`; `DELETE` only hides it, `PATCH status` shows it again). A link is a path starting with `/` or an `http(s)://` address. The home page shows `HeroSlider` (autoplay pauses on hover and focus, and is off with reduced motion) and a Latest row (`LatestProducts`, the 4 newest) above the catalog, only when no category, search, filter or page offset is set.
 
 ### Orders
 

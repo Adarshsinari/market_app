@@ -1,0 +1,114 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+
+import { useStoreBanners, type StoreBanner } from '@/api/banners'
+import { cn } from '@/lib/utils'
+
+const INTERVAL_MS = 5000
+
+const buttonClass =
+  'mt-3 inline-flex h-9 items-center rounded-md bg-white px-4 text-sm font-medium text-slate-900 hover:bg-slate-200'
+
+function SlideButton({ banner }: { banner: StoreBanner }) {
+  if (!banner.link || !banner.button_label) return null
+
+  // A path stays inside the app; anything else is a full address.
+  return banner.link.startsWith('/') ? (
+    <Link to={banner.link} className={buttonClass} tabIndex={-1}>
+      {banner.button_label}
+    </Link>
+  ) : (
+    <a href={banner.link} className={buttonClass} tabIndex={-1} rel="noreferrer">
+      {banner.button_label}
+    </a>
+  )
+}
+
+/** The home page slides set by the store's admin. Shows nothing when there are none. */
+export function HeroSlider() {
+  const banners = useStoreBanners().data ?? []
+  const [index, setIndex] = useState(0)
+  const [paused, setPaused] = useState(false)
+
+  const count = banners.length
+  const current = Math.min(index, Math.max(count - 1, 0))
+  const reduceMotion =
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  useEffect(() => {
+    if (count < 2 || paused || reduceMotion) return
+
+    const timer = setInterval(() => setIndex((value) => (value + 1) % count), INTERVAL_MS)
+    return () => clearInterval(timer)
+  }, [count, paused, reduceMotion])
+
+  if (count === 0) return null
+
+  const go = (to: number) => setIndex((to + count) % count)
+
+  return (
+    <section
+      aria-roledescription="carousel"
+      aria-label="Offers"
+      className="relative overflow-hidden rounded-lg bg-slate-900"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
+      <div className="flex transition-transform duration-500" style={{ transform: `translateX(-${current * 100}%)` }}>
+        {banners.map((banner, position) => (
+          <div
+            key={banner.id}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${position + 1} of ${count}`}
+            aria-hidden={position !== current}
+            className="relative aspect-[16/6] min-w-full"
+          >
+            <img src={banner.image} alt="" className="size-full object-cover" />
+            <div className="absolute inset-0 flex flex-col justify-center bg-gradient-to-r from-black/60 to-transparent p-6 text-white sm:p-10">
+              <h2 className="max-w-md text-2xl font-semibold sm:text-4xl">{banner.title}</h2>
+              {banner.subtitle && <p className="mt-2 max-w-md text-sm sm:text-base">{banner.subtitle}</p>}
+              <div>{position === current && <SlideButton banner={banner} />}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {count > 1 && (
+        <>
+          <button
+            type="button"
+            aria-label="Previous slide"
+            onClick={() => go(current - 1)}
+            className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-white/80 p-1.5 hover:bg-white"
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            type="button"
+            aria-label="Next slide"
+            onClick={() => go(current + 1)}
+            className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-white/80 p-1.5 hover:bg-white"
+          >
+            <ChevronRight size={18} />
+          </button>
+          <div className="absolute inset-x-0 bottom-2 flex justify-center gap-2">
+            {banners.map((banner, position) => (
+              <button
+                key={banner.id}
+                type="button"
+                aria-label={`Go to slide ${position + 1}`}
+                aria-current={position === current}
+                onClick={() => go(position)}
+                className={cn('size-2.5 rounded-full', position === current ? 'bg-white' : 'bg-white/50')}
+              />
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}

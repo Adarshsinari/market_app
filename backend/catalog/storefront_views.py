@@ -3,6 +3,8 @@ from rest_framework.response import Response
 
 from user_authentication.views import PublicAPIView
 
+from .banner_serializers import StoreBannerSerializer
+from .banner_services import BannerService
 from .storefront_serializers import (
     StoreProductCardSerializer,
     StoreProductFilterSerializer,
@@ -26,6 +28,15 @@ class StoreInfoView(PublicAPIView):
                 "data": {"name": request.client.name},
             }
         )
+
+
+class StoreBannerListView(PublicAPIView):
+    """GET /api/store/banners/ — the home page slides, in order."""
+
+    def get(self, request):
+        banners = BannerService.active(request.client)
+
+        return Response({"data": StoreBannerSerializer(banners, many=True).data})
 
 
 class StoreCategoryListView(PublicAPIView):

@@ -141,6 +141,23 @@ class ProductFilterSerializer(serializers.Serializer):
     q = serializers.CharField(required=False)
 
 
+def check_image_file(value):
+    """Size and real format of an uploaded picture (also used for banners)."""
+
+    if value.size > MAX_IMAGE_BYTES:
+        raise serializers.ValidationError("Image must be 5 MB or smaller.")
+
+    # The decoded format counts, not the file name the client sent.
+    extension = IMAGE_FORMATS.get(value.image.format)
+
+    if not extension:
+        raise serializers.ValidationError("Image must be a JPEG, PNG or WebP file.")
+
+    value.name = f"image.{extension}"
+
+    return value
+
+
 class ImageUploadSerializer(serializers.Serializer):
     """Shape checks on the file itself. Rules about the product are in the service."""
 
@@ -156,19 +173,7 @@ class ImageUploadSerializer(serializers.Serializer):
     )
 
     def validate_image(self, value):
-
-        if value.size > MAX_IMAGE_BYTES:
-            raise serializers.ValidationError("Image must be 5 MB or smaller.")
-
-        # The decoded format counts, not the file name the client sent.
-        extension = IMAGE_FORMATS.get(value.image.format)
-
-        if not extension:
-            raise serializers.ValidationError("Image must be a JPEG, PNG or WebP file.")
-
-        value.name = f"image.{extension}"
-
-        return value
+        return check_image_file(value)
 
 
 class ImageUpdateSerializer(serializers.Serializer):
