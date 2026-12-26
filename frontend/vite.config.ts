@@ -15,9 +15,10 @@ export default defineConfig({
     allowedHosts: true,
     // The browser sees a single origin, so the API needs no CORS setup.
     proxy: {
-      '/api': 'http://localhost:8787',
+      // Keep the browser's Host header: the backend picks the store from it.
+      '/api': { target: 'http://localhost:8787', changeOrigin: false },
       // Uploaded product images.
-      '/media': 'http://localhost:8787',
+      '/media': { target: 'http://localhost:8787', changeOrigin: false },
     },
   },
 })
