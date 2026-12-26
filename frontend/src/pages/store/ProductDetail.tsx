@@ -30,6 +30,14 @@ function matches(variant: StoreVariant, selection: Selection) {
   return Object.entries(selection).every(([name, value]) => String(variant.options[name]) === value)
 }
 
+/** True when no in-stock variant has this value together with the other current choices. */
+function soldOut(variants: StoreVariant[], selection: Selection, name: string, value: string) {
+  const fits = variants.filter((variant) => matches(variant, { ...selection, [name]: value }))
+  const pool = fits.length > 0 ? fits : variants.filter((variant) => String(variant.options[name]) === value)
+
+  return !pool.some((variant) => variant.in_stock)
+}
+
 function firstChoice(variants: StoreVariant[]): Selection {
   const first = variants.find((variant) => variant.in_stock) ?? variants[0]
 
@@ -112,8 +120,13 @@ function ProductView({ product }: { product: StoreProduct }) {
 
       <div className="grid gap-8 md:grid-cols-2">
         <div className="space-y-3">
-          <div className="aspect-square overflow-hidden rounded-lg bg-slate-100">
+          <div className="relative aspect-square overflow-hidden rounded-lg bg-slate-100">
             {shown && <img src={shown.url} alt={product.name} className="size-full object-cover" />}
+            {!product.in_stock && (
+              <span className="absolute top-3 left-3 rounded bg-slate-900 px-2 py-1 text-sm font-medium text-white">
+                Out of stock
+              </span>
+            )}
           </div>
           {product.images.length > 1 && (
             <ul className="flex flex-wrap gap-2">
@@ -149,32 +162,51 @@ function ProductView({ product }: { product: StoreProduct }) {
             <fieldset key={name} className="space-y-2">
               <legend className="text-sm font-medium capitalize">{name}</legend>
               <div className="flex flex-wrap gap-2">
-                {values.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    aria-pressed={selection[name] === value}
-                    onClick={() => choose(name, value)}
-                    className={cn(
-                      'rounded-md border px-3 py-1 text-sm',
-                      selection[name] === value ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white hover:bg-slate-100',
-                    )}
-                  >
-                    {value}
-                  </button>
-                ))}
+                {values.map((value) => {
+                  const out = soldOut(product.variants, selection, name, value)
+
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={selection[name] === value}
+                      title={out ? 'Out of stock' : undefined}
+                      onClick={() => choose(name, value)}
+                      className={cn(
+                        'rounded-md border px-3 py-1 text-sm',
+                        selection[name] === value ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white hover:bg-slate-100',
+                        out && 'line-through opacity-60',
+                      )}
+                    >
+                      {value}
+                      {out && <span className="sr-only"> (out of stock)</span>}
+                    </button>
+                  )
+                })}
               </div>
             </fieldset>
           ))}
 
-          <p className={cn('text-sm font-medium', variant?.in_stock ? 'text-green-700' : 'text-slate-500')}>
-            {variant ? (variant.in_stock ? 'In stock' : 'Out of stock') : 'Choose an option'}
+          <p
+            className={cn(
+              'text-sm font-medium',
+              variant?.in_stock ? (variant.low_stock ? 'text-amber-700' : 'text-green-700') : 'text-red-600',
+            )}
+          >
+            {!variant
+              ? 'Choose an option'
+              : !variant.in_stock
+                ? 'Out of stock'
+                : variant.low_stock
+                  ? 'Only a few left'
+                  : 'In stock'}
           </p>
 
           <div className="flex items-center gap-3">
             <Select
               className="w-20"
               aria-label="Quantity"
+              disabled={!variant?.in_stock}
               value={quantity}
               onChange={(event) => setQuantity(Number(event.target.value))}
             >
@@ -193,7 +225,7 @@ function ProductView({ product }: { product: StoreProduct }) {
                 }
               }}
             >
-              Add to cart
+              {variant && !variant.in_stock ? 'Out of stock' : 'Add to cart'}
             </Button>
           </div>
           {added && (

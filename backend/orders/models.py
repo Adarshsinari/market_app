@@ -151,6 +151,10 @@ class OrderItem(models.Model):
 
     options = models.JSONField(default=dict, blank=True)
 
+    # Storage name of the picture shown at purchase. Product images are never
+    # deleted (only hidden), so it keeps working. Empty for no picture.
+    image = models.CharField(max_length=500, blank=True)
+
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
 
     quantity = models.PositiveIntegerField()

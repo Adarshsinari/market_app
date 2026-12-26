@@ -53,7 +53,7 @@ class StoreCategoryListView(PublicAPIView):
 
 
 class StoreProductListView(PublicAPIView):
-    """GET /api/store/products/?category=<slug>&q=&ordering=&limit=&offset="""
+    """GET /api/store/products/?category=<slug>&q=&ordering=&min_price=&max_price=&in_stock=&limit=&offset="""
 
     def get(self, request):
         filters = StoreProductFilterSerializer(data=request.query_params)
@@ -66,6 +66,9 @@ class StoreProductListView(PublicAPIView):
             category_slug=data.get("category"),
             q=data.get("q"),
             ordering=data["ordering"],
+            min_price=data.get("min_price"),
+            max_price=data.get("max_price"),
+            in_stock=data["in_stock"],
         )
 
         paginator = StorePagination()

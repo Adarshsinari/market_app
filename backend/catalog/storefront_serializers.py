@@ -2,6 +2,8 @@ from rest_framework import serializers
 
 from .models import ProductImage, ProductVariant
 
+LOW_STOCK = 5
+
 
 class StoreImageSerializer(serializers.ModelSerializer):
 
@@ -20,13 +22,18 @@ class StoreVariantSerializer(serializers.ModelSerializer):
     """The exact stock count stays private; customers only see whether it is available."""
 
     in_stock = serializers.SerializerMethodField()
+    low_stock = serializers.SerializerMethodField()
 
     class Meta:
         model = ProductVariant
-        fields = ["id", "sku", "options", "price", "compare_at_price", "in_stock"]
+        fields = ["id", "sku", "options", "price", "compare_at_price", "in_stock", "low_stock"]
 
     def get_in_stock(self, variant):
         return variant.stock_quantity > 0
+
+    def get_low_stock(self, variant):
+        # "Only a few left" without saying how many.
+        return 0 < variant.stock_quantity <= LOW_STOCK
 
 
 class StoreProductCardSerializer(serializers.Serializer):
@@ -69,3 +76,9 @@ class StoreProductFilterSerializer(serializers.Serializer):
         required=False,
         default="newest",
     )
+
+    min_price = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0, required=False)
+
+    max_price = serializers.DecimalField(max_digits=12, decimal_places=2, min_value=0, required=False)
+
+    in_stock = serializers.BooleanField(required=False, default=False)

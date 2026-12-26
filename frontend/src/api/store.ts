@@ -22,6 +22,7 @@ export type StoreVariant = {
   price: string
   compare_at_price: string | null
   in_stock: boolean
+  low_stock: boolean
 }
 
 export type StoreProduct = StoreProductCard & {
@@ -38,6 +39,9 @@ export type StoreProductFilters = {
   category?: string
   q?: string
   ordering: StoreOrdering
+  min_price?: string
+  max_price?: string
+  in_stock?: string
   limit: number
   offset: number
 }

@@ -1,3 +1,4 @@
+from django.core.files.storage import default_storage
 from rest_framework import serializers
 
 from users.validators import phone_validator, pincode_validator
@@ -6,7 +7,16 @@ from .models import Order, OrderItem
 from .services import MAX_LINES
 
 
+def image_url(name):
+    return default_storage.url(name) if name else None
+
+
 class OrderItemSerializer(serializers.ModelSerializer):
+
+    image = serializers.SerializerMethodField()
+
+    def get_image(self, item):
+        return image_url(item.image)
 
     class Meta:
         model = OrderItem
@@ -16,6 +26,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
             "product_name",
             "sku",
             "options",
+            "image",
             "unit_price",
             "quantity",
             "line_total",
@@ -57,6 +68,7 @@ class OrderSummarySerializer(serializers.ModelSerializer):
 
     reference = serializers.CharField(read_only=True)
     item_count = serializers.SerializerMethodField()
+    thumbnails = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -67,8 +79,15 @@ class OrderSummarySerializer(serializers.ModelSerializer):
             "payment_status",
             "total",
             "item_count",
+            "thumbnails",
             "created_at",
         ]
+
+    def get_thumbnails(self, order):
+        """Up to three different pictures from the order's items."""
+        names = list(dict.fromkeys(item.image for item in order.items.all() if item.image))
+
+        return [image_url(name) for name in names[:3]]
 
     def get_item_count(self, order):
         return sum(item.quantity for item in order.items.all())

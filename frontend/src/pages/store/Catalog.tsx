@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 
 import {
@@ -7,7 +8,7 @@ import {
   type StoreOrdering,
 } from '@/api/store'
 import { Button } from '@/components/ui/button'
-import { Select } from '@/components/ui/input'
+import { Input, Select } from '@/components/ui/input'
 import { ProductCard } from '@/components/store/ProductCard'
 import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -29,13 +30,23 @@ function findCategory(nodes: StoreCategory[], slug: string): StoreCategory | und
   }
 }
 
-function CategoryLinks({ nodes, current, depth = 0 }: { nodes: StoreCategory[]; current?: string; depth?: number }) {
+function CategoryLinks({
+  nodes,
+  current,
+  search,
+  depth = 0,
+}: {
+  nodes: StoreCategory[]
+  current?: string
+  search: string
+  depth?: number
+}) {
   return (
     <ul className="space-y-1">
       {nodes.map((node) => (
         <li key={node.id}>
           <Link
-            to={`/c/${node.slug}`}
+            to={`/c/${node.slug}${search}`}
             style={{ paddingLeft: 8 + depth * 12 }}
             className={cn(
               'block rounded py-1 pr-2 text-sm hover:bg-slate-200',
@@ -44,10 +55,58 @@ function CategoryLinks({ nodes, current, depth = 0 }: { nodes: StoreCategory[]; 
           >
             {node.name}
           </Link>
-          {node.children.length > 0 && <CategoryLinks nodes={node.children} current={current} depth={depth + 1} />}
+          {node.children.length > 0 && <CategoryLinks nodes={node.children} current={current} search={search} depth={depth + 1} />}
         </li>
       ))}
     </ul>
+  )
+}
+
+type FilterProps = {
+  minPrice: string
+  maxPrice: string
+  inStock: boolean
+  onChange: (changes: Record<string, string | null>) => void
+}
+
+/** Price range and stock filter. The range applies when the shopper presses Apply. */
+function Filters({ minPrice, maxPrice, inStock, onChange }: FilterProps) {
+  const [min, setMin] = useState(minPrice)
+  const [max, setMax] = useState(maxPrice)
+  const active = Boolean(minPrice || maxPrice || inStock)
+
+  return (
+    <form
+      aria-label="Filters"
+      className="mt-6 space-y-3 border-t border-slate-200 pt-4"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onChange({ min_price: min.trim() || null, max_price: max.trim() || null })
+      }}
+    >
+      <p className="text-sm font-medium">Price (₹)</p>
+      <div className="flex items-center gap-2">
+        <Input type="number" min={0} inputMode="decimal" placeholder="Min" aria-label="Minimum price" value={min} onChange={(event) => setMin(event.target.value)} />
+        <span className="text-slate-400">–</span>
+        <Input type="number" min={0} inputMode="decimal" placeholder="Max" aria-label="Maximum price" value={max} onChange={(event) => setMax(event.target.value)} />
+      </div>
+      <Button type="submit" variant="outline" size="sm" className="w-full">
+        Apply
+      </Button>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={inStock} onChange={(event) => onChange({ in_stock: event.target.checked ? 'true' : null })} />
+        In stock only
+      </label>
+      {active && (
+        <button
+          type="button"
+          className="text-sm underline"
+          onClick={() => onChange({ min_price: null, max_price: null, in_stock: null })}
+        >
+          Clear filters
+        </button>
+      )}
+    </form>
   )
 }
 
@@ -58,9 +117,23 @@ export function CatalogPage() {
   const q = params.get('q') ?? ''
   const ordering = (params.get('ordering') ?? 'newest') as StoreOrdering
   const offset = Math.max(0, Number(params.get('offset')) || 0)
+  const minPrice = params.get('min_price') ?? ''
+  const maxPrice = params.get('max_price') ?? ''
+  const inStock = params.get('in_stock') === 'true'
+  // Moving to another category keeps what is being searched for.
+  const search = q ? `?q=${encodeURIComponent(q)}` : ''
 
   const categories = useStoreCategories()
-  const products = useStoreProducts({ category: slug, q, ordering, limit: PAGE_SIZE, offset })
+  const products = useStoreProducts({
+    category: slug,
+    q,
+    ordering,
+    min_price: minPrice || undefined,
+    max_price: maxPrice || undefined,
+    in_stock: inStock ? 'true' : undefined,
+    limit: PAGE_SIZE,
+    offset,
+  })
 
   const category = slug && categories.data ? findCategory(categories.data, slug) : undefined
   const count = products.data?.count ?? 0
@@ -82,12 +155,20 @@ export function CatalogPage() {
     <div className="flex flex-col gap-6 md:flex-row">
       <nav aria-label="Categories" className="md:w-52 md:shrink-0">
         <Link
-          to="/"
+          to={`/${search}`}
           className={cn('mb-1 block rounded px-2 py-1 text-sm hover:bg-slate-200', !slug && 'bg-slate-200 font-medium')}
         >
           All products
         </Link>
-        {categories.data && <CategoryLinks nodes={categories.data} current={slug} />}
+        {categories.data && <CategoryLinks nodes={categories.data} current={slug} search={search} />}
+
+        <Filters
+          key={`${minPrice}-${maxPrice}`}
+          minPrice={minPrice}
+          maxPrice={maxPrice}
+          inStock={inStock}
+          onChange={(changes) => update({ ...changes, offset: null })}
+        />
       </nav>
 
       <div className="min-w-0 flex-1 space-y-4">

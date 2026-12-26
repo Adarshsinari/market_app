@@ -11,6 +11,7 @@ export type OrderItem = {
   product_name: string
   sku: string
   options: Record<string, string | number>
+  image: string | null
   unit_price: string
   quantity: number
   line_total: string
@@ -46,6 +47,7 @@ export type OrderSummary = {
   payment_status: 'UNPAID' | 'PAID'
   total: string
   item_count: number
+  thumbnails: string[]
   created_at: string
   customer_email?: string
   shipping_name?: string

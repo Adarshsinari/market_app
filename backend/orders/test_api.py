@@ -98,6 +98,25 @@ class CustomerOrderAPITests(OrderAPITestCase):
         self.shirt.refresh_from_db()
         self.assertEqual(self.shirt.stock_quantity, 3)
 
+    def test_items_keep_the_picture_shown_at_purchase(self):
+        ProductImage.objects.create(client=self.store, product=self.shirt.product, image="products/a.jpg", sort_order=0)
+        mine = ProductImage.objects.create(
+            client=self.store, product=self.shirt.product, variant=self.shirt,
+            image="products/mine.jpg", sort_order=1,
+        )
+        plain = self.variant("plain", "5.00")  # a product without any picture
+
+        order = self.make_order((self.shirt, 1), (plain, 1))
+        # Hiding or replacing the picture later does not change the order.
+        ProductImage.objects.update(status=ProductImage.Status.INACTIVE)
+
+        self.as_customer()
+        detail = self.client.get(reverse("store-order", args=[order["number"]])).data["data"]
+        listing = self.client.get(reverse("store-orders")).data["data"]
+
+        self.assertEqual([i["image"] for i in detail["items"]], [mine.image.url, None])
+        self.assertEqual(listing[0]["thumbnails"], [mine.image.url])
+
     def test_prices_sent_by_the_browser_are_ignored(self):
         self.as_customer()
 
@@ -165,7 +184,7 @@ class CustomerOrderAPITests(OrderAPITestCase):
         self.assertEqual([o["number"] for o in listing["data"]], [mine["number"]])
         self.assertEqual(listing["count"], 1)
         self.assertEqual(set(listing["data"][0]),
-                         {"number", "reference", "status", "payment_status", "total", "item_count", "created_at"})
+                         {"number", "reference", "status", "payment_status", "total", "item_count", "thumbnails", "created_at"})
         self.assertEqual(self.client.get(reverse("store-order", args=[mine["number"]])).status_code, 200)
         self.assertEqual(self.client.get(reverse("store-order", args=[theirs["number"]])).status_code, 404)
         self.assertEqual(self.client.post(reverse("store-order-cancel", args=[theirs["number"]])).status_code, 404)

@@ -1,6 +1,4 @@
-from django.db.models import Prefetch
-
-from catalog.models import Product, ProductImage, ProductVariant
+from catalog.models import Product, ProductVariant
 from catalog.storefront_services import StorefrontService
 
 from .services import MAX_QUANTITY
@@ -21,14 +19,7 @@ class CartService:
             variant.id: variant
             for variant in ProductVariant.objects
             .select_related("product")
-            .prefetch_related(
-                Prefetch(
-                    "product__images",
-                    queryset=ProductImage.objects
-                    .filter(status=ProductImage.Status.ACTIVE)
-                    .order_by("sort_order", "id"),
-                )
-            )
+            .prefetch_related(StorefrontService.variant_images())
             .filter(client=client, id__in=[line["variant_id"] for line in lines])
         }
 
@@ -49,9 +40,7 @@ class CartService:
                 result.append({"variant_id": line["variant_id"], "available": False})
                 continue
 
-            images = list(variant.product.images.all())
-            own = next((image for image in images if image.variant_id == variant.id), None)
-            image = own or (images[0] if images else None)
+            image = StorefrontService.variant_image(variant)
 
             result.append(
                 {

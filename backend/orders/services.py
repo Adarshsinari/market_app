@@ -99,6 +99,7 @@ class OrderService:
             for variant in ProductVariant.objects
             .select_for_update(of=("self",))
             .select_related("product")
+            .prefetch_related(StorefrontService.variant_images())
             .filter(client=client, id__in=quantities)
             .order_by("id")
         }
@@ -154,6 +155,8 @@ class OrderService:
         )
 
         for variant, quantity, line_total in purchases:
+            picture = StorefrontService.variant_image(variant)
+
             save_checked(
                 OrderItem(
                     client=client,
@@ -162,6 +165,7 @@ class OrderService:
                     product_name=variant.product.name,
                     sku=variant.sku,
                     options=variant.options,
+                    image=picture.image.name if picture else "",
                     unit_price=variant.price,
                     quantity=quantity,
                     line_total=line_total,

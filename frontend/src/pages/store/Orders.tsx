@@ -4,6 +4,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { STATUS_LABELS, useCancelMyOrder, useMyOrder, useMyOrders, type Order } from '@/api/orders'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { FormError } from '@/components/Field'
+import { Thumb } from '@/components/Thumb'
 import { StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { ApiError } from '@/lib/api'
@@ -36,6 +37,11 @@ export function OrdersPage() {
         {orders.data?.data.map((order) => (
           <li key={order.number}>
             <Link to={`/orders/${order.number}`} className="flex items-center gap-4 p-4 hover:bg-slate-50">
+              <div className="flex w-24 shrink-0 -space-x-3">
+                {order.thumbnails.map((src) => (
+                  <Thumb key={src} src={src} className="size-10 border-2 border-white" />
+                ))}
+              </div>
               <div className="flex-1">
                 <p className="font-medium">{order.reference}</p>
                 <p className="text-xs text-slate-500">
@@ -125,8 +131,13 @@ function OrderView({ order, placed }: { order: Order; placed?: boolean }) {
             {order.items.map((item) => (
               <tr key={item.id}>
                 <td className="py-2">
-                  {item.product_name}
-                  <span className="block text-xs text-slate-500">{describeOptions(item.options)}</span>
+                  <div className="flex items-center gap-3">
+                    <Thumb src={item.image} />
+                    <div>
+                      {item.product_name}
+                      <span className="block text-xs text-slate-500">{describeOptions(item.options)}</span>
+                    </div>
+                  </div>
                 </td>
                 <td className="py-2">{formatPrice(item.unit_price)}</td>
                 <td className="py-2">{item.quantity}</td>

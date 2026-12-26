@@ -11,6 +11,7 @@ import {
 } from '@/api/orders'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { FormError } from '@/components/Field'
+import { Thumb } from '@/components/Thumb'
 import { StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/input'
@@ -217,8 +218,13 @@ function OrderEditor({ order }: { order: Order }) {
             {order.items.map((item) => (
               <tr key={item.id}>
                 <td className="py-2">
-                  {item.product_name}
-                  <span className="block text-xs text-slate-500">{describeOptions(item.options)}</span>
+                  <div className="flex items-center gap-3">
+                    <Thumb src={item.image} />
+                    <div>
+                      {item.product_name}
+                      <span className="block text-xs text-slate-500">{describeOptions(item.options)}</span>
+                    </div>
+                  </div>
                 </td>
                 <td className="py-2">{item.sku}</td>
                 <td className="py-2">{formatPrice(item.unit_price)}</td>

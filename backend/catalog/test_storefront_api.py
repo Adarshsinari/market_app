@@ -80,6 +80,40 @@ class StorefrontAPITests(APITestCase):
         self.assertEqual(response.status_code, 200, response.data)
         return [product["name"] for product in response.data["data"]]
 
+    def test_price_and_stock_filters(self):
+        self.product("Cheap", price="10.00")
+        self.product("Mid", price="50.00")
+        self.product("Dear", price="90.00")
+        self.product("Gone", price="60.00", stock=0)
+
+        self.assertEqual(sorted(self.names(min_price="50")), ["Dear", "Gone", "Mid"])
+        self.assertEqual(sorted(self.names(max_price="50")), ["Cheap", "Mid"])
+        self.assertEqual(self.names(min_price="20", max_price="70", ordering="price_asc"), ["Mid", "Gone"])
+        self.assertEqual(sorted(self.names(in_stock="true")), ["Cheap", "Dear", "Mid"])
+        self.assertEqual(self.names(in_stock="true", max_price="20"), ["Cheap"])
+        self.assertEqual(self.client.get(reverse("store-products"), {"min_price": "-1"}).status_code, 400)
+        self.assertEqual(self.client.get(reverse("store-products"), {"max_price": "abc"}).status_code, 400)
+
+    def test_filters_work_with_search_and_category(self):
+        self.product("Red boot", category=self.boots, price="30.00")
+        self.product("Red shoe", price="80.00")
+        self.product("Blue boot", category=self.boots, price="30.00")
+
+        self.assertEqual(sorted(self.names(q="red", category="shoes")), ["Red boot", "Red shoe"])
+        self.assertEqual(self.names(q="red", category="boots"), ["Red boot"])
+        self.assertEqual(self.names(q="red", max_price="50"), ["Red boot"])
+
+    def test_low_stock_flag_hides_the_count(self):
+        product = self.product("Runner", price=None)
+        self.variant(product, "r-1", stock=0, size="S")
+        self.variant(product, "r-2", stock=3, size="M")
+        self.variant(product, "r-3", stock=50, size="L")
+
+        variants = self.client.get(reverse("store-product", args=["runner"])).data["data"]["variants"]
+
+        self.assertEqual([(v["in_stock"], v["low_stock"]) for v in variants], [(False, False), (True, True), (True, False)])
+        self.assertNotIn("stock_quantity", variants[0])
+
     def test_everything_is_public_and_returns_the_stores_name(self):
         self.product("Runner")
 

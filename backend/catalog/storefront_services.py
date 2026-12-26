@@ -61,7 +61,10 @@ class StorefrontService:
         return path
 
     @classmethod
-    def products(cls, client, category_slug=None, q=None, ordering="newest"):
+    def products(
+        cls, client, category_slug=None, q=None, ordering="newest",
+        min_price=None, max_price=None, in_stock=False,
+    ):
 
         tree = cls.category_tree(client)
 
@@ -105,6 +108,16 @@ class StorefrontService:
         if q:
             products = products.filter(Q(name__icontains=q) | Q(description__icontains=q))
 
+        # Prices compare with the product's starting price, the one the cards show.
+        if min_price is not None:
+            products = products.filter(price_from__gte=min_price)
+
+        if max_price is not None:
+            products = products.filter(price_from__lte=max_price)
+
+        if in_stock:
+            products = products.filter(in_stock=True)
+
         order = {
             "newest": ("-id",),
             "price_asc": ("price_from", "id"),
@@ -147,3 +160,21 @@ class StorefrontService:
             .filter(status=ProductImage.Status.ACTIVE)
             .order_by("sort_order", "id"),
         )
+
+    @staticmethod
+    def variant_images():
+        """Prefetch for variants loaded with select_related("product")."""
+        return Prefetch(
+            "product__images",
+            queryset=ProductImage.objects
+            .filter(status=ProductImage.Status.ACTIVE)
+            .order_by("sort_order", "id"),
+        )
+
+    @staticmethod
+    def variant_image(variant):
+        """The variant's own picture, else the product's first. Needs variant_images()."""
+        images = list(variant.product.images.all())
+        own = next((image for image in images if image.variant_id == variant.id), None)
+
+        return own or (images[0] if images else None)
