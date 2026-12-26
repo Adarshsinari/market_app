@@ -1,40 +1,50 @@
-const BASE = '/api/admin'
-const STORAGE_KEY = 'market_admin_tokens'
+// The admin portal and the storefront sign in separately, so each keeps its own
+// tokens and refreshes them on its own.
+export type SessionName = 'admin' | 'customer'
+
+const SESSIONS: Record<SessionName, { storageKey: string; refreshUrl: string; base: string }> = {
+  admin: { storageKey: 'market_admin_tokens', refreshUrl: '/api/admin/auth/refresh/', base: '/api/admin' },
+  customer: { storageKey: 'market_customer_tokens', refreshUrl: '/api/auth/refresh/', base: '/api/store' },
+}
 
 export type Tokens = { access_token: string; refresh_token: string }
 
 // Tokens live in localStorage so a reload keeps the session. Any script on the
 // page can read them, so this relies on the app having no XSS holes.
-export const tokenStore = {
-  get(): Tokens | null {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      return raw ? (JSON.parse(raw) as Tokens) : null
-    } catch {
-      return null
-    }
-  },
-  set(tokens: Tokens) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(tokens))
-  },
-  clear() {
-    localStorage.removeItem(STORAGE_KEY)
-  },
-}
+export function tokenStore(session: SessionName) {
+  const { storageKey } = SESSIONS[session]
 
-const sessionListeners = new Set<() => void>()
-
-/** Called when the refresh token no longer works and the admin must sign in again. */
-export function onSessionLost(listener: () => void) {
-  sessionListeners.add(listener)
-  return () => {
-    sessionListeners.delete(listener)
+  return {
+    get(): Tokens | null {
+      try {
+        const raw = localStorage.getItem(storageKey)
+        return raw ? (JSON.parse(raw) as Tokens) : null
+      } catch {
+        return null
+      }
+    },
+    set(tokens: Tokens) {
+      localStorage.setItem(storageKey, JSON.stringify(tokens))
+    },
+    clear() {
+      localStorage.removeItem(storageKey)
+    },
   }
 }
 
-function sessionLost() {
-  tokenStore.clear()
-  sessionListeners.forEach((listener) => listener())
+const sessionListeners: Record<SessionName, Set<() => void>> = { admin: new Set(), customer: new Set() }
+
+/** Called when the refresh token no longer works and the person must sign in again. */
+export function onSessionLost(session: SessionName, listener: () => void) {
+  sessionListeners[session].add(listener)
+  return () => {
+    sessionListeners[session].delete(listener)
+  }
+}
+
+function sessionLost(session: SessionName) {
+  tokenStore(session).clear()
+  sessionListeners[session].forEach((listener) => listener())
 }
 
 export class ApiError extends Error {
@@ -85,8 +95,10 @@ function toApiError(status: number, body: unknown) {
 }
 
 type RequestOptions = {
-  /** The API to call. Defaults to the admin API. */
+  /** The API to call. Defaults to the session's own API (admin or store). */
   base?: string
+  /** Whose tokens to send. Defaults to the admin's. */
+  session?: SessionName
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
   body?: unknown
   query?: Record<string, string | number | undefined>
@@ -95,6 +107,7 @@ type RequestOptions = {
 }
 
 function send(path: string, options: RequestOptions, accessToken?: string) {
+  const base = options.base ?? SESSIONS[options.session ?? 'admin'].base
   const params = new URLSearchParams()
   for (const [key, value] of Object.entries(options.query ?? {})) {
     if (value !== undefined && value !== '') params.set(key, String(value))
@@ -107,39 +120,41 @@ function send(path: string, options: RequestOptions, accessToken?: string) {
   if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
 
-  return fetch(`${options.base ?? BASE}${path}${query}`, {
+  return fetch(`${base}${path}${query}`, {
     method: options.method ?? 'GET',
     headers,
     body: options.body === undefined ? undefined : isForm ? (options.body as FormData) : JSON.stringify(options.body),
   })
 }
 
-let refreshing: Promise<string | null> | null = null
+const refreshing: Partial<Record<SessionName, Promise<string | null>>> = {}
 
 /** One refresh at a time: a refresh token can be used only once. */
-function refreshAccessToken() {
-  refreshing ??= doRefresh().finally(() => {
-    refreshing = null
+function refreshAccessToken(session: SessionName) {
+  refreshing[session] ??= doRefresh(session).finally(() => {
+    delete refreshing[session]
   })
-  return refreshing
+  return refreshing[session]!
 }
 
-async function doRefresh() {
-  const tokens = tokenStore.get()
+async function doRefresh(session: SessionName) {
+  const store = tokenStore(session)
+  const tokens = store.get()
   if (!tokens) return null
 
-  const response = await send(
-    '/auth/refresh/',
-    { method: 'POST', body: { refresh_token: tokens.refresh_token } },
-  )
+  const response = await fetch(SESSIONS[session].refreshUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refresh_token: tokens.refresh_token }),
+  })
 
   if (!response.ok) {
-    if (response.status === 400 || response.status === 401) sessionLost()
+    if (response.status === 400 || response.status === 401) sessionLost(session)
     return null
   }
 
   const data = (await response.json()) as Tokens
-  tokenStore.set({ access_token: data.access_token, refresh_token: data.refresh_token })
+  store.set({ access_token: data.access_token, refresh_token: data.refresh_token })
   return data.access_token
 }
 
@@ -159,16 +174,18 @@ async function parse<T>(response: Response): Promise<T> {
 }
 
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const session = options.session ?? 'admin'
+  const store = tokenStore(session)
   const auth = options.auth !== false
-  let response = await send(path, options, auth ? tokenStore.get()?.access_token : undefined)
+  let response = await send(path, options, auth ? store.get()?.access_token : undefined)
 
   // The access token lasts minutes. Refresh it once and retry.
-  if (response.status === 401 && auth && tokenStore.get()) {
-    const fresh = await refreshAccessToken()
+  if (response.status === 401 && auth && store.get()) {
+    const fresh = await refreshAccessToken(session)
 
     if (fresh) {
       response = await send(path, options, fresh)
-      if (response.status === 401) sessionLost()
+      if (response.status === 401) sessionLost(session)
     }
   }
 

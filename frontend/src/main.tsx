@@ -5,6 +5,8 @@ import { BrowserRouter } from 'react-router-dom'
 
 import App from './App.tsx'
 import { AuthProvider } from './lib/auth.tsx'
+import { CartProvider } from './lib/cart.tsx'
+import { CustomerAuthProvider } from './lib/customerAuth.tsx'
 import './index.css'
 
 const queryClient = new QueryClient({
@@ -16,7 +18,11 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <App />
+          <CustomerAuthProvider>
+            <CartProvider>
+              <App />
+            </CartProvider>
+          </CustomerAuthProvider>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { useStoreProduct, type StoreProduct, type StoreVariant } from '@/api/store'
+import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/input'
 import { ApiError } from '@/lib/api'
+import { MAX_QUANTITY, useCart } from '@/lib/cart'
 import { formatPrice } from '@/lib/money'
 import { cn } from '@/lib/utils'
 
@@ -59,6 +62,9 @@ export function ProductDetailPage() {
 function ProductView({ product }: { product: StoreProduct }) {
   const [selection, setSelection] = useState<Selection>(() => firstChoice(product.variants))
   const [pickedImage, setPickedImage] = useState<number | null>(null)
+  const [quantity, setQuantity] = useState(1)
+  const [added, setAdded] = useState(false)
+  const cart = useCart()
 
   const choices = optionChoices(product.variants)
   const variant = product.variants.find((candidate) => matches(candidate, selection))
@@ -75,6 +81,7 @@ function ProductView({ product }: { product: StoreProduct }) {
 
   const choose = (name: string, value: string) => {
     setPickedImage(null)
+    setAdded(false)
     setSelection((current) => {
       const next = { ...current, [name]: value }
       if (product.variants.some((candidate) => matches(candidate, next))) return next
@@ -163,6 +170,40 @@ function ProductView({ product }: { product: StoreProduct }) {
           <p className={cn('text-sm font-medium', variant?.in_stock ? 'text-green-700' : 'text-slate-500')}>
             {variant ? (variant.in_stock ? 'In stock' : 'Out of stock') : 'Choose an option'}
           </p>
+
+          <div className="flex items-center gap-3">
+            <Select
+              className="w-20"
+              aria-label="Quantity"
+              value={quantity}
+              onChange={(event) => setQuantity(Number(event.target.value))}
+            >
+              {Array.from({ length: MAX_QUANTITY }, (_, index) => index + 1).map((count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
+            </Select>
+            <Button
+              disabled={!variant?.in_stock}
+              onClick={() => {
+                if (variant) {
+                  cart.add(variant.id, quantity)
+                  setAdded(true)
+                }
+              }}
+            >
+              Add to cart
+            </Button>
+          </div>
+          {added && (
+            <p role="status" className="text-sm text-green-700">
+              Added to your cart.{' '}
+              <Link to="/cart" className="underline">
+                View cart
+              </Link>
+            </p>
+          )}
 
           {product.description && <p className="whitespace-pre-line text-slate-700">{product.description}</p>}
 

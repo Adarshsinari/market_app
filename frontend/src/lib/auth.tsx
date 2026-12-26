@@ -6,6 +6,8 @@ import { fetchMe, requestLogout, type Admin } from '@/api/auth'
 
 import { onSessionLost, tokenStore, type Tokens } from './api'
 
+const adminTokens = tokenStore('admin')
+
 type AuthState = {
   admin: Admin | null
   loading: boolean
@@ -18,29 +20,29 @@ const AuthContext = createContext<AuthState | null>(null)
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [admin, setAdmin] = useState<Admin | null>(null)
-  const [loading, setLoading] = useState(() => tokenStore.get() !== null)
+  const [loading, setLoading] = useState(() => adminTokens.get() !== null)
 
   useEffect(() => {
-    if (tokenStore.get()) {
+    if (adminTokens.get()) {
       fetchMe()
         .then(setAdmin)
         .catch(() => setAdmin(null))
         .finally(() => setLoading(false))
     }
 
-    return onSessionLost(() => {
+    return onSessionLost('admin', () => {
       setAdmin(null)
       queryClient.clear()
     })
   }, [queryClient])
 
   const signIn = (next: Admin, tokens: Tokens) => {
-    tokenStore.set(tokens)
+    adminTokens.set(tokens)
     setAdmin(next)
   }
 
   const signOut = async () => {
-    const tokens = tokenStore.get()
+    const tokens = adminTokens.get()
 
     try {
       if (tokens) await requestLogout(tokens.refresh_token)
@@ -48,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // The tokens are dropped locally either way.
     }
 
-    tokenStore.clear()
+    adminTokens.clear()
     setAdmin(null)
     queryClient.clear()
   }

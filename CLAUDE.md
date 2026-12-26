@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user and store admin authentication, tenant middleware, both profile endpoints, the catalog tables, admin category, product and variant APIs, an admin portal and a browse-only storefront (API and frontend). Orders have a backend only so far (cart, checkout and customer login screens, and admin order screens, are not built); online payments do not exist.
+Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user and store admin authentication, tenant middleware, both profile endpoints, the catalog tables, admin category, product and variant APIs, an admin portal and a browse-only storefront (API and frontend). Shoppers can sign in, fill a cart, check out (cash on delivery), see and cancel their orders; admins manage orders in the portal. Online payments do not exist.
 
 Login is email OTP only. Do not add passwords.
 
@@ -79,8 +79,9 @@ Public, read-only, no login: `/api/store/` (store name), `categories/`, `product
 
 ### Frontend
 
-`frontend/` holds the storefront at `/` (`/c/<slug>`, `/p/<slug>`, in `pages/store/` and `components/store/`) and the admin portal under `/admin` (loaded lazily). `npm run dev` serves it on 5173 and proxies `/api` to the backend on 8787 (no CORS). `npm run build` type checks, `npm run lint` runs oxlint.
+`frontend/` holds the storefront at `/` (`/c/<slug>`, `/p/<slug>`, `/cart`, `/login`, `/checkout`, `/orders`, in `pages/store/` and `components/store/`) and the admin portal under `/admin` (loaded lazily). `npm run dev` serves it on 5173 and proxies `/api` to the backend on 8787 (no CORS). `npm run build` type checks, `npm run lint` runs oxlint.
 
+- The admin portal and the storefront sign in separately: `lib/api.ts` keeps two sessions (`'admin'`, `'customer'`) with their own `localStorage` tokens and refresh, chosen per call with `session` (default admin). `lib/auth.tsx` and `lib/customerAuth.tsx` are their React contexts; `components/OtpLoginForm.tsx` is the shared email-code form. The cart (`lib/cart.tsx`) is in `localStorage` as variant ids and quantities only; prices and stock always come from `/api/store/cart/check/`.
 - `src/lib/api.ts` is the only place that calls `fetch`. It adds the Bearer token, refreshes once on a 401 (one refresh at a time, since a refresh token works once) and signs out if refresh fails. Tokens are in `localStorage`. Backend errors become `ApiError` with `fieldErrors` keyed by field path (`variants.1.sku`), which `lib/forms.ts` puts on the form fields.
 - `src/api/` has typed calls and query hooks per resource; `src/pages/` has one file per screen; `src/components/ui/` holds hand-written shadcn-style primitives (the shadcn CLI could not reach its registry behind a TLS-intercepting proxy).
 - Deleting in the UI means deactivating or archiving, matching the API. Product images are uploaded from the product edit page (`components/ProductImages.tsx`, multipart through `request`); `/media` is proxied like `/api`.

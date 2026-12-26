@@ -1,4 +1,4 @@
-import { LogOut, Package, Tags } from 'lucide-react'
+import { LogOut, Package, ReceiptText, Tags } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 
 import { useAuth } from '@/lib/auth'
@@ -9,6 +9,7 @@ import { Button } from './ui/button'
 const links = [
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
+  { to: '/admin/orders', label: 'Orders', icon: ReceiptText },
 ]
 
 export function AppShell() {

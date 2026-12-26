@@ -1,12 +1,17 @@
-import { Search } from 'lucide-react'
+import { Search, ShoppingCart } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useStoreInfo } from '@/api/store'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useCart } from '@/lib/cart'
+import { useCustomer } from '@/lib/customerAuth'
 
 export function StoreShell() {
   const info = useStoreInfo()
+  const cart = useCart()
+  const { customer, signOut } = useCustomer()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   // Typing is local; the URL changes when the search is submitted.
@@ -36,6 +41,31 @@ export function StoreShell() {
               onChange={(event) => setSearch(event.target.value)}
             />
           </form>
+
+          <nav aria-label="Account" className="flex items-center gap-3 text-sm">
+            {customer ? (
+              <>
+                <Link to="/orders" className="hover:underline">
+                  Orders
+                </Link>
+                <Button variant="ghost" size="sm" onClick={() => void signOut()}>
+                  Log out
+                </Button>
+              </>
+            ) : (
+              <Link to="/login" className="hover:underline">
+                Log in
+              </Link>
+            )}
+            <Link to="/cart" aria-label={`Cart, ${cart.count} items`} className="relative p-1">
+              <ShoppingCart size={20} />
+              {cart.count > 0 && (
+                <span className="absolute -top-1 -right-2 rounded-full bg-slate-900 px-1.5 text-xs text-white">
+                  {cart.count}
+                </span>
+              )}
+            </Link>
+          </nav>
         </div>
       </header>
 
