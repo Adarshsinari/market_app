@@ -10,6 +10,7 @@ from catalog.product_services import save_checked
 from catalog.services import lock_store
 from catalog.storefront_services import StorefrontService
 
+from .emails import send_order_email
 from .models import FIRST_ORDER_NUMBER, Order, OrderItem
 
 MAX_LINES = 20
@@ -170,7 +171,10 @@ class OrderService:
             variant.stock_quantity -= quantity
             save_checked(variant)
 
-        return cls.get(client, order.number)
+        order = cls.get(client, order.number)
+        cls._email_after_commit(order, "placed")
+
+        return order
 
     @classmethod
     @transaction.atomic
@@ -207,7 +211,10 @@ class OrderService:
         order.cancelled_at = timezone.now()
         save_checked(order)
 
-        return cls.get(client, number)
+        order = cls.get(client, number)
+        cls._email_after_commit(order, "cancelled")
+
+        return order
 
     @classmethod
     @transaction.atomic
@@ -250,6 +257,12 @@ class OrderService:
         save_checked(order)
 
         return cls.get(client, number)
+
+    @staticmethod
+    def _email_after_commit(order, event):
+        """Only once the order is really saved, and never able to fail it."""
+
+        transaction.on_commit(lambda: send_order_email(order, event))
 
     @classmethod
     def _lock(cls, client, number, user=None):

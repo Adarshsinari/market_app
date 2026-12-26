@@ -1,17 +1,10 @@
 from django.core.exceptions import ValidationError
-from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
 
+from users.validators import phone_validator, pincode_validator
+
 FIRST_ORDER_NUMBER = 1001
-
-phone_validator = RegexValidator(
-    r"^\+?\d{7,15}$",
-    "Enter a phone number with 7 to 15 digits, optionally starting with +.",
-)
-
-pincode_validator = RegexValidator(r"^\d{6}$", "Enter a 6-digit pincode.")
-
 
 class Order(models.Model):
 

@@ -1,6 +1,8 @@
 from rest_framework import serializers
 
-from .models import Order, OrderItem, phone_validator, pincode_validator
+from users.validators import phone_validator, pincode_validator
+
+from .models import Order, OrderItem
 from .services import MAX_LINES
 
 
