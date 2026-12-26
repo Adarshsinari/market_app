@@ -42,6 +42,11 @@ class StorefrontService:
             yield from StorefrontService._walk(node["children"])
 
     @classmethod
+    def visible_category_ids(cls, client):
+
+        return {node["category"].id for node in cls._walk(cls.category_tree(client))}
+
+    @classmethod
     def category_path(cls, tree, category_id):
         """The categories from the top level down to this one."""
 
