@@ -9,6 +9,41 @@ from clients.models import Client
 from .models import Category
 
 
+def lock_store(client):
+    """
+    Serialise writes to one store's catalog. no_key lets other rows that
+    reference the store still be inserted.
+    """
+    Client.objects.select_for_update(no_key=True).get(id=client.id)
+
+
+def slug_taken(model, client, slug, exclude_id=None):
+
+    return (
+        model.objects
+        .filter(client=client, slug=slug)
+        .exclude(id=exclude_id)
+        .exists()
+    )
+
+
+def free_slug(model, client, name, fallback):
+    """A slug made from the name, numbered if the store already uses it."""
+
+    max_length = model._meta.get_field("slug").max_length
+    # slugify drops non-Latin characters and can return nothing.
+    base = slugify(name) or fallback
+    slug = base[:max_length]
+    number = 1
+
+    while slug_taken(model, client, slug):
+        number += 1
+        suffix = f"-{number}"
+        slug = base[:max_length - len(suffix)] + suffix
+
+    return slug
+
+
 class CategoryService:
     """
     Reads and writes one store's categories.
@@ -97,8 +132,7 @@ class CategoryService:
 
     @staticmethod
     def _lock_store(client):
-        # no_key lets other rows that reference the store still be inserted.
-        Client.objects.select_for_update(no_key=True).get(id=client.id)
+        lock_store(client)
 
     @classmethod
     def _save(cls, category, data):
@@ -143,27 +177,8 @@ class CategoryService:
 
     @staticmethod
     def _slug_taken(client, slug, exclude_id=None):
+        return slug_taken(Category, client, slug, exclude_id)
 
-        return (
-            Category.objects
-            .filter(client=client, slug=slug)
-            .exclude(id=exclude_id)
-            .exists()
-        )
-
-    @classmethod
-    def _free_slug(cls, client, name):
-        """A slug made from the name, numbered if the store already uses it."""
-
-        max_length = Category._meta.get_field("slug").max_length
-        # slugify drops non-Latin characters and can return nothing.
-        base = slugify(name) or "category"
-        slug = base[:max_length]
-        number = 1
-
-        while cls._slug_taken(client, slug):
-            number += 1
-            suffix = f"-{number}"
-            slug = base[:max_length - len(suffix)] + suffix
-
-        return slug
+    @staticmethod
+    def _free_slug(client, name):
+        return free_slug(Category, client, name, "category")
