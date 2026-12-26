@@ -101,6 +101,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "otp_send": "5/min",
         "otp_verify": "10/min",
+        "order_place": "10/min",
+        "cart_check": "60/min",
     },
 }
 

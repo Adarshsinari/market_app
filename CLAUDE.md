@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user and store admin authentication, tenant middleware, both profile endpoints, the catalog tables, admin category, product and variant APIs, an admin portal and a browse-only storefront (API and frontend). Cart, orders, payments and customer login on the storefront do not exist yet.
+Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user and store admin authentication, tenant middleware, both profile endpoints, the catalog tables, admin category, product and variant APIs, an admin portal and a browse-only storefront (API and frontend). Orders have a backend only so far (cart, checkout and customer login screens, and admin order screens, are not built); online payments do not exist.
 
 Login is email OTP only. Do not add passwords.
 
@@ -67,6 +67,15 @@ Public, read-only, no login: `/api/store/` (store name), `categories/`, `product
 
 - A category is visible when it and all its ancestors are `ACTIVE`; a product is visible when it is `ACTIVE`, in a visible category and has at least one `ACTIVE` variant. Inactive variants and images are hidden. A category page includes its subcategories' products.
 - All prices are Indian rupees by design: there is no currency field or setting, and the API returns plain decimal strings. The frontend formats them with `formatPrice` in `src/lib/money.ts` (₹, Indian digit grouping). Do not add per-store currencies unless asked.
+
+### Orders
+
+`orders` has `Order` and `OrderItem`. Customers pay cash on delivery only; there is no online payment, delivery fee or tax (`total` equals `subtotal`). Prices are rupees.
+
+- Customer APIs (signed-in customers, under `/api/store/`): `orders/` (GET history, POST place), `orders/<number>/`, `orders/<number>/cancel/`, plus the public `cart/check/`. The cart lives in the browser; `cart/check/` refreshes its lines and nothing is reserved until an order is placed.
+- Admin APIs: `/api/admin/orders/` (list with `status` and `q`), `<number>/`, `<number>/status/` (`CONFIRMED`, `SHIPPED`, `DELIVERED` one step at a time, or `CANCELLED`) and `<number>/mark-paid/`. Orders are never deleted.
+- All writes go through `OrderService` (`services.py`). It locks the store row, then the variant rows in id order, so stock cannot be oversold and order numbers (1001, 1002, ... per store, shown as `ORD-1001`) are never reused. Placing an order reduces stock; cancelling returns it. Prices always come from the database, and `OrderItem` snapshots the name, SKU, options and price.
+- A variant is orderable under the same rules as storefront visibility (`StorefrontService.visible_category_ids`). Customers can cancel until the order ships; the store can cancel until it is delivered.
 
 ### Frontend
 
