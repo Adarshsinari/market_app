@@ -1,0 +1,98 @@
+from rest_framework.pagination import LimitOffsetPagination
+from rest_framework.response import Response
+
+from user_authentication.views import PublicAPIView
+
+from .storefront_serializers import (
+    StoreProductCardSerializer,
+    StoreProductFilterSerializer,
+    StoreProductSerializer,
+)
+from .storefront_services import StorefrontService
+
+
+class StorePagination(LimitOffsetPagination):
+    default_limit = 12
+    max_limit = 48
+
+
+class StoreInfoView(PublicAPIView):
+    """GET /api/store/"""
+
+    def get(self, request):
+        return Response(
+            {
+                "message": "Store retrieved successfully.",
+                "data": {"name": request.client.name},
+            }
+        )
+
+
+class StoreCategoryListView(PublicAPIView):
+    """GET /api/store/categories/"""
+
+    def get(self, request):
+
+        def serialize(nodes):
+            return [
+                {
+                    "id": node["category"].id,
+                    "name": node["category"].name,
+                    "slug": node["category"].slug,
+                    "children": serialize(node["children"]),
+                }
+                for node in nodes
+            ]
+
+        return Response(
+            {
+                "message": "Categories retrieved successfully.",
+                "data": serialize(StorefrontService.category_tree(request.client)),
+            }
+        )
+
+
+class StoreProductListView(PublicAPIView):
+    """GET /api/store/products/?category=<slug>&q=&ordering=&limit=&offset="""
+
+    def get(self, request):
+        filters = StoreProductFilterSerializer(data=request.query_params)
+        filters.is_valid(raise_exception=True)
+
+        data = filters.validated_data
+
+        products = StorefrontService.products(
+            request.client,
+            category_slug=data.get("category"),
+            q=data.get("q"),
+            ordering=data["ordering"],
+        )
+
+        paginator = StorePagination()
+        page = paginator.paginate_queryset(products, request, view=self)
+
+        return Response(
+            {
+                "message": "Products retrieved successfully.",
+                "data": StoreProductCardSerializer(page, many=True).data,
+                "count": paginator.count,
+                "next": paginator.get_next_link(),
+                "previous": paginator.get_previous_link(),
+            }
+        )
+
+
+class StoreProductDetailView(PublicAPIView):
+    """GET /api/store/products/<slug>/"""
+
+    def get(self, request, slug):
+        product, path = StorefrontService.product(request.client, slug)
+
+        return Response(
+            {
+                "message": "Product retrieved successfully.",
+                "data": StoreProductSerializer(
+                    product, context={"category_path": path}
+                ).data,
+            }
+        )
