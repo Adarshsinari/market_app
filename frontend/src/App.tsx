@@ -2,13 +2,14 @@ import { lazy, Suspense } from 'react'
 import { Link, Navigate, Route, Routes } from 'react-router-dom'
 
 import { StoreShell } from '@/components/store/StoreShell'
-import { RequireAuth } from '@/lib/auth'
+import { AdminAuthLayout, RequireAuth } from '@/lib/auth'
 import { RequireCustomer } from '@/lib/customerAuth'
 import { AddressesPage } from '@/pages/store/Addresses'
 import { CartPage } from '@/pages/store/Cart'
 import { CheckoutPage } from '@/pages/store/Checkout'
 import { CustomerLoginPage } from '@/pages/store/CustomerLogin'
 import { OrderDetailPage, OrdersPage } from '@/pages/store/Orders'
+import { ProfilePage } from '@/pages/store/Profile'
 import { CatalogPage } from '@/pages/store/Catalog'
 import { ProductDetailPage } from '@/pages/store/ProductDetail'
 
@@ -44,12 +45,14 @@ export default function App() {
         <Route path="/cart" element={<CartPage />} />
         <Route path="/login" element={<CustomerLoginPage />} />
         <Route path="/checkout" element={<RequireCustomer><CheckoutPage /></RequireCustomer>} />
+        <Route path="/account/profile" element={<RequireCustomer><ProfilePage /></RequireCustomer>} />
         <Route path="/account/addresses" element={<RequireCustomer><AddressesPage /></RequireCustomer>} />
         <Route path="/orders" element={<RequireCustomer><OrdersPage /></RequireCustomer>} />
         <Route path="/orders/:number" element={<RequireCustomer><OrderDetailPage /></RequireCustomer>} />
         <Route path="*" element={<NotFound />} />
       </Route>
 
+      <Route element={<AdminAuthLayout />}>
       <Route path="/admin/login" element={<LoginPage />} />
       <Route
         path="/admin"
@@ -66,6 +69,7 @@ export default function App() {
         <Route path="categories" element={<CategoriesPage />} />
         <Route path="orders" element={<AdminOrdersPage />} />
         <Route path="orders/:number" element={<AdminOrderDetailPage />} />
+      </Route>
       </Route>
       </Routes>
     </Suspense>

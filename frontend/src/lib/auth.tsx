@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
 import { fetchMe, requestLogout, type Admin } from '@/api/auth'
 
@@ -73,4 +73,13 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   if (!admin) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
 
   return children
+}
+
+/** Starts the admin session only on admin routes, so shoppers never call the admin API. */
+export function AdminAuthLayout() {
+  return (
+    <AuthProvider>
+      <Outlet />
+    </AuthProvider>
+  )
 }

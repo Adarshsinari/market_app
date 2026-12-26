@@ -4,7 +4,6 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 
 import App from './App.tsx'
-import { AuthProvider } from './lib/auth.tsx'
 import { CartProvider } from './lib/cart.tsx'
 import { CustomerAuthProvider } from './lib/customerAuth.tsx'
 import './index.css'
@@ -17,13 +16,11 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <AuthProvider>
-          <CustomerAuthProvider>
-            <CartProvider>
-              <App />
-            </CartProvider>
-          </CustomerAuthProvider>
-        </AuthProvider>
+        <CustomerAuthProvider>
+          <CartProvider>
+            <App />
+          </CartProvider>
+        </CustomerAuthProvider>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

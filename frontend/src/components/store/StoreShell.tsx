@@ -3,15 +3,13 @@ import { useState, type FormEvent } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useStoreInfo } from '@/api/store'
-import { Button } from '@/components/ui/button'
+import { AccountMenu } from '@/components/store/AccountMenu'
 import { Input } from '@/components/ui/input'
 import { useCart } from '@/lib/cart'
-import { useCustomer } from '@/lib/customerAuth'
 
 export function StoreShell() {
   const info = useStoreInfo()
   const cart = useCart()
-  const { customer, signOut } = useCustomer()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   // Typing is local; the URL changes when the search is submitted.
@@ -43,23 +41,6 @@ export function StoreShell() {
           </form>
 
           <nav aria-label="Account" className="flex items-center gap-3 text-sm">
-            {customer ? (
-              <>
-                <Link to="/orders" className="hover:underline">
-                  Orders
-                </Link>
-                <Link to="/account/addresses" className="hover:underline">
-                  Addresses
-                </Link>
-                <Button variant="ghost" size="sm" onClick={() => void signOut()}>
-                  Log out
-                </Button>
-              </>
-            ) : (
-              <Link to="/login" className="hover:underline">
-                Log in
-              </Link>
-            )}
             <Link to="/cart" aria-label={`Cart, ${cart.count} items`} className="relative p-1">
               <ShoppingCart size={20} />
               {cart.count > 0 && (
@@ -68,6 +49,7 @@ export function StoreShell() {
                 </span>
               )}
             </Link>
+            <AccountMenu />
           </nav>
         </div>
       </header>

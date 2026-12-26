@@ -24,3 +24,14 @@ export async function fetchProfile() {
 export function customerLogout(refreshToken: string) {
   return request('/logout/', { base: AUTH, method: 'POST', body: { refresh_token: refreshToken }, auth: false })
 }
+
+export async function updateProfile(input: { name: string; phone_number: string }) {
+  return (
+    await request<{ data: CustomerProfile }>('/me/', {
+      base: '/api/users',
+      session: 'customer',
+      method: 'PATCH',
+      body: input,
+    })
+  ).data
+}

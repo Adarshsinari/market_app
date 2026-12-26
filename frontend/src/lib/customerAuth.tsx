@@ -15,6 +15,7 @@ type CustomerAuthState = {
   loading: boolean
   signIn: (customer: Customer, newTokens: Tokens) => void
   signOut: () => Promise<void>
+  updateCustomer: (profile: CustomerProfile) => void
 }
 
 const CustomerAuthContext = createContext<CustomerAuthState | null>(null)
@@ -59,7 +60,9 @@ export function CustomerAuthProvider({ children }: { children: ReactNode }) {
     queryClient.removeQueries({ queryKey: ['customer'] })
   }
 
-  return <CustomerAuthContext value={{ customer, loading, signIn, signOut }}>{children}</CustomerAuthContext>
+  const updateCustomer = (profile: CustomerProfile) => setCustomer((current) => (current ? { ...current, ...profile } : current))
+
+  return <CustomerAuthContext value={{ customer, loading, signIn, signOut, updateCustomer }}>{children}</CustomerAuthContext>
 }
 
 export function useCustomer() {
