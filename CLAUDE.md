@@ -66,7 +66,7 @@ docker compose exec backend python manage.py create_store_admin --client 1 --ema
 Public, read-only, no login: `/api/store/` (store name), `categories/`, `products/` (`category` slug, `q`, `ordering` = `newest|price_asc|price_desc|name`, `limit`/`offset`) and `products/<slug>/`. Views extend `PublicAPIView`; `StorefrontService` (`storefront_services.py`) holds the visibility rules and serializers in `storefront_serializers.py` expose only public fields (no status or stock counts, only `in_stock`).
 
 - A category is visible when it and all its ancestors are `ACTIVE`; a product is visible when it is `ACTIVE`, in a visible category and has at least one `ACTIVE` variant. Inactive variants and images are hidden. A category page includes its subcategories' products.
-- Prices have no currency anywhere yet; the frontend shows the plain number.
+- All prices are Indian rupees by design: there is no currency field or setting, and the API returns plain decimal strings. The frontend formats them with `formatPrice` in `src/lib/money.ts` (₹, Indian digit grouping). Do not add per-store currencies unless asked.
 
 ### Frontend
 

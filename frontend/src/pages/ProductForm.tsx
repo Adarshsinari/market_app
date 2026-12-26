@@ -36,6 +36,7 @@ import {
   type VariantFormValues,
 } from '@/components/variantForm'
 import { applyServerErrors, errorAt } from '@/lib/forms'
+import { formatPrice } from '@/lib/money'
 
 const productSchema = z.object({
   name: z.string().trim().min(1, 'Name is required.').max(300, 'Name is too long.'),
@@ -315,9 +316,9 @@ function ProductEditor({ product }: { product: Product }) {
                   {Object.entries(variant.options).map(([key, value]) => `${key}: ${value}`).join(', ') || '—'}
                 </td>
                 <td className="py-2">
-                  {variant.price}
+                  {formatPrice(variant.price)}
                   {variant.compare_at_price && (
-                    <span className="ml-1 text-xs text-slate-400 line-through">{variant.compare_at_price}</span>
+                    <span className="ml-1 text-xs text-slate-400 line-through">{formatPrice(variant.compare_at_price)}</span>
                   )}
                 </td>
                 <td className="py-2">{variant.stock_quantity}</td>

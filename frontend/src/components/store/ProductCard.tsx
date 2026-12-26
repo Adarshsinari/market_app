@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import type { StoreProductCard } from '@/api/store'
+import { formatPrice } from '@/lib/money'
 
 export function ProductCard({ product }: { product: StoreProductCard }) {
   return (
@@ -16,7 +17,7 @@ export function ProductCard({ product }: { product: StoreProductCard }) {
       <div className="space-y-1 p-3">
         <p className="truncate font-medium group-hover:underline">{product.name}</p>
         <p className="text-sm">
-          {product.price_from}
+          {formatPrice(product.price_from)}
           {!product.in_stock && <span className="ml-2 text-xs text-slate-500">Out of stock</span>}
         </p>
       </div>

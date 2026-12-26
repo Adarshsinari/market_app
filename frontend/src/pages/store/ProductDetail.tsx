@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { useStoreProduct, type StoreProduct, type StoreVariant } from '@/api/store'
 import { ApiError } from '@/lib/api'
+import { formatPrice } from '@/lib/money'
 import { cn } from '@/lib/utils'
 
 type Selection = Record<string, string>
@@ -133,8 +134,8 @@ function ProductView({ product }: { product: StoreProduct }) {
           <h1 className="text-3xl font-semibold">{product.name}</h1>
 
           <p className="text-2xl">
-            {variant ? variant.price : `From ${product.price_from}`}
-            {compare && <span className="ml-3 text-base text-slate-400 line-through">{compare}</span>}
+            {variant ? formatPrice(variant.price) : `From ${formatPrice(product.price_from)}`}
+            {compare && <span className="ml-3 text-base text-slate-400 line-through">{formatPrice(compare)}</span>}
           </p>
 
           {[...choices.entries()].map(([name, values]) => (

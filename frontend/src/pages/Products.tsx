@@ -8,6 +8,7 @@ import { FormError } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/ui/badge'
 import { Input, Select } from '@/components/ui/input'
+import { formatPrice } from '@/lib/money'
 
 const PAGE_SIZE = 20
 
@@ -15,8 +16,8 @@ function priceRange(product: Product) {
   const prices = product.variants.filter((v) => v.status === 'ACTIVE').map((v) => Number(v.price))
   if (prices.length === 0) return '—'
 
-  const low = Math.min(...prices).toFixed(2)
-  const high = Math.max(...prices).toFixed(2)
+  const low = formatPrice(Math.min(...prices))
+  const high = formatPrice(Math.max(...prices))
   return low === high ? low : `${low} – ${high}`
 }
 
