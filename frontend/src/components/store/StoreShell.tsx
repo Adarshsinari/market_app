@@ -48,6 +48,9 @@ export function StoreShell() {
                 <Link to="/orders" className="hover:underline">
                   Orders
                 </Link>
+                <Link to="/account/addresses" className="hover:underline">
+                  Addresses
+                </Link>
                 <Button variant="ghost" size="sm" onClick={() => void signOut()}>
                   Log out
                 </Button>
