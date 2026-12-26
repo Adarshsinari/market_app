@@ -1,4 +1,6 @@
+from django.conf import settings
 from django.urls import include, path
+from django.views.static import serve
 
 urlpatterns = [
     path("api/auth/", include("user_authentication.urls")),
@@ -7,3 +9,9 @@ urlpatterns = [
     path("api/admin/categories/", include("catalog.urls")),
     path("api/admin/products/", include("catalog.product_urls")),
 ]
+
+if settings.DEBUG:
+    # In production the web server serves uploads instead.
+    urlpatterns += [
+        path("media/<path:path>", serve, {"document_root": settings.MEDIA_ROOT}),
+    ]

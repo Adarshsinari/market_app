@@ -158,7 +158,7 @@ class ProductTests(CatalogTestCase):
             client=self.store,
             product=self.product,
             variant=self.make_variant(other),
-            url="https://example.com/a.jpg",
+            image="products/a.jpg",
         )
 
         with self.assertRaises(ValidationError):
@@ -169,7 +169,7 @@ class ProductTests(CatalogTestCase):
             client=self.store,
             product=self.product,
             variant=self.make_variant(self.product),
-            url="https://example.com/a.jpg",
+            image="products/a.jpg",
         )
 
         self.product.delete()

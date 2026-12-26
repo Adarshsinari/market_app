@@ -3,7 +3,7 @@ from django.db import transaction
 from django.db.models import Prefetch, Q
 from rest_framework.exceptions import NotFound, ValidationError
 
-from .models import Category, Product, ProductVariant
+from .models import Category, Product, ProductImage, ProductVariant
 from .services import free_slug, lock_store, slug_taken
 
 
@@ -44,7 +44,13 @@ class ProductService:
     def queryset(client):
 
         return Product.objects.filter(client=client).prefetch_related(
-            Prefetch("variants", queryset=ProductVariant.objects.order_by("id"))
+            Prefetch("variants", queryset=ProductVariant.objects.order_by("id")),
+            Prefetch(
+                "images",
+                queryset=ProductImage.objects
+                .filter(status=ProductImage.Status.ACTIVE)
+                .order_by("sort_order", "id"),
+            ),
         )
 
     @classmethod

@@ -1,9 +1,20 @@
+import uuid
+from pathlib import Path
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
 
 
 MAX_CATEGORY_DEPTH = 3
+
+
+def product_image_path(image, filename):
+    """products/<store id>/<product id>/<random name>.<original extension>"""
+
+    extension = Path(filename).suffix.lower()
+
+    return f"products/{image.client_id}/{image.product_id}/{uuid.uuid4().hex}{extension}"
 
 
 class Category(models.Model):
@@ -266,6 +277,10 @@ class ProductVariant(models.Model):
 
 class ProductImage(models.Model):
 
+    class Status(models.TextChoices):
+        ACTIVE = "ACTIVE"
+        INACTIVE = "INACTIVE"
+
     client = models.ForeignKey(
         "clients.Client",
         db_column="client_id",
@@ -290,9 +305,16 @@ class ProductImage(models.Model):
         related_name="images",
     )
 
-    url = models.URLField(max_length=500)
+    image = models.ImageField(upload_to=product_image_path, max_length=500)
 
     sort_order = models.PositiveIntegerField(default=0)
+
+    # Removing an image only marks it INACTIVE; the row and file are kept.
+    status = models.CharField(
+        max_length=10,
+        choices=Status.choices,
+        default=Status.ACTIVE,
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -315,4 +337,4 @@ class ProductImage(models.Model):
             raise ValidationError(errors)
 
     def __str__(self):
-        return self.url
+        return self.image.name

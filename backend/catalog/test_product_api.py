@@ -238,7 +238,7 @@ class ProductAPITests(APITestCase):
         for number in range(5):
             self.make(name=f"P{number}", variants=[self.variant(f"S{number}")])
 
-        with self.assertNumQueries(5):
+        with self.assertNumQueries(6):
             self.client.get(reverse("admin-products"))
 
     # Variants

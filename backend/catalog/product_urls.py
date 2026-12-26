@@ -1,6 +1,8 @@
 from django.urls import path
 
 from .product_views import (
+    ImageDetailView,
+    ImageUploadView,
     ProductDetailView,
     ProductListCreateView,
     VariantCreateView,
@@ -27,5 +29,15 @@ urlpatterns = [
         "<int:product_id>/variants/<int:variant_id>/",
         VariantDetailView.as_view(),
         name="admin-product-variant",
+    ),
+    path(
+        "<int:product_id>/images/",
+        ImageUploadView.as_view(),
+        name="admin-product-images",
+    ),
+    path(
+        "<int:product_id>/images/<int:image_id>/",
+        ImageDetailView.as_view(),
+        name="admin-product-image",
     ),
 ]

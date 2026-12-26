@@ -1,10 +1,15 @@
 from rest_framework import status
+from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.pagination import LimitOffsetPagination
 from rest_framework.response import Response
 
 from store_admins.views import StoreAdminAPIView
 
+from .product_image_services import ImageService
 from .product_serializers import (
+    ImageSerializer,
+    ImageUpdateSerializer,
+    ImageUploadSerializer,
     ProductCreateSerializer,
     ProductFilterSerializer,
     ProductSerializer,
@@ -154,5 +159,56 @@ class VariantDetailView(StoreAdminAPIView):
             {
                 "message": "Variant deactivated successfully.",
                 "data": VariantSerializer(variant).data,
+            }
+        )
+
+
+class ImageUploadView(StoreAdminAPIView):
+    """POST /api/admin/products/<id>/images/ (multipart: image, variant_id, sort_order)"""
+
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request, product_id):
+        serializer = ImageUploadSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        image = ImageService.create(
+            request.client, product_id, serializer.validated_data
+        )
+
+        return Response(
+            {
+                "message": "Image uploaded successfully.",
+                "data": ImageSerializer(image).data,
+            },
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class ImageDetailView(StoreAdminAPIView):
+    """PATCH and DELETE (sets INACTIVE) /api/admin/products/<id>/images/<id>/"""
+
+    def patch(self, request, product_id, image_id):
+        serializer = ImageUpdateSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+
+        image = ImageService.update(
+            request.client, product_id, image_id, serializer.validated_data
+        )
+
+        return Response(
+            {
+                "message": "Image updated successfully.",
+                "data": ImageSerializer(image).data,
+            }
+        )
+
+    def delete(self, request, product_id, image_id):
+        image = ImageService.delete(request.client, product_id, image_id)
+
+        return Response(
+            {
+                "message": "Image removed successfully.",
+                "data": ImageSerializer(image).data,
             }
         )

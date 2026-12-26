@@ -1,8 +1,13 @@
 from rest_framework import serializers
 
-from .models import Product, ProductVariant
+from .models import Product, ProductImage, ProductVariant
 
 MAX_INT = 2147483647
+
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
+# What Pillow reports for the decoded file, and the extension we store it under.
+IMAGE_FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
 
 
 class VariantSerializer(serializers.ModelSerializer):
@@ -20,10 +25,24 @@ class VariantSerializer(serializers.ModelSerializer):
         ]
 
 
+class ImageSerializer(serializers.ModelSerializer):
+
+    url = serializers.SerializerMethodField()
+    variant_id = serializers.IntegerField(read_only=True, allow_null=True)
+
+    class Meta:
+        model = ProductImage
+        fields = ["id", "url", "variant_id", "sort_order", "status"]
+
+    def get_url(self, image):
+        return image.image.url
+
+
 class ProductSerializer(serializers.ModelSerializer):
 
     category_id = serializers.IntegerField(read_only=True)
     variants = VariantSerializer(many=True, read_only=True)
+    images = ImageSerializer(many=True, read_only=True)
 
     class Meta:
         model = Product
@@ -36,6 +55,7 @@ class ProductSerializer(serializers.ModelSerializer):
             "attributes",
             "status",
             "variants",
+            "images",
             "created_at",
             "updated_at",
         ]
@@ -119,3 +139,44 @@ class ProductFilterSerializer(serializers.Serializer):
 
     # Matches part of the name or slug.
     q = serializers.CharField(required=False)
+
+
+class ImageUploadSerializer(serializers.Serializer):
+    """Shape checks on the file itself. Rules about the product are in the service."""
+
+    image = serializers.ImageField()
+
+    # Empty or missing means the image applies to the whole product.
+    variant_id = serializers.IntegerField(required=False, allow_null=True)
+
+    sort_order = serializers.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=MAX_INT,
+    )
+
+    def validate_image(self, value):
+
+        if value.size > MAX_IMAGE_BYTES:
+            raise serializers.ValidationError("Image must be 5 MB or smaller.")
+
+        # The decoded format counts, not the file name the client sent.
+        extension = IMAGE_FORMATS.get(value.image.format)
+
+        if not extension:
+            raise serializers.ValidationError("Image must be a JPEG, PNG or WebP file.")
+
+        value.name = f"image.{extension}"
+
+        return value
+
+
+class ImageUpdateSerializer(serializers.Serializer):
+
+    variant_id = serializers.IntegerField(required=False, allow_null=True)
+
+    sort_order = serializers.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=MAX_INT,
+    )

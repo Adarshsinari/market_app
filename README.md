@@ -4,7 +4,7 @@ A multi-tenant e-commerce backend. Each client (tenant) gets its own store with 
 
 Built with Django 5.2, Django REST Framework and PostgreSQL 17. Login is by email OTP only; there are no passwords.
 
-**Status:** end-user and store-admin login, tenant middleware, both profile endpoints, the catalog tables, and the admin category, product and variant APIs, plus an admin portal frontend (login, categories, products with variants). Product images and the customer storefront are not built yet.
+**Status:** end-user and store-admin login, tenant middleware, both profile endpoints, the catalog tables, and the admin category, product and variant APIs, plus an admin portal frontend (login, categories, products with variants). Product images are uploaded through the admin APIs (files are stored in `backend/media/`). The customer storefront is not built yet.
 
 ## Prerequisites
 
@@ -120,5 +120,5 @@ All code is in `backend/`; the Django project is `marketapp/`.
 - `users`: end-user model and profile endpoint
 - `user_authentication`: OTP login, JWT access tokens and refresh tokens
 - `store_admins`: admin accounts, admin login, profile and the `create_store_admin` command
-- `catalog`: categories, products, variants and images (image APIs do not exist yet)
+- `catalog`: categories, products, variants and images (images are uploaded files stored in `backend/media/`; Django serves them at `/media/` only when `DEBUG=true`)
 - `frontend/`: the admin portal (see above)

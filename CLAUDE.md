@@ -50,14 +50,15 @@ docker compose exec backend python manage.py create_store_admin --client 1 --ema
 
 ### Catalog
 
-`catalog` has `Category`, `Product`, `ProductVariant` and `ProductImage`. Admin APIs exist for categories (`/api/admin/categories/`, `<id>/`) and for products and variants (`/api/admin/products/`, `<id>/`, `<id>/variants/`, `<id>/variants/<id>/`), open to `OWNER` and `STAFF`. Image APIs and storefront browsing do not exist yet.
+`catalog` has `Category`, `Product`, `ProductVariant` and `ProductImage`. Admin APIs exist for categories (`/api/admin/categories/`, `<id>/`) and for products and variants (`/api/admin/products/`, `<id>/`, `<id>/variants/`, `<id>/variants/<id>/`), open to `OWNER` and `STAFF`. Images are managed under `/api/admin/products/<id>/images/` and `.../<image_id>/`. Storefront browsing does not exist yet.
 
 - Views extend `StoreAdminAPIView`; writes go through `CategoryService`, `ProductService` or `VariantService` (`services.py`, `product_services.py`), which locks the store's row so concurrent requests cannot break the tree or duplicate a slug, then calls `full_clean()`. Input serializers check shape only.
 - A slug is generated from the name when omitted (numbered if taken) and does not change on rename.
-- Nothing is hard deleted through the API. `DELETE` on a category sets it and its subcategories to `INACTIVE` and keeps products attached; `DELETE` on a product sets `ARCHIVED`, and on a variant `INACTIVE`.
+- Nothing is hard deleted through the API. `DELETE` on a category sets it and its subcategories to `INACTIVE` and keeps products attached; `DELETE` on a product sets `ARCHIVED`, and on a variant `INACTIVE`. Images follow the same rule (`INACTIVE`, row and file kept, hidden from the API).
 
 - Each store manages its own categories, nested through `parent`, at most 3 levels (`MAX_CATEGORY_DEPTH`). A product has exactly one category.
 - Price and whole-unit stock live on `ProductVariant`, whose `options` JSON holds choices such as size and color. Every product is created with at least one variant (`{}` if it has no options), and an `ACTIVE` product must keep at least one `ACTIVE` variant (enforced by `ProductService.require_sellable`). Option values are not normalised.
+- Product images are uploaded as multipart files (JPEG, PNG or WebP by decoded format, at most 5 MB, at most 10 active per product) and stored under `MEDIA_ROOT` (`backend/media/`, git-ignored) with a random name. `ImageService` is in `product_image_services.py`. Django serves `/media/` only when `DEBUG` is on. An image may link to one variant of its own product.
 - Same-store, depth and loop rules are in the models' `clean()`, which only `full_clean()` runs. Code that writes catalog rows must call it.
 
 ### Frontend
