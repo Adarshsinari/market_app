@@ -14,6 +14,8 @@ export default defineConfig({
     // The browser sees a single origin, so the API needs no CORS setup.
     proxy: {
       '/api': 'http://localhost:8787',
+      // Uploaded product images.
+      '/media': 'http://localhost:8787',
     },
   },
 })

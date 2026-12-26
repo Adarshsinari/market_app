@@ -95,10 +95,19 @@ export function ProductsPage() {
             {products.data?.data.map((product) => (
               <tr key={product.id} className="hover:bg-slate-50">
                 <td className="px-4 py-2">
-                  <Link to={`/products/${product.id}`} className="font-medium underline-offset-2 hover:underline">
-                    {product.name}
-                  </Link>
-                  <p className="text-xs text-slate-400">{product.slug}</p>
+                  <div className="flex items-center gap-3">
+                    {product.images[0] ? (
+                      <img src={product.images[0].url} alt="" className="size-10 rounded object-cover" />
+                    ) : (
+                      <div className="size-10 rounded bg-slate-100" />
+                    )}
+                    <div>
+                      <Link to={`/products/${product.id}`} className="font-medium underline-offset-2 hover:underline">
+                        {product.name}
+                      </Link>
+                      <p className="text-xs text-slate-400">{product.slug}</p>
+                    </div>
+                  </div>
                 </td>
                 <td className="px-4 py-2">{names.get(product.category_id) ?? '—'}</td>
                 <td className="px-4 py-2">

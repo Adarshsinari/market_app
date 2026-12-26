@@ -67,7 +67,7 @@ docker compose exec backend python manage.py create_store_admin --client 1 --ema
 
 - `src/lib/api.ts` is the only place that calls `fetch`. It adds the Bearer token, refreshes once on a 401 (one refresh at a time, since a refresh token works once) and signs out if refresh fails. Tokens are in `localStorage`. Backend errors become `ApiError` with `fieldErrors` keyed by field path (`variants.1.sku`), which `lib/forms.ts` puts on the form fields.
 - `src/api/` has typed calls and query hooks per resource; `src/pages/` has one file per screen; `src/components/ui/` holds hand-written shadcn-style primitives (the shadcn CLI could not reach its registry behind a TLS-intercepting proxy).
-- Deleting in the UI means deactivating or archiving, matching the API. Product images are not in the UI yet.
+- Deleting in the UI means deactivating or archiving, matching the API. Product images are uploaded from the product edit page (`components/ProductImages.tsx`, multipart through `request`); `/media` is proxied like `/api`.
 
 ### Authentication
 

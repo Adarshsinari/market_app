@@ -19,6 +19,7 @@ import {
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Field, FormError } from '@/components/Field'
 import { KeyValueRows } from '@/components/KeyValueRows'
+import { ProductImages } from '@/components/ProductImages'
 import { StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -159,6 +160,10 @@ export function ProductCreatePage() {
       <section className="rounded-lg bg-white p-6 shadow-sm">
         <ProductFields form={form as unknown as UseFormReturn<ProductFormValues>} />
       </section>
+
+      <p className="rounded-lg bg-white p-4 text-sm text-slate-600 shadow-sm">
+        Images can be added after the product is created.
+      </p>
 
       <section className="space-y-4 rounded-lg bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold">Variants</h2>
@@ -334,6 +339,8 @@ function ProductEditor({ product }: { product: Product }) {
           </tbody>
         </table>
       </section>
+
+      <ProductImages product={product} />
 
       {editingVariant && (
         <VariantDialog
