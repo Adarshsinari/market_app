@@ -1,4 +1,4 @@
-import { Building2, LayoutDashboard, LogOut, Package, ReceiptText, Tags } from 'lucide-react'
+import { Building2, LayoutDashboard, LogOut, Package, ReceiptText, Tags, Users } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 
 import { useAuth } from '@/lib/auth'
@@ -13,6 +13,7 @@ const storeLinks = [
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
   { to: '/admin/orders', label: 'Orders', icon: ReceiptText },
+  { to: '/admin/customers', label: 'Customers', icon: Users },
 ]
 
 const superLinks = [dashboard, { to: '/admin/clients', label: 'Clients', icon: Building2 }]

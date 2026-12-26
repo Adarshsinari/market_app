@@ -2,7 +2,8 @@ import { ArrowLeft, Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
-import { useClient, useEditClient, useSetClientActive } from '@/api/clients'
+import { useClient, useEditClient, useSetClientActive, useUpdateClientAdmin } from '@/api/clients'
+import { ClientAdminForm } from '@/components/ClientAdminForm'
 import { ClientForm } from '@/components/ClientForm'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { FormError } from '@/components/Field'
@@ -17,6 +18,9 @@ export function ClientDetailPage() {
   const client = useClient(id)
   const edit = useEditClient(id)
   const setActive = useSetClientActive(id)
+  const updateAdmin = useUpdateClientAdmin(id)
+  const [editingAdmin, setEditingAdmin] = useState(false)
+  const [togglingAdmin, setTogglingAdmin] = useState(false)
   const [editing, setEditing] = useState(false)
   const [toggling, setToggling] = useState(false)
 
@@ -74,7 +78,10 @@ export function ClientDetailPage() {
               <p className="text-slate-500">Added {formatDateTime(data.created_at)}</p>
             </section>
             <section className="space-y-1 rounded-lg bg-white p-4 text-sm shadow-sm">
-              <h2 className="font-medium">Admin</h2>
+              <div className="flex items-center justify-between">
+                <h2 className="font-medium">Admin</h2>
+                {data.admin && <StatusBadge status={data.admin.status} />}
+              </div>
               {data.admin ? (
                 <>
                   <p>{data.admin.name}</p>
@@ -82,6 +89,14 @@ export function ClientDetailPage() {
                   <p className="text-slate-500">
                     {data.admin.last_login_at ? `Last signed in ${formatDateTime(data.admin.last_login_at)}` : 'Has not signed in yet'}
                   </p>
+                  <div className="flex gap-2 pt-2">
+                    <Button variant="outline" size="sm" onClick={() => setEditingAdmin(true)}>
+                      <Pencil size={12} /> Edit
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => setTogglingAdmin(true)}>
+                      {data.admin.status === 'ACTIVE' ? 'Switch off' : 'Switch on'}
+                    </Button>
+                  </div>
                 </>
               ) : (
                 <p className="text-slate-500">No admin.</p>
@@ -94,6 +109,40 @@ export function ClientDetailPage() {
               <ClientForm client={data} onSubmit={(values) => edit.mutateAsync(values)} onDone={() => setEditing(false)} />
             )}
           </Dialog>
+
+          {data.admin && (
+            <>
+              <Dialog open={editingAdmin} onOpenChange={setEditingAdmin} title="Edit admin">
+                {editingAdmin && (
+                  <ClientAdminForm
+                    admin={data.admin}
+                    onSubmit={(values) => updateAdmin.mutateAsync(values)}
+                    onDone={() => setEditingAdmin(false)}
+                  />
+                )}
+              </Dialog>
+
+              <ConfirmDialog
+                open={togglingAdmin}
+                onOpenChange={setTogglingAdmin}
+                title={data.admin.status === 'ACTIVE' ? 'Switch this admin off?' : 'Switch this admin on?'}
+                description={
+                  data.admin.status === 'ACTIVE'
+                    ? 'They are signed out and cannot sign in until you switch them on again. The store stays online.'
+                    : 'They can sign in again with an email code.'
+                }
+                confirmLabel={data.admin.status === 'ACTIVE' ? 'Switch off' : 'Switch on'}
+                busy={updateAdmin.isPending}
+                error={updateAdmin.error instanceof ApiError ? updateAdmin.error.message : null}
+                onConfirm={() =>
+                  updateAdmin.mutate(
+                    { status: data.admin?.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE' },
+                    { onSuccess: () => setTogglingAdmin(false) },
+                  )
+                }
+              />
+            </>
+          )}
 
           <ConfirmDialog
             open={toggling}

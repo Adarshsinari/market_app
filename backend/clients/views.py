@@ -4,8 +4,8 @@ from rest_framework.response import Response
 from store_admins.views import SuperUserAPIView
 
 from .models import Client
-from .serializers import ClientCreateSerializer, ClientUpdateSerializer, client_data
-from .services import ClientService
+from .serializers import ClientAdminUpdateSerializer, ClientCreateSerializer, ClientUpdateSerializer, client_data
+from .services import ClientAdminService, ClientService
 
 
 def present(clients):
@@ -68,3 +68,16 @@ class ClientActivateView(SuperUserAPIView):
         client = ClientService.set_status(client_id, Client.Status.ACTIVE)
 
         return Response({"message": "Client activated.", "data": present([client])[0]})
+
+
+class ClientAdminView(SuperUserAPIView):
+    """PATCH /api/admin/clients/<id>/admin/ — name, email or status of the client's one admin."""
+
+    def patch(self, request, client_id):
+        serializer = ClientAdminUpdateSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+
+        client = ClientService.get(client_id)
+        ClientAdminService.update(client.id, serializer.validated_data)
+
+        return Response({"message": "Admin updated.", "data": present([client])[0]})

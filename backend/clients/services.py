@@ -9,6 +9,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 from catalog.models import Product
 from orders.models import Order
 from store_admins.models import StoreAdmin
+from user_authentication.models import OtpVerification, RefreshToken
 from users.models import User
 
 from .models import Client
@@ -167,3 +168,43 @@ class ClientService:
             save_checked(client)
 
         return client
+
+
+class ClientAdminService:
+    """The super user's tools for a client's one admin: rename, change email, switch off."""
+
+    @classmethod
+    def update(cls, client_id, data):
+        with transaction.atomic():
+            admin = (
+                StoreAdmin.objects.select_for_update()
+                .filter(client_id=client_id, role=StoreAdmin.Role.ADMIN)
+                .first()
+            )
+
+            if not admin:
+                raise NotFound("This client has no admin.")
+
+            previous = (admin.email, admin.status)
+
+            if "name" in data:
+                admin.name = data["name"].strip()
+            if "email" in data:
+                # Login looks emails up in lower case.
+                admin.email = data["email"].strip().lower()
+            if "status" in data:
+                admin.status = data["status"]
+
+            try:
+                admin.full_clean(exclude=["details"])
+            except ModelValidationError as exc:
+                raise ValidationError(exc.message_dict)
+
+            admin.save()
+
+            # A new email or a switched-off admin must not stay signed in or keep a pending code.
+            if (admin.email, admin.status) != previous:
+                RefreshToken.objects.filter(store_admin=admin, revoked=False).update(revoked=True)
+                OtpVerification.objects.filter(store_admin=admin).delete()
+
+        return admin

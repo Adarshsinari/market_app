@@ -10,6 +10,7 @@ from rest_framework.test import APITestCase
 
 from catalog.models import Category, Product
 from store_admins.models import StoreAdmin
+from user_authentication.models import RefreshToken
 from users.models import User
 
 from .models import Client
@@ -264,3 +265,102 @@ class ClientAPITests(APITestCase):
 
         self.assertEqual(response.status_code, 400)
         self.assertEqual(Client.objects.get(id=1).status, "ACTIVE")
+
+
+class ClientAdminToolsTests(APITestCase):
+    otp = "123456"
+
+    def setUp(self):
+        cache.clear()
+        make_client(1)
+        reset_client_ids()
+        self.root = StoreAdmin.objects.create(
+            client_id=1, email="root@example.com", name="Root",
+            role=StoreAdmin.Role.SUPER_USER, status=StoreAdmin.Status.ACTIVE,
+        )
+        self.store = make_client(2)
+        self.admin = StoreAdmin.objects.create(
+            client=self.store, email="dee@example.com", name="Dee",
+            role=StoreAdmin.Role.ADMIN, status=StoreAdmin.Status.ACTIVE,
+        )
+        self.url = reverse("admin-client-admin", args=[2])
+
+    def login(self, email, host="testserver"):
+        with patch("user_authentication.services.generate_otp", return_value=self.otp):
+            self.client.post(reverse("admin-send-otp"), {"email": email}, format="json", HTTP_HOST=host)
+        response = self.client.post(
+            reverse("admin-verify-otp"), {"email": email, "otp": self.otp}, format="json", HTTP_HOST=host
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {response.data['access_token']}")
+        return response.data
+
+    def as_root(self):
+        self.client.credentials()
+        self.login("root@example.com")
+
+    def test_rename_and_change_email(self):
+        self.as_root()
+
+        response = self.client.patch(self.url, {"name": "Dee Two", "email": "New@Example.com"}, format="json")
+
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["data"]["admin"]["email"], "new@example.com")
+        self.admin.refresh_from_db()
+        self.assertEqual((self.admin.name, self.admin.email), ("Dee Two", "new@example.com"))
+
+    def test_new_email_signs_the_old_session_out_and_can_log_in(self):
+        old = self.login("dee@example.com", host="store2.example.com")
+        self.as_root()
+
+        self.client.patch(self.url, {"email": "new@example.com"}, format="json")
+
+        self.assertTrue(RefreshToken.objects.filter(store_admin=self.admin, revoked=True).exists())
+        self.assertFalse(RefreshToken.objects.filter(store_admin=self.admin, revoked=False).exists())
+        refresh = self.client.post(
+            reverse("admin-refresh-token"), {"refresh_token": old["refresh_token"]},
+            format="json", HTTP_HOST="store2.example.com",
+        )
+        self.assertEqual(refresh.status_code, 401)
+
+        self.client.credentials()
+        self.login("new@example.com", host="store2.example.com")
+
+    def test_deactivated_admin_cannot_sign_in_and_can_be_restored(self):
+        self.as_root()
+        self.client.patch(self.url, {"status": "INACTIVE"}, format="json")
+
+        self.client.credentials()
+        with patch("user_authentication.services.generate_otp", return_value=self.otp):
+            self.client.post(reverse("admin-send-otp"), {"email": "dee@example.com"}, format="json", HTTP_HOST="store2.example.com")
+        denied = self.client.post(
+            reverse("admin-verify-otp"), {"email": "dee@example.com", "otp": self.otp},
+            format="json", HTTP_HOST="store2.example.com",
+        )
+        self.assertEqual(denied.status_code, 400)
+
+        self.as_root()
+        self.client.patch(self.url, {"status": "ACTIVE"}, format="json")
+        self.client.credentials()
+        self.login("dee@example.com", host="store2.example.com")
+
+    def test_bad_input(self):
+        self.as_root()
+        StoreAdmin.objects.create(
+            client_id=1, email="taken@example.com", name="T",
+            role=StoreAdmin.Role.ADMIN, status=StoreAdmin.Status.ACTIVE,
+        )
+
+        self.assertEqual(self.client.patch(self.url, {"email": "nope"}, format="json").status_code, 400)
+        self.assertEqual(self.client.patch(self.url, {"status": "GONE"}, format="json").status_code, 400)
+        # The same email on another client is fine; the same email in this client is not.
+        self.assertEqual(self.client.patch(self.url, {"email": "taken@example.com"}, format="json").status_code, 200)
+        self.assertEqual(self.client.patch(reverse("admin-client-admin", args=[99]), {"name": "x"}, format="json").status_code, 404)
+
+    def test_only_the_super_user(self):
+        self.client.credentials()
+        self.login("dee@example.com", host="store2.example.com")
+
+        response = self.client.patch(self.url, {"name": "x"}, format="json", HTTP_HOST="store2.example.com")
+
+        self.assertEqual(response.status_code, 403)

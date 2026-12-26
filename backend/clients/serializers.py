@@ -17,6 +17,12 @@ class ClientUpdateSerializer(serializers.Serializer):
     domain = serializers.CharField(max_length=255, required=False)
 
 
+class ClientAdminUpdateSerializer(serializers.Serializer):
+    name = serializers.CharField(max_length=300, required=False)
+    email = serializers.EmailField(max_length=255, required=False)
+    status = serializers.ChoiceField(choices=["ACTIVE", "INACTIVE"], required=False)
+
+
 def client_data(client, counts, admin):
     """One client for the API; counts and admin come from ClientService."""
     return {

@@ -74,3 +74,10 @@ export function useSetClientActive(id: number) {
     active ? request(`/clients/${id}/activate/`, { method: 'POST' }) : request(`/clients/${id}/`, { method: 'DELETE' }),
   )
 }
+
+export type AdminPayload = { name?: string; email?: string; status?: 'ACTIVE' | 'INACTIVE' }
+
+/** Rename the client's one admin, change their email, or switch them off. */
+export function useUpdateClientAdmin(clientId: number) {
+  return useClientMutation((body: AdminPayload) => request(`/clients/${clientId}/admin/`, { method: 'PATCH', body }))
+}
