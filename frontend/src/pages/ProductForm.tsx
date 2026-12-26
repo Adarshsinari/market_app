@@ -142,7 +142,7 @@ export function ProductCreatePage() {
         ...toPayload(values),
         variants: values.variants.map(formToVariantPayload),
       })
-      navigate(`/products/${product.id}`, { replace: true })
+      navigate(`/admin/products/${product.id}`, { replace: true })
     } catch (error) {
       setFormError(applyServerErrors(form, error))
     }
@@ -152,7 +152,7 @@ export function ProductCreatePage() {
     <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">New product</h1>
-        <Link to="/products" className="text-sm underline">
+        <Link to="/admin/products" className="text-sm underline">
           Back to products
         </Link>
       </div>
@@ -190,7 +190,7 @@ export function ProductCreatePage() {
       <FormError message={formError} />
 
       <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={() => navigate('/products')}>
+        <Button variant="outline" onClick={() => navigate('/admin/products')}>
           Cancel
         </Button>
         <Button type="submit" disabled={create.isPending}>
@@ -211,7 +211,7 @@ export function ProductEditPage() {
     return (
       <div className="mx-auto max-w-3xl space-y-2">
         <FormError message={product.error.message} />
-        <Link to="/products" className="text-sm underline">
+        <Link to="/admin/products" className="text-sm underline">
           Back to products
         </Link>
       </div>
@@ -262,7 +262,7 @@ function ProductEditor({ product }: { product: Product }) {
           <h1 className="text-2xl font-semibold">{product.name}</h1>
           <StatusBadge status={product.status} />
         </div>
-        <Link to="/products" className="text-sm underline">
+        <Link to="/admin/products" className="text-sm underline">
           Back to products
         </Link>
       </div>

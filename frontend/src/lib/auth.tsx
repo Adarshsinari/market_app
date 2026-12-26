@@ -68,7 +68,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (loading) return <p className="p-8 text-sm text-slate-600">Loading…</p>
 
-  if (!admin) return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  if (!admin) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
 
   return children
 }

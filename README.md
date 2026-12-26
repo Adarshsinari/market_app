@@ -4,7 +4,7 @@ A multi-tenant e-commerce backend. Each client (tenant) gets its own store with 
 
 Built with Django 5.2, Django REST Framework and PostgreSQL 17. Login is by email OTP only; there are no passwords.
 
-**Status:** end-user and store-admin login, tenant middleware, both profile endpoints, the catalog tables, and the admin category, product and variant APIs, plus an admin portal frontend (login, categories, products with variants). Product images are uploaded through the admin APIs (files are stored in `backend/media/`). The customer storefront is not built yet.
+**Status:** end-user and store-admin login, tenant middleware, both profile endpoints, the catalog tables, and the admin category, product and variant APIs, an admin portal (login, categories, products with variants and images) and a browse-only storefront (categories, product list with search and sorting, product pages). Product images are uploaded through the admin APIs (files are stored in `backend/media/`). Cart, orders and payments are not built yet.
 
 ## Prerequisites
 
@@ -83,7 +83,7 @@ Verify returns `access_token` and `refresh_token`. Use `auth/refresh/` (body `{"
 
 An OTP expires after 5 minutes, is single use and allows 5 attempts. `send-otp/` and `verify-otp/` are rate limited per IP.
 
-## Frontend (admin portal)
+## Frontend (storefront and admin portal)
 
 React, Vite, TypeScript and Tailwind, in `frontend/`. It needs Node 20+ and the backend running on port 8787 with the first-time setup above done.
 
@@ -94,7 +94,7 @@ npm run dev      # http://localhost:5173
 npm run build    # type check and production build
 ```
 
-The dev server proxies `/api` to `http://localhost:8787`, so the browser sees one origin and no CORS setup is needed. Sign in at `/login` with a store admin's email; the code appears in the backend log. Access and refresh tokens are kept in `localStorage`, so the portal should not render untrusted HTML.
+The dev server proxies `/api` to `http://localhost:8787`, so the browser sees one origin and no CORS setup is needed. The storefront is at http://localhost:5173/ and the admin portal at http://localhost:5173/admin. Sign in at `/admin/login` with a store admin's email; the code appears in the backend log. Access and refresh tokens are kept in `localStorage`, so the portal should not render untrusted HTML.
 
 ## Tests
 
@@ -121,4 +121,4 @@ All code is in `backend/`; the Django project is `marketapp/`.
 - `user_authentication`: OTP login, JWT access tokens and refresh tokens
 - `store_admins`: admin accounts, admin login, profile and the `create_store_admin` command
 - `catalog`: categories, products, variants and images (images are uploaded files stored in `backend/media/`; Django serves them at `/media/` only when `DEBUG=true`)
-- `frontend/`: the admin portal (see above)
+- `frontend/`: the storefront and the admin portal (see above)

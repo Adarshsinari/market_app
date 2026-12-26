@@ -7,8 +7,8 @@ import { cn } from '@/lib/utils'
 import { Button } from './ui/button'
 
 const links = [
-  { to: '/products', label: 'Products', icon: Package },
-  { to: '/categories', label: 'Categories', icon: Tags },
+  { to: '/admin/products', label: 'Products', icon: Package },
+  { to: '/admin/categories', label: 'Categories', icon: Tags },
 ]
 
 export function AppShell() {

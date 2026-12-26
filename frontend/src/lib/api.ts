@@ -85,6 +85,8 @@ function toApiError(status: number, body: unknown) {
 }
 
 type RequestOptions = {
+  /** The API to call. Defaults to the admin API. */
+  base?: string
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
   body?: unknown
   query?: Record<string, string | number | undefined>
@@ -105,7 +107,7 @@ function send(path: string, options: RequestOptions, accessToken?: string) {
   if (options.body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
 
-  return fetch(`${BASE}${path}${query}`, {
+  return fetch(`${options.base ?? BASE}${path}${query}`, {
     method: options.method ?? 'GET',
     headers,
     body: options.body === undefined ? undefined : isForm ? (options.body as FormData) : JSON.stringify(options.body),

@@ -27,11 +27,11 @@ export function LoginPage() {
     onSuccess: ({ admin: signedIn, access_token, refresh_token }) => {
       signIn(signedIn, { access_token, refresh_token })
       const from = (location.state as { from?: string } | null)?.from
-      navigate(from ?? '/products', { replace: true })
+      navigate(from ?? '/admin/products', { replace: true })
     },
   })
 
-  if (admin) return <Navigate to="/products" replace />
+  if (admin) return <Navigate to="/admin/products" replace />
 
   const error = (send.error ?? verify.error) as ApiError | null
   const errorMessage = error ? (error.status === 429 ? 'Too many attempts. Please wait a minute.' : error.message) : null

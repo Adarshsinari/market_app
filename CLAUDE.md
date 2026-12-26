@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user and store admin authentication, tenant middleware, both profile endpoints, the catalog tables, admin category, product and variant APIs, and an admin portal frontend. Product images, storefront browsing and the customer frontend do not exist yet.
+Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user and store admin authentication, tenant middleware, both profile endpoints, the catalog tables, admin category, product and variant APIs, an admin portal and a browse-only storefront (API and frontend). Cart, orders, payments and customer login on the storefront do not exist yet.
 
 Login is email OTP only. Do not add passwords.
 
@@ -50,7 +50,7 @@ docker compose exec backend python manage.py create_store_admin --client 1 --ema
 
 ### Catalog
 
-`catalog` has `Category`, `Product`, `ProductVariant` and `ProductImage`. Admin APIs exist for categories (`/api/admin/categories/`, `<id>/`) and for products and variants (`/api/admin/products/`, `<id>/`, `<id>/variants/`, `<id>/variants/<id>/`), open to `OWNER` and `STAFF`. Images are managed under `/api/admin/products/<id>/images/` and `.../<image_id>/`. Storefront browsing does not exist yet.
+`catalog` has `Category`, `Product`, `ProductVariant` and `ProductImage`. Admin APIs exist for categories (`/api/admin/categories/`, `<id>/`) and for products and variants (`/api/admin/products/`, `<id>/`, `<id>/variants/`, `<id>/variants/<id>/`), open to `OWNER` and `STAFF`. Images are managed under `/api/admin/products/<id>/images/` and `.../<image_id>/`. The public storefront API is under `/api/store/` (below).
 
 - Views extend `StoreAdminAPIView`; writes go through `CategoryService`, `ProductService` or `VariantService` (`services.py`, `product_services.py`), which locks the store's row so concurrent requests cannot break the tree or duplicate a slug, then calls `full_clean()`. Input serializers check shape only.
 - A slug is generated from the name when omitted (numbered if taken) and does not change on rename.
@@ -61,9 +61,16 @@ docker compose exec backend python manage.py create_store_admin --client 1 --ema
 - Product images are uploaded as multipart files (JPEG, PNG or WebP by decoded format, at most 5 MB, at most 10 active per product) and stored under `MEDIA_ROOT` (`backend/media/`, git-ignored) with a random name. `ImageService` is in `product_image_services.py`. Django serves `/media/` only when `DEBUG` is on. An image may link to one variant of its own product.
 - Same-store, depth and loop rules are in the models' `clean()`, which only `full_clean()` runs. Code that writes catalog rows must call it.
 
+### Storefront
+
+Public, read-only, no login: `/api/store/` (store name), `categories/`, `products/` (`category` slug, `q`, `ordering` = `newest|price_asc|price_desc|name`, `limit`/`offset`) and `products/<slug>/`. Views extend `PublicAPIView`; `StorefrontService` (`storefront_services.py`) holds the visibility rules and serializers in `storefront_serializers.py` expose only public fields (no status or stock counts, only `in_stock`).
+
+- A category is visible when it and all its ancestors are `ACTIVE`; a product is visible when it is `ACTIVE`, in a visible category and has at least one `ACTIVE` variant. Inactive variants and images are hidden. A category page includes its subcategories' products.
+- Prices have no currency anywhere yet; the frontend shows the plain number.
+
 ### Frontend
 
-`frontend/` is the admin portal. `npm run dev` serves it on 5173 and proxies `/api` to the backend on 8787 (no CORS). `npm run build` type checks, `npm run lint` runs oxlint.
+`frontend/` holds the storefront at `/` (`/c/<slug>`, `/p/<slug>`, in `pages/store/` and `components/store/`) and the admin portal under `/admin` (loaded lazily). `npm run dev` serves it on 5173 and proxies `/api` to the backend on 8787 (no CORS). `npm run build` type checks, `npm run lint` runs oxlint.
 
 - `src/lib/api.ts` is the only place that calls `fetch`. It adds the Bearer token, refreshes once on a 401 (one refresh at a time, since a refresh token works once) and signs out if refresh fails. Tokens are in `localStorage`. Backend errors become `ApiError` with `fieldErrors` keyed by field path (`variants.1.sku`), which `lib/forms.ts` puts on the form fields.
 - `src/api/` has typed calls and query hooks per resource; `src/pages/` has one file per screen; `src/components/ui/` holds hand-written shadcn-style primitives (the shadcn CLI could not reach its registry behind a TLS-intercepting proxy).

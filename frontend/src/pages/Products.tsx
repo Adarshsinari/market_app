@@ -44,7 +44,7 @@ export function ProductsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Products</h1>
         <Link
-          to="/products/new"
+          to="/admin/products/new"
           className="inline-flex h-9 items-center gap-2 rounded-md bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-700"
         >
           <Plus size={16} />
@@ -102,7 +102,7 @@ export function ProductsPage() {
                       <div className="size-10 rounded bg-slate-100" />
                     )}
                     <div>
-                      <Link to={`/products/${product.id}`} className="font-medium underline-offset-2 hover:underline">
+                      <Link to={`/admin/products/${product.id}`} className="font-medium underline-offset-2 hover:underline">
                         {product.name}
                       </Link>
                       <p className="text-xs text-slate-400">{product.slug}</p>

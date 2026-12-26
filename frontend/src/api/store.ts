@@ -1,0 +1,79 @@
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
+
+import { request } from '@/lib/api'
+
+const BASE = '/api/store'
+
+export type StoreCategory = { id: number; name: string; slug: string; children: StoreCategory[] }
+
+export type StoreProductCard = {
+  id: number
+  name: string
+  slug: string
+  price_from: string
+  in_stock: boolean
+  image: string | null
+}
+
+export type StoreVariant = {
+  id: number
+  sku: string
+  options: Record<string, string | number>
+  price: string
+  compare_at_price: string | null
+  in_stock: boolean
+}
+
+export type StoreProduct = StoreProductCard & {
+  description: string
+  attributes: Record<string, unknown>
+  images: { id: number; url: string; variant_id: number | null }[]
+  variants: StoreVariant[]
+  category_path: { id: number; name: string; slug: string }[]
+}
+
+export type StoreOrdering = 'newest' | 'price_asc' | 'price_desc' | 'name'
+
+export type StoreProductFilters = {
+  category?: string
+  q?: string
+  ordering: StoreOrdering
+  limit: number
+  offset: number
+}
+
+type StoreProductList = { data: StoreProductCard[]; count: number }
+
+function get<T>(path: string, query?: Record<string, string | number | undefined>) {
+  return request<T>(path, { base: BASE, auth: false, query })
+}
+
+export function useStoreInfo() {
+  return useQuery({
+    queryKey: ['store', 'info'],
+    queryFn: async () => (await get<{ data: { name: string } }>('/')).data,
+    staleTime: Infinity,
+  })
+}
+
+export function useStoreCategories() {
+  return useQuery({
+    queryKey: ['store', 'categories'],
+    queryFn: async () => (await get<{ data: StoreCategory[] }>('/categories/')).data,
+  })
+}
+
+export function useStoreProducts(filters: StoreProductFilters) {
+  return useQuery({
+    queryKey: ['store', 'products', filters],
+    queryFn: () => get<StoreProductList>('/products/', filters),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useStoreProduct(slug: string) {
+  return useQuery({
+    queryKey: ['store', 'product', slug],
+    queryFn: async () => (await get<{ data: StoreProduct }>(`/products/${slug}/`)).data,
+  })
+}
