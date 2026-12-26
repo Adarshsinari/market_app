@@ -1,0 +1,110 @@
+# Market App
+
+A multi-tenant e-commerce backend. Each client (tenant) gets its own store with products, plus an admin portal to manage that store.
+
+Built with Django 5.2, Django REST Framework and PostgreSQL 17. Login is by email OTP only; there are no passwords.
+
+**Status:** end-user and store-admin login, tenant middleware, both profile endpoints, the catalog tables and the admin category APIs. Product APIs, storefront browsing and the frontend are not built yet.
+
+## Prerequisites
+
+- Docker and Docker Compose (recommended)
+- Optional, to run tests or commands on the host: Python 3.10+ and a virtualenv with `backend/requirements.txt` installed
+
+## Configuration
+
+Create a `.env` file in the repo root (or in `backend/`). Variables already set in your shell take priority.
+
+| Variable | Required | Notes |
+|---|---|---|
+| `SECRET_KEY` | yes | Django secret key |
+| `JWT_SECRET_KEY` | yes | Signs access tokens |
+| `DEBUG` | no | `true` or `false`; default `false` |
+| `ALLOWED_HOSTS` | no | Comma separated; default `localhost,127.0.0.1` |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD` | no | Default `marketdb`, `postgres`, `postgres` |
+| `DB_HOST`, `DB_PORT` | no | Default `db`, `5432` (the Compose network) |
+| `JWT_ACCESS_TOKEN_LIFETIME` | no | Minutes; default 15 |
+| `JWT_REFRESH_TOKEN_LIFETIME` | no | Days; default 30 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | no | Read by settings; no feature uses them yet |
+
+Do not `source` the `.env` file: `SECRET_KEY` may contain shell metacharacters.
+
+## Run with Docker
+
+From the repo root:
+
+```bash
+docker compose up --build
+```
+
+This starts PostgreSQL (published on host port 5444), runs `migrate`, then serves the API at http://localhost:8787.
+
+## First-time setup
+
+A fresh database needs two rows before anything works.
+
+**1. The tenant.** Every request is currently served as `Client` id=1, which must be `ACTIVE`. No migration creates it, and without it every request returns 404 "Unknown tenant".
+
+```bash
+docker compose exec backend python manage.py shell -c "
+from clients.models import Client
+Client.objects.create(id=1, name='Demo Store', email='store@example.com', domain='localhost', status='ACTIVE')
+"
+```
+
+**2. A store admin.** Admin login never creates accounts, so create the first owner:
+
+```bash
+docker compose exec backend python manage.py create_store_admin --client 1 --email owner@example.com --name "Owner"
+```
+
+## Try the API
+
+Emails use the console backend, so OTPs appear in the server log (`docker compose logs -f backend`).
+
+Customer login (the account is created if it does not exist):
+
+```bash
+curl -X POST localhost:8787/api/auth/send-otp/ -H 'Content-Type: application/json' -d '{"email": "me@example.com"}'
+curl -X POST localhost:8787/api/auth/verify-otp/ -H 'Content-Type: application/json' -d '{"email": "me@example.com", "otp": "123456"}'
+curl localhost:8787/api/users/me/ -H 'Authorization: Bearer <access_token>'
+```
+
+Store admin login uses the same calls under `/api/admin/`:
+
+```bash
+curl -X POST localhost:8787/api/admin/auth/send-otp/ -H 'Content-Type: application/json' -d '{"email": "owner@example.com"}'
+curl -X POST localhost:8787/api/admin/auth/verify-otp/ -H 'Content-Type: application/json' -d '{"email": "owner@example.com", "otp": "123456"}'
+curl localhost:8787/api/admin/me/ -H 'Authorization: Bearer <access_token>'
+curl localhost:8787/api/admin/categories/ -H 'Authorization: Bearer <access_token>'
+```
+
+Verify returns `access_token` and `refresh_token`. Use `auth/refresh/` (body `{"refresh_token": "..."}`) to get a new pair and `auth/logout/` to revoke a refresh token.
+
+An OTP expires after 5 minutes, is single use and allows 5 attempts. `send-otp/` and `verify-otp/` are rate limited per IP.
+
+## Tests
+
+The tests create their own tenant row in the temporary test database, so no setup is needed.
+
+```bash
+docker compose exec backend python manage.py test
+docker compose exec backend python manage.py test user_authentication.tests.SomeTestCase.test_name   # one test
+```
+
+On the host, with the repo's `venv/` and Compose running (Postgres is on port 5444):
+
+```bash
+cd backend
+DB_HOST=localhost DB_PORT=5444 ../venv/bin/python manage.py test
+```
+
+## Project layout
+
+All code is in `backend/`; the Django project is `marketapp/`.
+
+- `clients`: the tenant model and `TenantMiddleware`
+- `users`: end-user model and profile endpoint
+- `user_authentication`: OTP login, JWT access tokens and refresh tokens
+- `store_admins`: admin accounts, admin login, profile and the `create_store_admin` command
+- `catalog`: categories, products, variants and images (only the category APIs exist)

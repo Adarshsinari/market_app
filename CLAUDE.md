@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user and store admin authentication, tenant middleware, both profile endpoints and the catalog tables. Product APIs, the rest of the admin portal and the frontend do not exist yet.
+Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user and store admin authentication, tenant middleware, both profile endpoints, the catalog tables and admin category APIs. Product APIs, storefront browsing and the frontend do not exist yet.
 
 Login is email OTP only. Do not add passwords.
 
@@ -29,7 +29,7 @@ DB_HOST=localhost DB_PORT=5444 ../venv/bin/python manage.py test
 
 - `settings.py` loads `backend/.env` and then the root `.env`; variables already set in the shell win. Do not `source` the env file, as `SECRET_KEY` contains shell metacharacters.
 - The host venv is Python 3.10 and its package versions can differ from `requirements.txt`; the Docker image is Python 3.13.
-- No linter or formatter is configured. Tests live in `tests.py` in `users`, `user_authentication`, `store_admins` and `catalog`.
+- No linter or formatter is configured. Tests live in `tests.py` in `users`, `user_authentication`, `store_admins` and `catalog`, plus `catalog/test_category_api.py`.
 
 ## Architecture
 
@@ -42,7 +42,7 @@ Tenant data is isolated only by filtering on the client in each query. `User` is
 ### Two user domains
 
 - End users: `users` + `user_authentication`, mounted at `/api/users/` and `/api/auth/` in `marketapp/urls.py`.
-- Store admins (admin portal): `store_admins`, mounted at `/api/admin/`. Only login and `GET me/` exist (`StoreAdminUpdateSerializer` is not used yet). Create a store's first owner with:
+- Store admins (admin portal): `store_admins`, mounted at `/api/admin/`. Only login, `GET me/` and the category APIs (below) exist (`StoreAdminUpdateSerializer` is not used yet). Create a store's first owner with:
 
 ```bash
 docker compose exec backend python manage.py create_store_admin --client 1 --email owner@example.com --name "Owner"
@@ -50,7 +50,11 @@ docker compose exec backend python manage.py create_store_admin --client 1 --ema
 
 ### Catalog
 
-`catalog` has models only: `Category`, `Product`, `ProductVariant`, `ProductImage`.
+`catalog` has `Category`, `Product`, `ProductVariant` and `ProductImage`. Only categories have APIs: `/api/admin/categories/` and `/api/admin/categories/<id>/`, open to `OWNER` and `STAFF`.
+
+- Views extend `StoreAdminAPIView`; writes go through `CategoryService`, which locks the store's row so concurrent requests cannot break the tree or duplicate a slug, then calls `full_clean()`. Input serializers check shape only.
+- A slug is generated from the name when omitted (numbered if taken) and does not change on rename.
+- Nothing is hard deleted through the API. `DELETE` on a category sets it and its subcategories to `INACTIVE` and keeps products attached; do the same for products.
 
 - Each store manages its own categories, nested through `parent`, at most 3 levels (`MAX_CATEGORY_DEPTH`). A product has exactly one category.
 - Price and whole-unit stock live on `ProductVariant`, whose `options` JSON holds choices such as size and color. Every sellable product needs at least one variant (`{}` if it has no options); nothing enforces this yet. Option values are not normalised.

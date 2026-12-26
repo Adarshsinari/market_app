@@ -4,4 +4,5 @@ urlpatterns = [
     path("api/auth/", include("user_authentication.urls")),
     path("api/users/", include("users.urls")),
     path("api/admin/", include("store_admins.urls")),
+    path("api/admin/categories/", include("catalog.urls")),
 ]
