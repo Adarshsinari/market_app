@@ -23,6 +23,7 @@ class TenantMiddleware:
         return self.get_response(request)
 
     def get_client(self, request):
-        # Fixed to one client until each store has its own domain. Then use:
-        # domain=request.get_host().split(":")[0]
-        return Client.objects.get(id=1, status=Client.Status.ACTIVE)
+        # Each store is reached by its own domain; the port is ignored.
+        domain = request.get_host().split(":")[0].lower()
+
+        return Client.objects.get(domain=domain, status=Client.Status.ACTIVE)

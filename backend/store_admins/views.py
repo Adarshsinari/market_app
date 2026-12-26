@@ -8,16 +8,23 @@ from user_authentication.serializers import SendOTPSerializer, VerifyOTPSerializ
 from user_authentication.views import LogoutView, PublicAPIView, RefreshTokenView
 
 from .authentication import StoreAdminJWTAuthentication
-from .permissions import IsStoreAdmin
+from .permissions import IsClientAdmin, IsStoreAdmin, IsSuperUser
 from .serializers import StoreAdminProfileSerializer
 from .services import StoreAdminLoginOTPService, StoreAdminTokenService
 
 
 class StoreAdminAPIView(APIView):
-    """Base for every admin portal endpoint that needs a signed-in admin."""
+    """Base for the store endpoints: a signed-in admin of the current store."""
 
     authentication_classes = [StoreAdminJWTAuthentication]
-    permission_classes = [IsStoreAdmin]
+    permission_classes = [IsClientAdmin]
+
+
+class SuperUserAPIView(APIView):
+    """Base for the endpoints that manage clients."""
+
+    authentication_classes = [StoreAdminJWTAuthentication]
+    permission_classes = [IsSuperUser]
 
 
 class StoreAdminSendOTPView(PublicAPIView):
@@ -84,8 +91,11 @@ class StoreAdminLogoutView(LogoutView):
     token_service = StoreAdminTokenService
 
 
-class StoreAdminProfileView(StoreAdminAPIView):
-    """GET /api/admin/me/"""
+class StoreAdminProfileView(APIView):
+    """GET /api/admin/me/ (either role)"""
+
+    authentication_classes = [StoreAdminJWTAuthentication]
+    permission_classes = [IsStoreAdmin]
 
     def get(self, request):
         return Response(

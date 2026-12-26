@@ -1,4 +1,6 @@
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models import Q, Value
 from clients.models import Client
 
 
@@ -9,8 +11,10 @@ class StoreAdmin(models.Model):
         INACTIVE = "INACTIVE"
 
     class Role(models.TextChoices):
-        OWNER = "OWNER"
-        STAFF = "STAFF"
+        # One per system: manages the clients, sees no store data.
+        SUPER_USER = "SUPER_USER"
+        # One per client: manages that client's own store.
+        ADMIN = "ADMIN"
 
     client = models.ForeignKey(
         Client,
@@ -67,8 +71,31 @@ class StoreAdmin(models.Model):
             models.UniqueConstraint(
                 fields=["client", "email"],
                 name="store_admins_client_id_email_unique",
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["client"],
+                condition=Q(role="ADMIN"),
+                name="store_admins_one_admin_per_client",
+            ),
+            models.UniqueConstraint(
+                Value(1),
+                condition=Q(role="SUPER_USER"),
+                name="store_admins_one_super_user",
+            ),
         ]
+
+    def clean(self):
+        others = StoreAdmin.objects.exclude(pk=self.pk)
+
+        if self.role == self.Role.ADMIN and others.filter(
+            client_id=self.client_id, role=self.Role.ADMIN
+        ).exists():
+            raise ValidationError("This client already has an admin.")
+
+        if self.role == self.Role.SUPER_USER and others.filter(
+            role=self.Role.SUPER_USER
+        ).exists():
+            raise ValidationError("A super user already exists.")
 
     def __str__(self):
         return self.name or self.email or str(self.id)

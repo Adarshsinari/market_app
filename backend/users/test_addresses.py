@@ -32,7 +32,7 @@ class AddressAPITests(APITestCase):
     def make_store(self, number):
         return Client.objects.create(
             id=number, name=f"Store {number}", email=f"store{number}@example.com",
-            domain=f"store{number}.example.com", status=Client.Status.ACTIVE,
+            domain="testserver" if number == 1 else f"store{number}.example.com", status=Client.Status.ACTIVE,
         )
 
     def sign_in(self, account, claim="user_id"):
@@ -160,7 +160,7 @@ class AddressAPITests(APITestCase):
         address = self.make()
         admin = StoreAdmin.objects.create(
             client=self.store, email="staff@example.com", name="Staff",
-            role=StoreAdmin.Role.STAFF, status=StoreAdmin.Status.ACTIVE,
+            role=StoreAdmin.Role.ADMIN, status=StoreAdmin.Status.ACTIVE,
         )
 
         for signed_in in (False, True):

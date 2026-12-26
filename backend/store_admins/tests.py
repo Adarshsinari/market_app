@@ -32,17 +32,17 @@ class StoreAdminAuthTests(APITestCase):
             id=number,
             name=f"Store {number}",
             email=f"store{number}@example.com",
-            domain=f"store{number}.example.com",
+            domain="testserver" if number == 1 else f"store{number}.example.com",
             status=Client.Status.ACTIVE,
         )
 
     def make_admin(self, store, email=email, **fields):
         fields.setdefault("status", StoreAdmin.Status.ACTIVE)
+        fields.setdefault("role", StoreAdmin.Role.ADMIN)
         return StoreAdmin.objects.create(
             client=store,
             email=email,
             name="Owner",
-            role=StoreAdmin.Role.OWNER,
             **fields,
         )
 
@@ -77,7 +77,7 @@ class StoreAdminAuthTests(APITestCase):
 
         response = self.verify()
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["admin"]["role"], "OWNER")
+        self.assertEqual(response.data["admin"]["role"], "ADMIN")
 
         profile = self.get_with_token("admin-me", response.data["access_token"])
         self.assertEqual(profile.status_code, 200)
@@ -95,7 +95,8 @@ class StoreAdminAuthTests(APITestCase):
 
     def test_unknown_and_inactive_emails_look_the_same_and_get_nothing(self):
         self.make_admin(
-            self.store, "off@example.com", status=StoreAdmin.Status.INACTIVE
+            self.store, "off@example.com", status=StoreAdmin.Status.INACTIVE,
+            role=StoreAdmin.Role.SUPER_USER,  # a store has only one ADMIN
         )
         known = self.send()
         mail.outbox.clear()
@@ -230,7 +231,7 @@ class CreateStoreAdminCommandTests(APITestCase):
     def setUp(self):
         Client.objects.create(
             id=1, name="Acme", email="acme@example.com",
-            domain="acme.example.com", status=Client.Status.ACTIVE,
+            domain="testserver", status=Client.Status.ACTIVE,
         )
 
     def create(self, client=1, email="Owner@Example.com"):
@@ -243,7 +244,7 @@ class CreateStoreAdminCommandTests(APITestCase):
         self.create()
         admin = StoreAdmin.objects.get()
         self.assertEqual(admin.email, "owner@example.com")
-        self.assertEqual(admin.role, StoreAdmin.Role.OWNER)
+        self.assertEqual(admin.role, StoreAdmin.Role.ADMIN)
         self.assertEqual(admin.status, StoreAdmin.Status.ACTIVE)
 
     def test_rejects_bad_input(self):

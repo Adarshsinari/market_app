@@ -19,7 +19,7 @@ class ProductAPITests(APITestCase):
             client=self.store,
             email="staff@example.com",
             name="Staff",
-            role=StoreAdmin.Role.STAFF,
+            role=StoreAdmin.Role.ADMIN,
             status=StoreAdmin.Status.ACTIVE,
         )
         self.authenticate(self.admin, "store_admin_id")
@@ -32,7 +32,7 @@ class ProductAPITests(APITestCase):
             id=number,
             name=f"Store {number}",
             email=f"store{number}@example.com",
-            domain=f"store{number}.example.com",
+            domain="testserver" if number == 1 else f"store{number}.example.com",
             status=Client.Status.ACTIVE,
         )
 

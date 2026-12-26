@@ -26,6 +26,9 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# The client whose domain the super user signs in on.
+PLATFORM_CLIENT_ID = int(os.getenv("PLATFORM_CLIENT_ID", "1"))
+
 # Email configuration
 EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 

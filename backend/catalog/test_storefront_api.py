@@ -36,7 +36,7 @@ class StorefrontAPITests(APITestCase):
             id=number,
             name=f"Store {number}",
             email=f"store{number}@example.com",
-            domain=f"store{number}.example.com",
+            domain="testserver" if number == 1 else f"store{number}.example.com",
             status=Client.Status.ACTIVE,
         )
 

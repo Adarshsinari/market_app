@@ -19,7 +19,7 @@ class AuthFlowTests(APITestCase):
         # TenantMiddleware currently resolves every request to Client id=1.
         Client.objects.create(
             id=1, name="Acme", email="acme@example.com",
-            domain="acme.example.com", status="ACTIVE",
+            domain="testserver", status="ACTIVE",
         )
 
     def post(self, name, data):

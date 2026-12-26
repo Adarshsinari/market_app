@@ -12,7 +12,7 @@ class UserProfileViewTests(APITestCase):
         # TenantMiddleware currently resolves every request to Client id=1.
         self.client_obj = Client.objects.create(
             id=1, name="Acme", email="acme@example.com",
-            domain="acme.example.com", status="ACTIVE",
+            domain="testserver", status="ACTIVE",
         )
         self.user = User.objects.create(
             client=self.client_obj, email="a@example.com", status="ACTIVE",

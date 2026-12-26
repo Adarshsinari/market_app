@@ -7,7 +7,7 @@ from ...models import StoreAdmin
 
 
 class Command(BaseCommand):
-    help = "Create an active store owner who can sign in with an email OTP."
+    help = "Create an active store admin who can sign in with an email OTP."
 
     def add_arguments(self, parser):
         parser.add_argument("--client", type=int, required=True, help="Client id")
@@ -25,7 +25,7 @@ class Command(BaseCommand):
             # Login looks emails up in lower case.
             email=options["email"].strip().lower(),
             name=options["name"].strip(),
-            role=StoreAdmin.Role.OWNER,
+            role=StoreAdmin.Role.ADMIN,
             status=StoreAdmin.Status.ACTIVE,
         )
 
@@ -39,6 +39,6 @@ class Command(BaseCommand):
 
         self.stdout.write(
             self.style.SUCCESS(
-                f"Created store owner {admin.email} for {client.name} (id {admin.id})."
+                f"Created store admin {admin.email} for {client.name} (id {admin.id})."
             )
         )

@@ -32,7 +32,7 @@ class OrderAPITestCase(APITestCase):
         self.other_user = User.objects.create(client=self.store, email="ben@example.com", status="ACTIVE")
         self.admin = StoreAdmin.objects.create(
             client=self.store, email="staff@example.com", name="Staff",
-            role=StoreAdmin.Role.STAFF, status=StoreAdmin.Status.ACTIVE,
+            role=StoreAdmin.Role.ADMIN, status=StoreAdmin.Status.ACTIVE,
         )
         self.category = Category.objects.create(client=self.store, name="Shirts", slug="shirts")
         self.shirt = self.variant("shirt", "100.00", stock=5)
@@ -40,7 +40,7 @@ class OrderAPITestCase(APITestCase):
     def make_store(self, number):
         return Client.objects.create(
             id=number, name=f"Store {number}", email=f"store{number}@example.com",
-            domain=f"store{number}.example.com", status=Client.Status.ACTIVE,
+            domain="testserver" if number == 1 else f"store{number}.example.com", status=Client.Status.ACTIVE,
         )
 
     def variant(self, slug, price, stock=5, **fields):
