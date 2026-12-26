@@ -1,0 +1,199 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import { Pencil, Plus, PowerOff } from 'lucide-react'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { z } from 'zod'
+
+import {
+  flattenCategories,
+  MAX_CATEGORY_DEPTH,
+  useCategories,
+  useDeactivateCategory,
+  useSaveCategory,
+  type CategoryNode,
+} from '@/api/categories'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { Field, FormError } from '@/components/Field'
+import { Button } from '@/components/ui/button'
+import { StatusBadge } from '@/components/ui/badge'
+import { Dialog } from '@/components/ui/dialog'
+import { Input, Select } from '@/components/ui/input'
+import { applyServerErrors } from '@/lib/forms'
+
+const schema = z.object({
+  name: z.string().trim().min(1, 'Name is required.').max(300, 'Name is too long.'),
+  parent_id: z.string(),
+  sort_order: z.string().regex(/^\d{1,9}$/, 'Enter a whole number, 0 or more.'),
+  status: z.enum(['ACTIVE', 'INACTIVE']),
+})
+
+type FormValues = z.infer<typeof schema>
+
+function height(node: CategoryNode): number {
+  return 1 + Math.max(0, ...node.children.map(height))
+}
+
+function inSubtree(node: CategoryNode, id: number): boolean {
+  return node.id === id || node.children.some((child) => inSubtree(child, id))
+}
+
+// target: the category being edited; parentId: preselected parent for a new one.
+type DialogTarget = { category?: CategoryNode; parentId?: number }
+
+export function CategoriesPage() {
+  const categories = useCategories()
+  const [editing, setEditing] = useState<DialogTarget | null>(null)
+  const [deactivating, setDeactivating] = useState<CategoryNode | null>(null)
+  const deactivate = useDeactivateCategory()
+
+  const flat = flattenCategories(categories.data ?? [])
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-4">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-semibold">Categories</h1>
+        <Button onClick={() => setEditing({})}>
+          <Plus size={16} />
+          New category
+        </Button>
+      </div>
+
+      {categories.isPending && <p className="text-sm text-slate-600">Loading…</p>}
+      {categories.isError && <FormError message="Could not load categories." />}
+      {categories.data && flat.length === 0 && (
+        <p className="rounded-lg bg-white p-6 text-sm text-slate-600">No categories yet. Create one to start adding products.</p>
+      )}
+
+      {flat.length > 0 && (
+        <ul className="divide-y divide-slate-100 rounded-lg bg-white shadow-sm">
+          {flat.map(({ node, depth }) => (
+            <li key={node.id} className="flex items-center gap-3 px-4 py-2" style={{ paddingLeft: 16 + (depth - 1) * 28 }}>
+              <span className={node.status === 'INACTIVE' ? 'text-slate-400' : ''}>{node.name}</span>
+              <span className="text-xs text-slate-400">{node.slug}</span>
+              <StatusBadge status={node.status} />
+              <span className="flex-1" />
+              {depth < MAX_CATEGORY_DEPTH && (
+                <Button variant="ghost" size="sm" onClick={() => setEditing({ parentId: node.id })}>
+                  <Plus size={14} />
+                  Subcategory
+                </Button>
+              )}
+              <Button variant="ghost" size="sm" aria-label={`Edit ${node.name}`} onClick={() => setEditing({ category: node })}>
+                <Pencil size={14} />
+              </Button>
+              {node.status === 'ACTIVE' && (
+                <Button variant="ghost" size="sm" aria-label={`Deactivate ${node.name}`} onClick={() => setDeactivating(node)}>
+                  <PowerOff size={14} />
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {editing && (
+        <CategoryDialog target={editing} tree={categories.data ?? []} onClose={() => setEditing(null)} />
+      )}
+
+      <ConfirmDialog
+        open={deactivating !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeactivating(null)
+            deactivate.reset()
+          }
+        }}
+        title={`Deactivate ${deactivating?.name ?? ''}?`}
+        description="Its subcategories are deactivated too. Products stay attached and nothing is deleted. You can activate it again by editing it."
+        confirmLabel="Deactivate"
+        busy={deactivate.isPending}
+        error={deactivate.error?.message}
+        onConfirm={() => {
+          if (deactivating) deactivate.mutate(deactivating.id, { onSuccess: () => setDeactivating(null) })
+        }}
+      />
+    </div>
+  )
+}
+
+function CategoryDialog({ target, tree, onClose }: { target: DialogTarget; tree: CategoryNode[]; onClose: () => void }) {
+  const { category } = target
+  const save = useSaveCategory(category?.id)
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      name: category?.name ?? '',
+      parent_id: String(category ? (category.parent_id ?? '') : (target.parentId ?? '')),
+      sort_order: String(category?.sort_order ?? 0),
+      status: category?.status ?? 'ACTIVE',
+    },
+  })
+
+  // A category cannot go under itself or its own subcategories, and the whole
+  // subtree has to fit in the allowed number of levels.
+  const ownHeight = category ? height(category) : 1
+  const parents = flattenCategories(tree).filter(
+    ({ node, depth }) => !(category && inSubtree(category, node.id)) && depth + ownHeight <= MAX_CATEGORY_DEPTH,
+  )
+
+  const submit = form.handleSubmit(async (values) => {
+    setFormError(null)
+
+    try {
+      await save.mutateAsync({
+        name: values.name.trim(),
+        parent_id: values.parent_id ? Number(values.parent_id) : null,
+        sort_order: Number(values.sort_order),
+        status: values.status,
+      })
+      onClose()
+    } catch (error) {
+      setFormError(applyServerErrors(form, error))
+    }
+  })
+
+  const { errors } = form.formState
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()} title={category ? 'Edit category' : 'New category'}>
+      <form onSubmit={submit} className="space-y-3">
+        <Field label="Name" htmlFor="category-name" error={errors.name?.message}>
+          <Input id="category-name" autoFocus aria-invalid={!!errors.name} {...form.register('name')} />
+        </Field>
+        <Field label="Parent" htmlFor="category-parent" error={errors.parent_id?.message}>
+          <Select id="category-parent" {...form.register('parent_id')}>
+            <option value="">None (top level)</option>
+            {parents.map(({ node, depth }) => (
+              <option key={node.id} value={node.id}>
+                {'— '.repeat(depth - 1)}
+                {node.name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Sort order" htmlFor="category-sort" error={errors.sort_order?.message}>
+            <Input id="category-sort" inputMode="numeric" {...form.register('sort_order')} />
+          </Field>
+          <Field label="Status" htmlFor="category-status" error={errors.status?.message}>
+            <Select id="category-status" {...form.register('status')}>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </Select>
+          </Field>
+        </div>
+        <FormError message={formError} />
+        <div className="flex justify-end gap-2 pt-2">
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={save.isPending}>
+            Save
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}

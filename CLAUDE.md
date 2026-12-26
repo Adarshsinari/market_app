@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user and store admin authentication, tenant middleware, both profile endpoints, the catalog tables and admin category APIs. Product APIs, storefront browsing and the frontend do not exist yet.
+Multi-tenant e-commerce platform: each client (tenant) gets its own store where it lists products, plus an admin portal to manage that store. Built so far: end-user and store admin authentication, tenant middleware, both profile endpoints, the catalog tables, admin category, product and variant APIs, and an admin portal frontend. Product images, storefront browsing and the customer frontend do not exist yet.
 
 Login is email OTP only. Do not add passwords.
 
-Backend: Django 5.2 + DRF on PostgreSQL 17. The Django project is `backend/marketapp/`. `readme.md` is empty.
+Backend: Django 5.2 + DRF on PostgreSQL 17. Frontend (`frontend/`, admin portal only): React + Vite + TypeScript, Tailwind, React Router, TanStack Query, react-hook-form + zod. The Django project is `backend/marketapp/`. `readme.md` is empty.
 
 ## Commands
 
@@ -59,6 +59,14 @@ docker compose exec backend python manage.py create_store_admin --client 1 --ema
 - Each store manages its own categories, nested through `parent`, at most 3 levels (`MAX_CATEGORY_DEPTH`). A product has exactly one category.
 - Price and whole-unit stock live on `ProductVariant`, whose `options` JSON holds choices such as size and color. Every product is created with at least one variant (`{}` if it has no options), and an `ACTIVE` product must keep at least one `ACTIVE` variant (enforced by `ProductService.require_sellable`). Option values are not normalised.
 - Same-store, depth and loop rules are in the models' `clean()`, which only `full_clean()` runs. Code that writes catalog rows must call it.
+
+### Frontend
+
+`frontend/` is the admin portal. `npm run dev` serves it on 5173 and proxies `/api` to the backend on 8787 (no CORS). `npm run build` type checks, `npm run lint` runs oxlint.
+
+- `src/lib/api.ts` is the only place that calls `fetch`. It adds the Bearer token, refreshes once on a 401 (one refresh at a time, since a refresh token works once) and signs out if refresh fails. Tokens are in `localStorage`. Backend errors become `ApiError` with `fieldErrors` keyed by field path (`variants.1.sku`), which `lib/forms.ts` puts on the form fields.
+- `src/api/` has typed calls and query hooks per resource; `src/pages/` has one file per screen; `src/components/ui/` holds hand-written shadcn-style primitives (the shadcn CLI could not reach its registry behind a TLS-intercepting proxy).
+- Deleting in the UI means deactivating or archiving, matching the API. Product images are not in the UI yet.
 
 ### Authentication
 
