@@ -48,11 +48,11 @@ A fresh database needs two rows before anything works.
 ```bash
 docker compose exec backend python manage.py shell -c "
 from clients.models import Client
-Client.objects.create(name='Demo Store', email='store@example.com', domain='demo.local', status='ACTIVE')
+Client.objects.create(name='Demo Store', email='store@example.com', domain='demo.localhost', status='ACTIVE')
 "
 ```
 
-For development, map each domain to this machine (`127.0.0.1 demo.local` in `/etc/hosts`) and open `http://demo.local:5173`. The super user signs in on the domain of the platform client (`PLATFORM_CLIENT_ID`, default 1).
+For development use domains ending in `.localhost` (for example `demo.localhost`): browsers send them to your own machine, so no `/etc/hosts` edit is needed. Open `http://demo.localhost:5173`. (curl needs `--resolve` or a `Host` header for these names.) The super user signs in on the domain of the platform client (`PLATFORM_CLIENT_ID`, default 1).
 
 **2. Admins.** Admin login never creates accounts. Create the one super user (who adds clients and their admins in the portal under Clients), and, for a client made by hand, its one admin:
 

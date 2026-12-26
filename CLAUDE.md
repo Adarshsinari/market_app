@@ -35,7 +35,7 @@ DB_HOST=localhost DB_PORT=5444 ../venv/bin/python manage.py test
 
 ### Tenancy
 
-`clients.middleware.TenantMiddleware` sets `request.client` from the request's `Host` header (port ignored, lower case) by matching `Client.domain`; an unknown or `INACTIVE` domain returns 404 "Unknown tenant", so deactivating a client takes its store and admin login offline. There is no fixture: a fresh database (including a test database) needs `Client` rows whose `domain` matches the host (tests use `testserver` for id=1). In dev, point each domain at 127.0.0.1 in `/etc/hosts` and browse `http://<domain>:5173`.
+`clients.middleware.TenantMiddleware` sets `request.client` from the request's `Host` header (port ignored, lower case) by matching `Client.domain`; an unknown or `INACTIVE` domain returns 404 "Unknown tenant", so deactivating a client takes its store and admin login offline. There is no fixture: a fresh database (including a test database) needs `Client` rows whose `domain` matches the host (tests use `testserver` for id=1). In dev use `*.localhost` domains (browsers resolve them to this machine without a hosts entry) and browse `http://<domain>:5173`.
 
 Tenant data is isolated only by filtering on the client in each query. `User` is unique per client on email and on phone number, and needs at least one of the two.
 
