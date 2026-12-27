@@ -48,6 +48,8 @@ Tenant data is isolated only by filtering on the client in each query. `User` is
 - Clients API (super user only, `clients/`): `/api/admin/clients/` (GET with `q`, `status`; POST creates the client and its admin in one transaction), `<id>/` (GET, PATCH, DELETE = `INACTIVE`) `<id>/activate/` and `PATCH <id>/admin/` (rename the client's one admin, change their email, or switch them `INACTIVE`/`ACTIVE`; a new email or switching off revokes their refresh tokens and pending codes). It returns client records, the admin and counts (products, orders, customers) only, never a client's own rows. The platform client cannot be deactivated.
 
 ```bash
+# Demo categories, products with pictures, banners, customers and orders for a client (safe to repeat)
+docker compose exec backend python manage.py seed_demo_data --client 1
 docker compose exec backend python manage.py create_super_user --email root@example.com --name "Root"
 docker compose exec backend python manage.py create_store_admin --client 1 --email admin@example.com --name "Admin"
 ```

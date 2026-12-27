@@ -61,6 +61,12 @@ docker compose exec backend python manage.py create_super_user --email root@exam
 docker compose exec backend python manage.py create_store_admin --client 1 --email admin@example.com --name "Admin"
 ```
 
+**3. Demo data (optional).** Fill a client's store with sample categories, products and pictures, banners, customers and orders. It only adds what is missing, so it is safe to run again (`--no-orders` skips the customers and orders). The orders also print their emails in the backend log.
+
+```bash
+docker compose exec backend python manage.py seed_demo_data --client 1
+```
+
 ## Try the API
 
 Emails use the console backend, so OTPs appear in the server log (`docker compose logs -f backend`).
