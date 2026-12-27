@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 
 import { useStoreProducts } from '@/api/store'
 import { ProductCard } from '@/components/store/ProductCard'
@@ -14,14 +13,9 @@ export function LatestProducts() {
 
   return (
     <section aria-labelledby="latest-heading" className="space-y-3">
-      <div className="flex items-end justify-between">
-        <h2 id="latest-heading" className="text-xl font-semibold">
-          Latest
-        </h2>
-        <Link to="/products" className="text-sm underline">
-          Browse everything
-        </Link>
-      </div>
+      <h2 id="latest-heading" className="text-xl font-semibold">
+        Latest
+      </h2>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />

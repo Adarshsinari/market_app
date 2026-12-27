@@ -63,7 +63,7 @@ function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
   return (
     <section aria-labelledby="categories-heading" className="space-y-3">
       <h2 id="categories-heading" className="text-xl font-semibold">
-        Shop by category
+        Categories
       </h2>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3">
         {nodes.map((node) => (

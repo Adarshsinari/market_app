@@ -4,7 +4,7 @@ from django.urls import reverse
 from orders.test_api import OrderAPITestCase
 
 from .models import Product, StorefrontSettings
-from .storefront_services import BESTSELLER_COUNT
+from .storefront_services import BESTSELLER_COUNT, BESTSELLER_MIN_SHOWN
 
 
 class BestsellerTests(OrderAPITestCase):
@@ -87,12 +87,18 @@ class BestsellerTests(OrderAPITestCase):
         picks = self.client.get(reverse("admin-bestsellers")).data["data"]["picks"]
         self.assertEqual([(p["name"], p["status"]) for p in picks], [("Cap", "ARCHIVED")])
 
-    def test_limit_is_shown_to_the_shopper(self):
+    def test_sales_only_fill_up_to_four(self):
         for number in range(BESTSELLER_COUNT + 3):
             cache.clear()  # placing orders is rate limited
             self.sell(self.variant(f"extra{number}", "9.00", stock=5), 1)
 
-        self.assertEqual(len(self.shop()[1]), BESTSELLER_COUNT)
+        self.assertEqual(len(self.shop()[1]), BESTSELLER_MIN_SHOWN)
+
+    def test_four_or_more_picks_are_all_shown(self):
+        variants = [self.variant(f"pick{n}", "9.00", stock=5) for n in range(BESTSELLER_COUNT)]
+        self.admin_put(product_ids=[v.product_id for v in variants[:6]])
+
+        self.assertEqual(len(self.shop()[1]), 6)
 
     def test_bad_picks_are_rejected(self):
         other_store_product = Product.objects.create(

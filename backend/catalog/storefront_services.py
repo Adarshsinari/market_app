@@ -5,6 +5,7 @@ from rest_framework.exceptions import NotFound
 from .models import Category, Product, ProductImage, ProductReview, ProductVariant, StorefrontSettings
 
 BESTSELLER_COUNT = 8
+BESTSELLER_MIN_SHOWN = 4
 
 
 class StorefrontService:
@@ -216,7 +217,8 @@ class StorefrontService:
             .order_by("bestseller_position", "id")[:BESTSELLER_COUNT]
         )
 
-        room = BESTSELLER_COUNT - len(picked)
+        # Fewer than 4 picks are topped up to 4; 4 or more are shown as chosen.
+        room = BESTSELLER_MIN_SHOWN - len(picked)
 
         if room > 0:
             ranking = list(
