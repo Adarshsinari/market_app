@@ -2,12 +2,15 @@ import uuid
 from pathlib import Path
 
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxLengthValidator, MaxValueValidator, MinValueValidator
+from django.core.validators import MaxLengthValidator, MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import F, Q
 
 
 MAX_CATEGORY_DEPTH = 3
+
+# A storefront colour: "#rrggbb", or empty for the built-in look.
+hex_colour = RegexValidator(r"^#[0-9a-fA-F]{6}$", "Use a colour like #1a2b3c.")
 
 
 def product_image_path(image, filename):
@@ -442,6 +445,12 @@ class StorefrontSettings(models.Model):
         choices=Placement.choices,
         default=Placement.AFTER_LATEST,
     )
+
+    # Storefront colours. Empty means the built-in look.
+    background_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
+    surface_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # header, footer, cards
+    text_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
+    accent_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # buttons, cart badge
 
     updated_at = models.DateTimeField(auto_now=True)
 

@@ -11,6 +11,7 @@ from .storefront_serializers import (
     StoreProductSerializer,
 )
 from .storefront_services import StorefrontService
+from .theme_services import ThemeService
 
 
 class StorePagination(LimitOffsetPagination):
@@ -25,7 +26,7 @@ class StoreInfoView(PublicAPIView):
         return Response(
             {
                 "message": "Store retrieved successfully.",
-                "data": {"name": request.client.name},
+                "data": {"name": request.client.name, "theme": ThemeService.current(request.client)},
             }
         )
 

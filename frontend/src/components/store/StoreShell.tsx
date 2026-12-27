@@ -1,5 +1,5 @@
 import { Search, ShoppingCart } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useStoreInfo } from '@/api/store'
@@ -7,6 +7,7 @@ import { POLICIES } from '@/pages/store/Policy'
 import { AccountMenu } from '@/components/store/AccountMenu'
 import { Input } from '@/components/ui/input'
 import { useCart } from '@/lib/cart'
+import { readableOn } from '@/lib/colour'
 
 const YEAR = new Date().getFullYear()
 
@@ -24,10 +25,27 @@ export function StoreShell() {
     navigate(query ? `/products?q=${encodeURIComponent(query)}` : '/products')
   }
 
+  // The admin's colours. Anything left blank keeps the built-in look.
+  const theme = info.data?.theme
+  const style = {
+    '--store-bg': theme?.background_color,
+    '--store-surface': theme?.surface_color,
+    '--store-text': theme?.text_color,
+    '--store-accent': theme?.accent_color,
+    '--store-accent-text': theme?.accent_color ? readableOn(theme.accent_color) : undefined,
+  } as CSSProperties
+
   return (
-    <div className="store-backdrop flex min-h-screen flex-col">
+    <div
+      className={`store-root flex min-h-screen flex-col ${theme?.background_color ? '' : 'store-backdrop'}`}
+      style={style}
+      data-bg={theme?.background_color ? '' : undefined}
+      data-surface={theme?.surface_color ? '' : undefined}
+      data-text={theme?.text_color ? '' : undefined}
+      data-accent={theme?.accent_color ? '' : undefined}
+    >
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
+        <div className="mx-auto flex max-w-[96rem] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="text-xl font-semibold">
             {info.data?.name ?? 'Store'}
           </Link>
@@ -57,7 +75,7 @@ export function StoreShell() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+      <main className="mx-auto w-full max-w-[96rem] flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <Outlet />
       </main>
 

@@ -158,9 +158,9 @@ class StorefrontAPITests(APITestCase):
     def test_everything_is_public_and_returns_the_stores_name(self):
         self.product("Runner")
 
-        self.assertEqual(
-            self.client.get(reverse("store-info")).data["data"], {"name": "Store 1"}
-        )
+        info = self.client.get(reverse("store-info")).data["data"]
+        self.assertEqual(info["name"], "Store 1")
+        self.assertEqual(set(info), {"name", "theme"})
         self.assertEqual(self.client.get(reverse("store-categories")).status_code, 200)
         self.assertEqual(self.client.get(reverse("store-products")).status_code, 200)
         self.assertEqual(self.client.get(reverse("store-product", args=["runner"])).status_code, 200)

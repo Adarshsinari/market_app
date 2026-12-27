@@ -18,3 +18,33 @@
   background-size: auto, auto, auto, auto, 22px 22px;
   background-attachment: fixed;
 }
+
+/* The admin's storefront colours (Theme page). Each applies only when set, see StoreShell. */
+.store-root[data-bg] {
+  background-color: var(--store-bg);
+}
+
+.store-root[data-text] {
+  color: var(--store-text);
+}
+
+.store-root[data-text] :is(.text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600) {
+  color: var(--store-text);
+}
+
+.store-root[data-text] :is(.text-slate-500, .text-slate-400) {
+  color: color-mix(in srgb, var(--store-text) 65%, transparent);
+}
+
+.store-root[data-surface] .bg-white {
+  background-color: var(--store-surface);
+}
+
+.store-root[data-accent] .bg-slate-900 {
+  background-color: var(--store-accent);
+  color: var(--store-accent-text);
+}
+
+.store-root[data-accent] .bg-slate-900:hover {
+  filter: brightness(0.9);
+}

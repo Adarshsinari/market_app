@@ -1,4 +1,4 @@
-import { Building2, FileText, Flame, GalleryHorizontal, Star, LayoutDashboard, LogOut, Package, ReceiptText, Tags, Users } from 'lucide-react'
+import { Building2, FileText, Flame, GalleryHorizontal, Star, LayoutDashboard, LogOut, Package, Palette, ReceiptText, Tags, Users } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 
 import { useAuth } from '@/lib/auth'
@@ -15,6 +15,7 @@ const storeLinks = [
   { to: '/admin/orders', label: 'Orders', icon: ReceiptText },
   { to: '/admin/banners', label: 'Banners', icon: GalleryHorizontal },
   { to: '/admin/bestsellers', label: 'Bestsellers', icon: Flame },
+  { to: '/admin/theme', label: 'Store colours', icon: Palette },
   { to: '/admin/reviews', label: 'Reviews', icon: Star },
   { to: '/admin/policies', label: 'Policies', icon: FileText },
   { to: '/admin/customers', label: 'Customers', icon: Users },
