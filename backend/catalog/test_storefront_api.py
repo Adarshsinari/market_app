@@ -80,6 +80,47 @@ class StorefrontAPITests(APITestCase):
         self.assertEqual(response.status_code, 200, response.data)
         return [product["name"] for product in response.data["data"]]
 
+    def similar(self, slug, **params):
+        response = self.client.get(reverse("store-similar-products", args=[slug]), params)
+        self.assertEqual(response.status_code, 200, response.data)
+        return [p["name"] for p in response.data["data"]]
+
+    def test_similar_products_start_in_the_same_category_then_widen(self):
+        self.product("Boot A", category=self.boots)
+        self.product("Boot B", category=self.boots)
+        self.product("Shoe A")  # in the parent category
+        self.product("Bag", category=self.category("Bags"))  # somewhere else entirely
+
+        # Same category first, then the parent category (which also holds the boots).
+        self.assertEqual(self.similar("boot-a"), ["Boot B", "Shoe A"])
+        self.assertEqual(self.similar("shoe-a"), ["Boot B", "Boot A"])  # subcategories count as nearby
+        self.assertEqual(self.similar("bag"), [])
+
+    def test_similar_leaves_out_the_product_itself_and_anything_hidden(self):
+        self.product("Boot A", category=self.boots)
+        self.product("Boot B", category=self.boots)
+        self.product("Draft boot", category=self.boots, status="DRAFT")
+        self.product("No variants", category=self.boots, price=None)
+
+        self.assertEqual(self.similar("boot-a"), ["Boot B"])
+
+    def test_similar_prefers_in_stock_and_is_capped(self):
+        self.product("Main", category=self.boots)
+        self.product("Gone", category=self.boots, stock=0)
+        for number in range(5):
+            self.product(f"Boot {number}", category=self.boots)
+
+        names = self.similar("main")
+
+        self.assertEqual(len(names), 4)
+        self.assertNotIn("Gone", names)
+
+    def test_similar_for_a_hidden_or_unknown_product_is_404(self):
+        self.product("Draft", status="DRAFT")
+
+        for slug in ("draft", "nothing"):
+            self.assertEqual(self.client.get(reverse("store-similar-products", args=[slug])).status_code, 404)
+
     def test_price_and_stock_filters(self):
         self.product("Cheap", price="10.00")
         self.product("Mid", price="50.00")

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 
 import { useStoreProduct, type StoreProduct, type StoreVariant } from '@/api/store'
 import { Stars } from '@/components/Stars'
+import { SimilarProducts } from '@/components/store/SimilarProducts'
 import { ProductReviews } from '@/components/store/ProductReviews'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
@@ -266,6 +267,8 @@ function ProductView({ product }: { product: StoreProduct }) {
           )}
         </div>
       </div>
+
+      <SimilarProducts slug={product.slug} />
 
       <ProductReviews slug={product.slug} />
     </div>

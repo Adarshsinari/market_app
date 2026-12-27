@@ -66,12 +66,16 @@ class StorefrontService:
     @classmethod
     def products(
         cls, client, category_slug=None, q=None, ordering="newest",
-        min_price=None, max_price=None, in_stock=False,
+        min_price=None, max_price=None, in_stock=False, category_ids=None,
     ):
 
-        tree = cls.category_tree(client)
+        tree = cls.category_tree(client) if category_ids is None else []
 
-        if category_slug:
+        if category_ids is not None:
+            # The caller already worked out which categories to look in.
+            pass
+
+        elif category_slug:
             node = next(
                 (n for n in cls._walk(tree) if n["category"].slug == category_slug),
                 None,
@@ -228,3 +232,39 @@ class StorefrontService:
             picked += [found[pid] for pid in ranking if pid in found][:room]
 
         return settings, picked
+
+    @classmethod
+    def similar(cls, client, product, limit=4):
+        """
+        Other visible products a shopper may like: first from the same category,
+        then from the category above it (with its subcategories), and so on up
+        the tree. In stock and well rated come first within each step.
+        """
+        tree = cls.category_tree(client)
+        nodes = {n["category"].id: n for n in cls._walk(tree)}
+        path = cls.category_path(tree, product.category_id)
+
+        chosen = []
+        seen = {product.id}
+
+        for category in reversed(path):
+            if len(chosen) >= limit:
+                break
+
+            ids = [n["category"].id for n in cls._walk([nodes[category.id]])]
+            found = (
+                cls.products(client, category_ids=ids)
+                .exclude(id__in=seen)
+                .order_by(
+                    "-in_stock",
+                    F("rating_avg").desc(nulls_last=True),
+                    "-rating_count",
+                    "-id",
+                )[: limit - len(chosen)]
+            )
+
+            for item in found:
+                chosen.append(item)
+                seen.add(item.id)
+
+        return chosen

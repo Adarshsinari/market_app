@@ -90,3 +90,10 @@ export function useStoreProduct(slug: string) {
     queryFn: async () => (await get<{ data: StoreProduct }>(`/products/${slug}/`)).data,
   })
 }
+
+export function useSimilarProducts(slug: string) {
+  return useQuery({
+    queryKey: ['store', 'similar', slug],
+    queryFn: async () => (await get<{ data: StoreProductCard[] }>(`/products/${slug}/similar/`)).data,
+  })
+}

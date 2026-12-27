@@ -6,6 +6,7 @@ from .storefront_views import (
     StoreCategoryListView,
     StoreInfoView,
     StoreProductDetailView,
+    StoreSimilarProductsView,
     StoreProductListView,
 )
 
@@ -19,6 +20,7 @@ urlpatterns = [
     path("categories/", StoreCategoryListView.as_view(), name="store-categories"),
     path("products/", StoreProductListView.as_view(), name="store-products"),
     path("products/<slug:slug>/", StoreProductDetailView.as_view(), name="store-product"),
+    path("products/<slug:slug>/similar/", StoreSimilarProductsView.as_view(), name="store-similar-products"),
     path("products/<slug:slug>/reviews/", ProductReviewListView.as_view(), name="store-product-reviews"),
     path("products/<slug:slug>/reviews/mine/", MyReviewView.as_view(), name="store-my-review"),
     path("policies/<slug:slug>/", StorePolicyView.as_view(), name="store-policy"),

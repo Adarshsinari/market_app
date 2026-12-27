@@ -114,6 +114,17 @@ class StoreProductListView(PublicAPIView):
         )
 
 
+class StoreSimilarProductsView(PublicAPIView):
+    """GET /api/store/products/<slug>/similar/ — other products like this one."""
+
+    def get(self, request, slug):
+        product, _ = StorefrontService.product(request.client, slug)
+
+        return Response(
+            {"data": StoreProductCardSerializer(StorefrontService.similar(request.client, product), many=True).data}
+        )
+
+
 class StoreProductDetailView(PublicAPIView):
     """GET /api/store/products/<slug>/"""
 
