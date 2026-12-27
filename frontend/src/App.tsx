@@ -9,6 +9,7 @@ import { CartPage } from '@/pages/store/Cart'
 import { CheckoutPage } from '@/pages/store/Checkout'
 import { CustomerLoginPage } from '@/pages/store/CustomerLogin'
 import { OrderDetailPage, OrdersPage } from '@/pages/store/Orders'
+import { PolicyPage } from '@/pages/store/Policy'
 import { ProfilePage } from '@/pages/store/Profile'
 import { CatalogPage } from '@/pages/store/Catalog'
 import { ProductDetailPage } from '@/pages/store/ProductDetail'
@@ -48,6 +49,7 @@ export default function App() {
       <Routes>
       <Route element={<StoreShell />}>
         <Route path="/" element={<CatalogPage />} />
+        <Route path="/policies/:slug" element={<PolicyPage />} />
         <Route path="/products" element={<CatalogPage />} />
         <Route path="/c/:slug" element={<CatalogPage />} />
         <Route path="/p/:slug" element={<ProductDetailPage />} />

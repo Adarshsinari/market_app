@@ -17,9 +17,8 @@ function ReviewForm({ slug }: { slug: string }) {
 
   if (mine.isPending) return <p className="text-sm text-slate-500">Loading…</p>
 
-  if (!mine.data?.can_review) {
-    return <p className="text-sm text-slate-600">Only customers who bought this product can review it.</p>
-  }
+  // Shoppers who have not bought the product just do not see the form.
+  if (!mine.data?.can_review) return null
 
   // Keyed so the form starts from the saved review each time it changes.
   return <ReviewEditor key={mine.data.review?.updated_at ?? 'new'} slug={slug} existing={mine.data.review} />
@@ -147,7 +146,7 @@ export function ProductReviews({ slug }: { slug: string }) {
           <Link to="/login" state={{ from: location.pathname }} className="underline">
             Log in
           </Link>{' '}
-          to review this product if you have bought it.
+          to write a review.
         </p>
       )}
 
@@ -157,7 +156,6 @@ export function ProductReviews({ slug }: { slug: string }) {
             <div className="flex flex-wrap items-center gap-2">
               <Stars value={review.rating} />
               <span className="text-sm font-medium">{review.author}</span>
-              <span className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-800">Verified purchase</span>
               <span className="text-xs text-slate-500">{formatDateTime(review.created_at)}</span>
             </div>
             {review.comment && <p className="whitespace-pre-line text-sm text-slate-700">{review.comment}</p>}

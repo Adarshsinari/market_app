@@ -117,6 +117,24 @@ class ReviewTests(ReviewBase):
         self.assertEqual((cards["Cap"]["rating_avg"], cards["Cap"]["rating_count"]), (None, 0))
         self.assertEqual((detail["rating_avg"], detail["rating_count"]), (4.0, 1))
 
+    def test_sort_by_rating(self):
+        belt = self.variant("belt", "9.00", stock=5)
+        for user, variant, rating in (
+            (self.user, self.shirt, 3),
+            (self.other_user, self.shirt, 4),
+            (self.user, belt, 5),
+        ):
+            self.buy(user, variant)
+            self.review(user=user, rating=rating, product=variant.product)
+        self.variant("plain", "5.00")  # never reviewed
+
+        self.client.credentials()
+        names = [c["name"] for c in self.client.get(reverse("store-products"), {"ordering": "rating"}).data["data"]]
+
+        # Belt 5.0, then Shirt 3.5, then the unreviewed ones.
+        self.assertEqual(names[:2], ["Belt", "Shirt"])
+        self.assertEqual(set(names[2:]), {"Cap", "Plain"})
+
     def test_pages_are_newest_first(self):
         self.buy(self.other_user, self.shirt)
         self.review(user=self.user, comment="first")

@@ -3,9 +3,12 @@ import { useState, type FormEvent } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useStoreInfo } from '@/api/store'
+import { POLICIES } from '@/pages/store/Policy'
 import { AccountMenu } from '@/components/store/AccountMenu'
 import { Input } from '@/components/ui/input'
 import { useCart } from '@/lib/cart'
+
+const YEAR = new Date().getFullYear()
 
 export function StoreShell() {
   const info = useStoreInfo()
@@ -58,8 +61,17 @@ export function StoreShell() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-        {info.data?.name}
+      <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+        <nav aria-label="Store policies" className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1">
+          {POLICIES.map((policy) => (
+            <Link key={policy.slug} to={`/policies/${policy.slug}`} className="hover:text-slate-900 hover:underline">
+              {policy.title}
+            </Link>
+          ))}
+        </nav>
+        <p>
+          © {YEAR} {info.data?.name}
+        </p>
       </footer>
     </div>
   )

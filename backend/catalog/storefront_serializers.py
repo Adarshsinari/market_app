@@ -77,7 +77,7 @@ class StoreProductFilterSerializer(serializers.Serializer):
     q = serializers.CharField(required=False)
 
     ordering = serializers.ChoiceField(
-        choices=["newest", "price_asc", "price_desc", "name"],
+        choices=["newest", "price_asc", "price_desc", "rating"],
         required=False,
         default="newest",
     )

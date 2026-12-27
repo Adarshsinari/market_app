@@ -1,4 +1,4 @@
-from django.db.models import Avg, Count, Exists, FloatField, IntegerField, Min, OuterRef, Prefetch, Q, Subquery, Sum
+from django.db.models import Avg, Count, Exists, F, FloatField, IntegerField, Min, OuterRef, Prefetch, Q, Subquery, Sum
 from django.db.models.functions import Coalesce
 from rest_framework.exceptions import NotFound
 
@@ -134,7 +134,8 @@ class StorefrontService:
             "newest": ("-id",),
             "price_asc": ("price_from", "id"),
             "price_desc": ("-price_from", "id"),
-            "name": ("name", "id"),
+            # Best rated first. Products with no reviews come last.
+            "rating": (F("rating_avg").desc(nulls_last=True), "-rating_count", "-id"),
         }[ordering]
 
         return products.order_by(*order)

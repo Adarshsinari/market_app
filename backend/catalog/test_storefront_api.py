@@ -209,7 +209,7 @@ class StorefrontAPITests(APITestCase):
         self.assertEqual(self.names(ordering="newest"), ["A", "C", "B"])
         self.assertEqual(self.names(ordering="price_asc"), ["C", "A", "B"])
         self.assertEqual(self.names(ordering="price_desc"), ["B", "A", "C"])
-        self.assertEqual(self.names(ordering="name"), ["A", "B", "C"])
+        self.assertEqual(self.client.get(reverse("store-products"), {"ordering": "name"}).status_code, 400)  # no longer offered
         self.assertEqual(self.client.get(reverse("store-products"), {"ordering": "x"}).status_code, 400)
 
     def test_pagination(self):

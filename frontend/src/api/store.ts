@@ -41,7 +41,7 @@ export type StoreProduct = StoreProductCard & {
   category_path: { id: number; name: string; slug: string }[]
 }
 
-export type StoreOrdering = 'newest' | 'price_asc' | 'price_desc' | 'name'
+export type StoreOrdering = 'newest' | 'price_asc' | 'price_desc' | 'rating'
 
 export type StoreProductFilters = {
   category?: string

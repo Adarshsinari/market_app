@@ -23,7 +23,7 @@ const ORDERINGS: { value: StoreOrdering; label: string }[] = [
   { value: 'newest', label: 'Newest' },
   { value: 'price_asc', label: 'Price: low to high' },
   { value: 'price_desc', label: 'Price: high to low' },
-  { value: 'name', label: 'Name' },
+  { value: 'rating', label: 'Top rated' },
 ]
 
 /** The categories from the top level down to this slug, or [] when it is not found. */
