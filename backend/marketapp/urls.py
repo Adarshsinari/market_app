@@ -11,6 +11,7 @@ urlpatterns = [
     path("api/admin/banners/", include("catalog.banner_urls")),
     path("api/admin/bestsellers/", include("catalog.bestseller_urls")),
     path("api/admin/reviews/", include("catalog.review_urls")),
+    path("api/admin/policies/", include("catalog.policy_urls")),
     path("api/admin/products/", include("catalog.product_urls")),
     path("api/admin/customers/", include("users.admin_urls")),
     path("api/admin/orders/", include("orders.admin_urls")),

@@ -9,6 +9,7 @@ from .storefront_views import (
     StoreProductListView,
 )
 
+from .policy_views import StorePolicyView
 from .review_views import MyReviewView, ProductReviewListView
 
 urlpatterns = [
@@ -20,4 +21,5 @@ urlpatterns = [
     path("products/<slug:slug>/", StoreProductDetailView.as_view(), name="store-product"),
     path("products/<slug:slug>/reviews/", ProductReviewListView.as_view(), name="store-product-reviews"),
     path("products/<slug:slug>/reviews/mine/", MyReviewView.as_view(), name="store-my-review"),
+    path("policies/<slug:slug>/", StorePolicyView.as_view(), name="store-policy"),
 ]
