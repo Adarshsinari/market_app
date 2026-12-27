@@ -1,11 +1,16 @@
 from rest_framework import serializers
 
 from .models import Category
+from .product_serializers import check_image_file
 
 
 class CategorySerializer(serializers.ModelSerializer):
 
     parent_id = serializers.IntegerField(read_only=True, allow_null=True)
+    image = serializers.SerializerMethodField()
+
+    def get_image(self, category):
+        return category.image.url if category.image else None
 
     class Meta:
         model = Category
@@ -14,9 +19,18 @@ class CategorySerializer(serializers.ModelSerializer):
             "parent_id",
             "name",
             "slug",
+            "image",
             "sort_order",
             "status",
         ]
+
+
+class CategoryImageSerializer(serializers.Serializer):
+
+    image = serializers.ImageField()
+
+    def validate_image(self, value):
+        return check_image_file(value)
 
 
 class CategoryWriteSerializer(serializers.Serializer):

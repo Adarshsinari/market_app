@@ -46,6 +46,7 @@ export default function App() {
       <Routes>
       <Route element={<StoreShell />}>
         <Route path="/" element={<CatalogPage />} />
+        <Route path="/products" element={<CatalogPage />} />
         <Route path="/c/:slug" element={<CatalogPage />} />
         <Route path="/p/:slug" element={<ProductDetailPage />} />
         <Route path="/cart" element={<CartPage />} />

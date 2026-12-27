@@ -18,7 +18,7 @@ export function StoreShell() {
   const submit = (event: FormEvent) => {
     event.preventDefault()
     const query = search.trim()
-    navigate(query ? `/?q=${encodeURIComponent(query)}` : '/')
+    navigate(query ? `/products?q=${encodeURIComponent(query)}` : '/products')
   }
 
   return (

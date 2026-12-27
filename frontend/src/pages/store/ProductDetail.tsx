@@ -105,7 +105,7 @@ function ProductView({ product }: { product: StoreProduct }) {
   return (
     <div className="space-y-4">
       <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
-        <Link to="/" className="hover:underline">
+        <Link to="/products" className="hover:underline">
           All products
         </Link>
         {product.category_path.map((category) => (

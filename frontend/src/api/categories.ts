@@ -7,6 +7,7 @@ export type Category = {
   parent_id: number | null
   name: string
   slug: string
+  image: string | null
   sort_order: number
   status: 'ACTIVE' | 'INACTIVE'
 }
@@ -54,6 +55,22 @@ export function useDeactivateCategory() {
 
   return useMutation({
     mutationFn: (id: number) => request(`/categories/${id}/`, { method: 'DELETE' }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['categories'] }),
+  })
+}
+
+/** Upload, replace (a File) or remove (null) the category's picture. */
+export function useCategoryImage(id: number) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (file: File | null) => {
+      if (!file) return request(`/categories/${id}/image/`, { method: 'DELETE' })
+
+      const body = new FormData()
+      body.append('image', file)
+      return request(`/categories/${id}/image/`, { method: 'POST', body })
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['categories'] }),
   })
 }

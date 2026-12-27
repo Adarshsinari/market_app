@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import CategoryDetailView, CategoryListCreateView
+from .views import CategoryDetailView, CategoryImageView, CategoryListCreateView
 
 urlpatterns = [
     path(
@@ -12,5 +12,10 @@ urlpatterns = [
         "<int:category_id>/",
         CategoryDetailView.as_view(),
         name="admin-category",
+    ),
+    path(
+        "<int:category_id>/image/",
+        CategoryImageView.as_view(),
+        name="admin-category-image",
     ),
 ]

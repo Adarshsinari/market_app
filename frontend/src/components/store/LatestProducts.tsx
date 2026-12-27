@@ -18,7 +18,7 @@ export function LatestProducts() {
         <h2 id="latest-heading" className="text-xl font-semibold">
           Latest
         </h2>
-        <Link to="/#all" className="text-sm underline">
+        <Link to="/products" className="text-sm underline">
           Browse everything
         </Link>
       </div>

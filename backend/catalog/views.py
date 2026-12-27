@@ -3,7 +3,10 @@ from rest_framework.response import Response
 
 from store_admins.views import StoreAdminAPIView
 
-from .serializers import CategorySerializer, CategoryWriteSerializer
+from rest_framework.parsers import FormParser, MultiPartParser
+
+from .category_image_services import CategoryImageService
+from .serializers import CategoryImageSerializer, CategorySerializer, CategoryWriteSerializer
 from .services import CategoryService
 
 
@@ -81,3 +84,24 @@ class CategoryDetailView(StoreAdminAPIView):
                 "data": CategorySerializer(category).data,
             }
         )
+
+
+class CategoryImageView(StoreAdminAPIView):
+    """POST (multipart: image) and DELETE /api/admin/categories/<id>/image/"""
+
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request, category_id):
+        serializer = CategoryImageSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        category = CategoryImageService.set(
+            request.client, category_id, serializer.validated_data["image"]
+        )
+
+        return Response({"message": "Picture saved.", "data": CategorySerializer(category).data})
+
+    def delete(self, request, category_id):
+        category = CategoryImageService.set(request.client, category_id, None)
+
+        return Response({"message": "Picture removed.", "data": CategorySerializer(category).data})

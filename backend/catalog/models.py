@@ -23,6 +23,12 @@ def banner_image_path(banner, filename):
     return f"banners/{banner.client_id}/{uuid.uuid4().hex}{Path(filename).suffix.lower()}"
 
 
+def category_image_path(category, filename):
+    """categories/<store id>/<random name>.<original extension>"""
+
+    return f"categories/{category.client_id}/{uuid.uuid4().hex}{Path(filename).suffix.lower()}"
+
+
 class Category(models.Model):
 
     class Status(models.TextChoices):
@@ -50,6 +56,9 @@ class Category(models.Model):
     name = models.CharField(max_length=300)
 
     slug = models.SlugField(max_length=255)
+
+    # Optional picture for the storefront. Removing it only clears the field; the file is kept.
+    image = models.ImageField(upload_to=category_image_path, max_length=500, blank=True)
 
     sort_order = models.PositiveIntegerField(default=0)
 

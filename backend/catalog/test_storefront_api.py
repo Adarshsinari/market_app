@@ -135,7 +135,7 @@ class StorefrontAPITests(APITestCase):
 
         self.assertEqual([c["name"] for c in tree], ["Shoes"])
         self.assertEqual([c["name"] for c in tree[0]["children"]], ["Boots"])
-        self.assertEqual(set(tree[0]), {"id", "name", "slug", "children"})
+        self.assertEqual(set(tree[0]), {"id", "name", "slug", "image", "children"})
 
     def test_only_sellable_products_are_listed(self):
         self.product("Runner")

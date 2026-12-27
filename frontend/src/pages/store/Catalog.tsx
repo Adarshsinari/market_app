@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 
 import {
   useStoreCategories,
@@ -36,7 +36,7 @@ function pathTo(nodes: StoreCategory[], slug: string): StoreCategory[] {
   return []
 }
 
-/** The top level categories as tiles, for the home page. */
+/** The top level categories as picture tiles, for the home page. The tiles stretch to fill the row. */
 function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
   if (nodes.length === 0) return null
 
@@ -45,17 +45,29 @@ function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
       <h2 id="categories-heading" className="text-xl font-semibold">
         Shop by category
       </h2>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <ul className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3">
         {nodes.map((node) => (
           <li key={node.id}>
             <Link
               to={`/c/${node.slug}`}
-              className="flex h-24 flex-col items-center justify-center rounded-lg bg-white p-3 text-center shadow-sm transition-shadow hover:shadow-md"
+              className="group relative block aspect-[4/3] overflow-hidden rounded-lg bg-gradient-to-br from-slate-700 to-slate-900 shadow-sm"
             >
-              <span className="font-medium">{node.name}</span>
-              {node.children.length > 0 && (
-                <span className="text-xs text-slate-500">{node.children.length} more inside</span>
+              {node.image && (
+                <img
+                  src={node.image}
+                  alt=""
+                  loading="lazy"
+                  className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
               )}
+              <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 via-black/10 to-transparent p-3 text-white">
+                <span className={node.image ? '' : 'm-auto text-lg'}>
+                  <span className="block font-medium">{node.name}</span>
+                  {node.image && node.children.length > 0 && (
+                    <span className="block text-xs text-white/80">{node.children.length} more inside</span>
+                  )}
+                </span>
+              </span>
             </Link>
           </li>
         ))}
@@ -76,7 +88,7 @@ function CategoryTrail({ tree, trail, search }: { tree: StoreCategory[]; trail: 
   return (
     <div className="space-y-2">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-slate-500">
-        <Link to={`/${search}`} className="hover:underline">
+        <Link to={`/products${search}`} className="hover:underline">
           All products
         </Link>
         {trail.map((node, position) => (
@@ -169,6 +181,7 @@ function Filters({ minPrice, maxPrice, inStock, onChange }: FilterProps) {
 
 export function CatalogPage() {
   const { slug } = useParams()
+  const { pathname } = useLocation()
   const [params, setParams] = useSearchParams()
 
   const q = params.get('q') ?? ''
@@ -180,6 +193,9 @@ export function CatalogPage() {
   // Moving to another category keeps what is being searched for.
   const search = q ? `?q=${encodeURIComponent(q)}` : ''
 
+  // The slider, categories and Latest row make up the plain home page; the product list is everywhere else.
+  const isHome = pathname === '/' && !slug && !q && offset === 0 && !minPrice && !maxPrice && !inStock && !params.get('ordering')
+
   const categories = useStoreCategories()
   const products = useStoreProducts({
     category: slug,
@@ -190,7 +206,7 @@ export function CatalogPage() {
     in_stock: inStock ? 'true' : undefined,
     limit: PAGE_SIZE,
     offset,
-  })
+  }, !isHome)
 
   const tree = categories.data ?? []
   const trail = slug ? pathTo(tree, slug) : []
@@ -208,9 +224,6 @@ export function CatalogPage() {
 
   const notFound = products.error instanceof ApiError && products.error.status === 404
 
-  // The slider and the Latest row belong to the plain home page only.
-  const isHome = !slug && !q && offset === 0 && !minPrice && !maxPrice && !inStock
-
   const title = q ? `Results for “${q}”` : (category?.name ?? 'All products')
 
   return (
@@ -224,10 +237,11 @@ export function CatalogPage() {
       )}
 
       {/* On a category page: the path and the next categories. On a search: the top level, to narrow it down. */}
-      {!isHome && !notFound && (slug ? trail.length > 0 : q !== '') && (
+      {!isHome && !notFound && (slug ? trail.length > 0 : true) && (
         <CategoryTrail tree={tree} trail={trail} search={search} />
       )}
 
+      {!isHome && (
       <div className="min-w-0 space-y-4">
         {notFound ? (
           <div className="rounded-lg bg-white p-8 text-center">
@@ -303,6 +317,7 @@ export function CatalogPage() {
           </>
         )}
       </div>
+      )}
     </div>
   )
 }

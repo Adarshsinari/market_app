@@ -50,6 +50,7 @@ class StoreCategoryListView(PublicAPIView):
                     "id": node["category"].id,
                     "name": node["category"].name,
                     "slug": node["category"].slug,
+                    "image": node["category"].image.url if node["category"].image else None,
                     "children": serialize(node["children"]),
                 }
                 for node in nodes

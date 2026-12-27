@@ -4,7 +4,13 @@ import { request } from '@/lib/api'
 
 const BASE = '/api/store'
 
-export type StoreCategory = { id: number; name: string; slug: string; children: StoreCategory[] }
+export type StoreCategory = {
+  id: number
+  name: string
+  slug: string
+  image: string | null
+  children: StoreCategory[]
+}
 
 export type StoreProductCard = {
   id: number
@@ -67,8 +73,9 @@ export function useStoreCategories() {
   })
 }
 
-export function useStoreProducts(filters: StoreProductFilters) {
+export function useStoreProducts(filters: StoreProductFilters, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ['store', 'products', filters],
     queryFn: () => get<StoreProductList>('/products/', filters),
     placeholderData: keepPreviousData,

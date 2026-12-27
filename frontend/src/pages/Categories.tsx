@@ -8,6 +8,7 @@ import {
   flattenCategories,
   MAX_CATEGORY_DEPTH,
   useCategories,
+  useCategoryImage,
   useDeactivateCategory,
   useSaveCategory,
   type CategoryNode,
@@ -18,6 +19,7 @@ import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/ui/badge'
 import { Dialog } from '@/components/ui/dialog'
 import { Input, Select } from '@/components/ui/input'
+import { ApiError } from '@/lib/api'
 import { applyServerErrors } from '@/lib/forms'
 
 const schema = z.object({
@@ -184,6 +186,11 @@ function CategoryDialog({ target, tree, onClose }: { target: DialogTarget; tree:
             </Select>
           </Field>
         </div>
+        {category ? (
+          <CategoryPicture category={category} />
+        ) : (
+          <p className="text-xs text-slate-500">You can add a picture after the category is saved.</p>
+        )}
         <FormError message={formError} />
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="outline" onClick={onClose}>
@@ -195,5 +202,54 @@ function CategoryDialog({ target, tree, onClose }: { target: DialogTarget; tree:
         </div>
       </form>
     </Dialog>
+  )
+}
+
+/** The picture shown on the storefront's category tile. Saves as soon as a file is chosen. */
+function CategoryPicture({ category }: { category: CategoryNode }) {
+  const picture = useCategoryImage(category.id)
+  // The list refreshes after a change; until then show what was just uploaded or removed.
+  const [shown, setShown] = useState<string | null>(category.image)
+  const [problem, setProblem] = useState<string | null>(null)
+
+  const change = async (file: File | null) => {
+    setProblem(null)
+
+    try {
+      await picture.mutateAsync(file)
+      setShown(file ? URL.createObjectURL(file) : null)
+    } catch (error) {
+      setProblem(error instanceof ApiError ? (error.fieldErrors.image ?? error.message) : 'Could not save the picture.')
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">Picture</p>
+      <div className="flex items-center gap-3">
+        <div className="h-16 w-24 shrink-0 overflow-hidden rounded bg-slate-100">
+          {shown && <img src={shown} alt="" className="size-full object-cover" />}
+        </div>
+        <div className="space-y-1 text-sm">
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-label="Category picture"
+            disabled={picture.isPending}
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              if (file) void change(file)
+            }}
+          />
+          {shown && (
+            <button type="button" className="block underline" disabled={picture.isPending} onClick={() => void change(null)}>
+              Remove picture
+            </button>
+          )}
+        </div>
+      </div>
+      <p className="text-xs text-slate-500">JPEG, PNG or WebP, up to 5 MB. Shown on the home page tile.</p>
+      <FormError message={problem} />
+    </div>
   )
 }
