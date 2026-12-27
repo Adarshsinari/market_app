@@ -24,43 +24,98 @@ const ORDERINGS: { value: StoreOrdering; label: string }[] = [
   { value: 'name', label: 'Name' },
 ]
 
-function findCategory(nodes: StoreCategory[], slug: string): StoreCategory | undefined {
+/** The categories from the top level down to this slug, or [] when it is not found. */
+function pathTo(nodes: StoreCategory[], slug: string): StoreCategory[] {
   for (const node of nodes) {
-    if (node.slug === slug) return node
-    const found = findCategory(node.children, slug)
-    if (found) return found
+    if (node.slug === slug) return [node]
+
+    const below = pathTo(node.children, slug)
+    if (below.length > 0) return [node, ...below]
   }
+
+  return []
 }
 
-function CategoryLinks({
-  nodes,
-  current,
-  search,
-  depth = 0,
-}: {
-  nodes: StoreCategory[]
-  current?: string
-  search: string
-  depth?: number
-}) {
+/** The top level categories as tiles, for the home page. */
+function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
+  if (nodes.length === 0) return null
+
   return (
-    <ul className="space-y-1">
-      {nodes.map((node) => (
-        <li key={node.id}>
-          <Link
-            to={`/c/${node.slug}${search}`}
-            style={{ paddingLeft: 8 + depth * 12 }}
-            className={cn(
-              'block rounded py-1 pr-2 text-sm hover:bg-slate-200',
-              node.slug === current && 'bg-slate-200 font-medium',
+    <section aria-labelledby="categories-heading" className="space-y-3">
+      <h2 id="categories-heading" className="text-xl font-semibold">
+        Shop by category
+      </h2>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {nodes.map((node) => (
+          <li key={node.id}>
+            <Link
+              to={`/c/${node.slug}`}
+              className="flex h-24 flex-col items-center justify-center rounded-lg bg-white p-3 text-center shadow-sm transition-shadow hover:shadow-md"
+            >
+              <span className="font-medium">{node.name}</span>
+              {node.children.length > 0 && (
+                <span className="text-xs text-slate-500">{node.children.length} more inside</span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/**
+ * Where the shopper is and where they can go next: the path from All products,
+ * then the subcategories (or, on a last-level category, its siblings).
+ */
+function CategoryTrail({ tree, trail, search }: { tree: StoreCategory[]; trail: StoreCategory[]; search: string }) {
+  const current = trail.at(-1)
+  const parent = trail.length > 1 ? trail[trail.length - 2] : undefined
+  const choices = !current ? tree : current.children.length > 0 ? current.children : (parent?.children ?? tree)
+
+  return (
+    <div className="space-y-2">
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-slate-500">
+        <Link to={`/${search}`} className="hover:underline">
+          All products
+        </Link>
+        {trail.map((node, position) => (
+          <span key={node.id} className="flex items-center gap-1">
+            <span aria-hidden>/</span>
+            {position === trail.length - 1 ? (
+              <span aria-current="page" className="font-medium text-slate-900">
+                {node.name}
+              </span>
+            ) : (
+              <Link to={`/c/${node.slug}${search}`} className="hover:underline">
+                {node.name}
+              </Link>
             )}
-          >
-            {node.name}
-          </Link>
-          {node.children.length > 0 && <CategoryLinks nodes={node.children} current={current} search={search} depth={depth + 1} />}
-        </li>
-      ))}
-    </ul>
+          </span>
+        ))}
+      </nav>
+
+      {choices.length > 0 && (
+        <ul aria-label="Categories" className="flex flex-wrap gap-2">
+          {choices.map((node) => (
+            <li key={node.id}>
+              <Link
+                to={`/c/${node.slug}${search}`}
+                aria-current={node.slug === current?.slug ? 'page' : undefined}
+                className={cn(
+                  'inline-block rounded-full border px-3 py-1 text-sm',
+                  node.slug === current?.slug
+                    ? 'border-slate-900 bg-slate-900 text-white'
+                    : 'border-slate-300 bg-white hover:bg-slate-100',
+                )}
+              >
+                {node.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
 
@@ -80,29 +135,29 @@ function Filters({ minPrice, maxPrice, inStock, onChange }: FilterProps) {
   return (
     <form
       aria-label="Filters"
-      className="mt-6 space-y-3 border-t border-slate-200 pt-4"
+      className="flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 text-sm shadow-sm"
       onSubmit={(event) => {
         event.preventDefault()
         onChange({ min_price: min.trim() || null, max_price: max.trim() || null })
       }}
     >
-      <p className="text-sm font-medium">Price (₹)</p>
+      <span className="font-medium">Price (₹)</span>
       <div className="flex items-center gap-2">
-        <Input type="number" min={0} inputMode="decimal" placeholder="Min" aria-label="Minimum price" value={min} onChange={(event) => setMin(event.target.value)} />
+        <Input className="w-24" type="number" min={0} inputMode="decimal" placeholder="Min" aria-label="Minimum price" value={min} onChange={(event) => setMin(event.target.value)} />
         <span className="text-slate-400">–</span>
-        <Input type="number" min={0} inputMode="decimal" placeholder="Max" aria-label="Maximum price" value={max} onChange={(event) => setMax(event.target.value)} />
+        <Input className="w-24" type="number" min={0} inputMode="decimal" placeholder="Max" aria-label="Maximum price" value={max} onChange={(event) => setMax(event.target.value)} />
       </div>
-      <Button type="submit" variant="outline" size="sm" className="w-full">
+      <Button type="submit" variant="outline" size="sm">
         Apply
       </Button>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2">
         <input type="checkbox" checked={inStock} onChange={(event) => onChange({ in_stock: event.target.checked ? 'true' : null })} />
         In stock only
       </label>
       {active && (
         <button
           type="button"
-          className="text-sm underline"
+          className="underline"
           onClick={() => onChange({ min_price: null, max_price: null, in_stock: null })}
         >
           Clear filters
@@ -137,7 +192,9 @@ export function CatalogPage() {
     offset,
   })
 
-  const category = slug && categories.data ? findCategory(categories.data, slug) : undefined
+  const tree = categories.data ?? []
+  const trail = slug ? pathTo(tree, slug) : []
+  const category = trail.at(-1)
   const count = products.data?.count ?? 0
 
   const update = (changes: Record<string, string | null>) => {
@@ -157,32 +214,21 @@ export function CatalogPage() {
   const title = q ? `Results for “${q}”` : (category?.name ?? 'All products')
 
   return (
-    <div className="flex flex-col gap-6 md:flex-row">
-      <nav aria-label="Categories" className="md:w-52 md:shrink-0">
-        <Link
-          to={`/${search}`}
-          className={cn('mb-1 block rounded px-2 py-1 text-sm hover:bg-slate-200', !slug && 'bg-slate-200 font-medium')}
-        >
-          All products
-        </Link>
-        {categories.data && <CategoryLinks nodes={categories.data} current={slug} search={search} />}
+    <div className="space-y-4">
+      {isHome && (
+        <div className="space-y-8 pb-2">
+          <HeroSlider />
+          <CategoryTiles nodes={tree} />
+          <LatestProducts />
+        </div>
+      )}
 
-        <Filters
-          key={`${minPrice}-${maxPrice}`}
-          minPrice={minPrice}
-          maxPrice={maxPrice}
-          inStock={inStock}
-          onChange={(changes) => update({ ...changes, offset: null })}
-        />
-      </nav>
+      {/* On a category page: the path and the next categories. On a search: the top level, to narrow it down. */}
+      {!isHome && !notFound && (slug ? trail.length > 0 : q !== '') && (
+        <CategoryTrail tree={tree} trail={trail} search={search} />
+      )}
 
-      <div className="min-w-0 flex-1 space-y-4">
-        {isHome && (
-          <div className="space-y-6 pb-2">
-            <HeroSlider />
-            <LatestProducts />
-          </div>
-        )}
+      <div className="min-w-0 space-y-4">
         {notFound ? (
           <div className="rounded-lg bg-white p-8 text-center">
             <p className="font-medium">This category does not exist.</p>
@@ -192,6 +238,14 @@ export function CatalogPage() {
           </div>
         ) : (
           <>
+            <Filters
+              key={`${minPrice}-${maxPrice}`}
+              minPrice={minPrice}
+              maxPrice={maxPrice}
+              inStock={inStock}
+              onChange={(changes) => update({ ...changes, offset: null })}
+            />
+
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h1 id="all" className="text-2xl font-semibold">{title}</h1>
@@ -217,7 +271,7 @@ export function CatalogPage() {
               <p className="rounded-lg bg-white p-8 text-center text-slate-600">No products found.</p>
             )}
 
-            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {products.data?.data.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
