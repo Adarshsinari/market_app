@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
-import type { StoreTheme } from './theme'
+import type { StoredTheme } from './theme'
 import { request } from '@/lib/api'
 
 const BASE = '/api/store'
@@ -64,7 +64,7 @@ function get<T>(path: string, query?: Record<string, string | number | undefined
 export function useStoreInfo() {
   return useQuery({
     queryKey: ['store', 'info'],
-    queryFn: async () => (await get<{ data: { name: string; theme: StoreTheme } }>('/')).data,
+    queryFn: async () => (await get<{ data: { name: string; theme: StoredTheme } }>('/')).data,
     staleTime: Infinity,
   })
 }

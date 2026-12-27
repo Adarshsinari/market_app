@@ -1,3 +1,7 @@
+import shutil
+import tempfile
+
+from django.test import override_settings
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
@@ -5,10 +9,21 @@ from clients.models import Client
 from store_admins.models import StoreAdmin
 from user_authentication.tokens import JWTService
 
+from .test_product_image_api import picture
+
+MEDIA_ROOT = tempfile.mkdtemp()
+
 BLANK = {"background_color": "", "surface_color": "", "text_color": "", "accent_color": "", "font": ""}
+NO_PICTURES = {"logo": None, "favicon": None}
 
 
+@override_settings(MEDIA_ROOT=MEDIA_ROOT)
 class ThemeTests(APITestCase):
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(MEDIA_ROOT, ignore_errors=True)
+        super().tearDownClass()
 
     def setUp(self):
         self.store = Client.objects.create(
@@ -32,8 +47,8 @@ class ThemeTests(APITestCase):
         return self.client.get(reverse("store-info"), **extra).data["data"]["theme"]
 
     def test_default_theme_is_all_blank_and_reading_it_writes_nothing(self):
-        self.assertEqual(self.shop_theme(), BLANK)
-        self.assertEqual(self.client.get(reverse("admin-theme")).data["data"], BLANK)
+        self.assertEqual(self.shop_theme(), BLANK | NO_PICTURES)
+        self.assertEqual(self.client.get(reverse("admin-theme")).data["data"], BLANK | NO_PICTURES)
 
     def test_saved_colours_show_on_the_public_store_page(self):
         response = self.put(background_color="#FFF7ED", text_color="#1c1917", accent_color="#c2410c")
@@ -42,7 +57,7 @@ class ThemeTests(APITestCase):
         self.client.credentials()
         self.assertEqual(
             self.shop_theme(),
-            {"background_color": "#fff7ed", "surface_color": "", "text_color": "#1c1917", "accent_color": "#c2410c", "font": ""},
+            {"background_color": "#fff7ed", "surface_color": "", "text_color": "#1c1917", "accent_color": "#c2410c", "font": "", **NO_PICTURES},
         )
 
     def test_font_is_one_of_the_offered_choices(self):
@@ -55,7 +70,7 @@ class ThemeTests(APITestCase):
     def test_clearing_goes_back_to_the_default(self):
         self.put(background_color="#ffffff")
         self.put()
-        self.assertEqual(self.shop_theme(), BLANK)
+        self.assertEqual(self.shop_theme(), BLANK | NO_PICTURES)
 
     def test_bad_colours_are_rejected(self):
         for bad in ("red", "#fff", "#12345g", "ffffff", "#1234567"):
@@ -63,9 +78,47 @@ class ThemeTests(APITestCase):
 
     def test_themes_are_per_store(self):
         self.put(accent_color="#123456")
-        self.assertEqual(self.shop_theme(host="s2.example.com"), BLANK)
+        self.assertEqual(self.shop_theme(host="s2.example.com"), BLANK | NO_PICTURES)
 
     def test_only_the_store_admin_can_change_it(self):
         self.client.credentials()
         self.assertEqual(self.client.put(reverse("admin-theme"), BLANK, format="json").status_code, 401)
         self.assertEqual(self.client.get(reverse("admin-theme")).status_code, 401)
+
+    def upload(self, kind, file=None):
+        return self.client.post(reverse(f"admin-theme-{kind}"), {"image": file or picture()}, format="multipart")
+
+    def test_logo_and_favicon_upload_show_on_the_store_and_can_be_removed(self):
+        for kind in ("logo", "favicon"):
+            response = self.upload(kind)
+            self.assertEqual(response.status_code, 200, response.data)
+            self.assertTrue(response.data["data"][kind].startswith(f"/media/brand/{self.store.id}/"))
+
+        info = self.shop_theme()
+        self.assertTrue(info["logo"] and info["favicon"] and info["logo"] != info["favicon"])
+
+        self.assertEqual(self.client.delete(reverse("admin-theme-logo")).status_code, 200)
+        info = self.shop_theme()
+        self.assertEqual((info["logo"], bool(info["favicon"])), (None, True))
+
+    def test_saving_colours_keeps_the_pictures(self):
+        self.upload("logo")
+        self.put(text_color="#111111")
+        self.assertTrue(self.shop_theme()["logo"])
+
+    def test_bad_pictures_are_rejected(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        fake = SimpleUploadedFile("logo.png", b"not an image", content_type="image/png")
+        response = self.upload("logo", fake)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(self.shop_theme()["logo"])
+
+    def test_pictures_are_per_store_and_admin_only(self):
+        self.upload("logo")
+        self.assertIsNone(self.shop_theme(host="s2.example.com")["logo"])
+
+        self.client.credentials()
+        self.assertEqual(self.client.post(reverse("admin-theme-logo"), {}, format="multipart").status_code, 401)
+        self.assertEqual(self.client.delete(reverse("admin-theme-favicon")).status_code, 401)

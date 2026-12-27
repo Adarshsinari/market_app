@@ -33,6 +33,12 @@ def category_image_path(category, filename):
     return f"categories/{category.client_id}/{uuid.uuid4().hex}{Path(filename).suffix.lower()}"
 
 
+def store_brand_path(settings, filename):
+    """brand/<store id>/<random name>.<original extension>"""
+
+    return f"brand/{settings.client_id}/{uuid.uuid4().hex}{Path(filename).suffix.lower()}"
+
+
 class Category(models.Model):
 
     class Status(models.TextChoices):
@@ -454,6 +460,10 @@ class StorefrontSettings(models.Model):
 
     # Storefront font: one of a few fonts every device already has (nothing is downloaded). Empty is the built-in font.
     font = models.CharField(max_length=10, blank=True, default="", choices=Font.choices)
+
+    # The store's logo (header) and favicon (browser tab). Clearing one keeps the file, like other pictures.
+    logo = models.ImageField(upload_to=store_brand_path, max_length=500, blank=True)
+    favicon = models.ImageField(upload_to=store_brand_path, max_length=500, blank=True)
 
     # Storefront colours. Empty means the built-in look.
     background_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])

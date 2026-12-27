@@ -1,5 +1,5 @@
 import { Search, ShoppingCart } from 'lucide-react'
-import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useStoreInfo } from '@/api/store'
@@ -19,6 +19,25 @@ export function StoreShell() {
   const [params] = useSearchParams()
   // Typing is local; the URL changes when the search is submitted.
   const [search, setSearch] = useState(params.get('q') ?? '')
+
+  // The tab's icon and title come from the store; put the built-in ones back when leaving.
+  const favicon = info.data?.theme.favicon
+  const storeName = info.data?.name
+
+  useEffect(() => {
+    if (storeName) document.title = storeName
+  }, [storeName])
+
+  useEffect(() => {
+    if (!favicon) return
+
+    const link = document.createElement('link')
+    link.rel = 'icon'
+    link.href = favicon
+    document.head.appendChild(link)
+
+    return () => link.remove()
+  }, [favicon])
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
@@ -49,7 +68,11 @@ export function StoreShell() {
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[96rem] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="text-xl font-semibold">
-            {info.data?.name ?? 'Store'}
+            {info.data?.theme.logo ? (
+              <img src={info.data.theme.logo} alt={info.data.name} className="h-9 max-w-48 object-contain" />
+            ) : (
+              (info.data?.name ?? 'Store')
+            )}
           </Link>
           <form onSubmit={submit} role="search" className="relative ml-auto w-full max-w-xs">
             <Search size={14} className="absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />

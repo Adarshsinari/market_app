@@ -23,6 +23,9 @@ class ThemeService:
         return {
             field: (getattr(settings, field).lower() if field in COLOUR_FIELDS else getattr(settings, field)) if settings else ""
             for field in FIELDS
+        } | {
+            "logo": settings.logo.url if settings and settings.logo else None,
+            "favicon": settings.favicon.url if settings and settings.favicon else None,
         }
 
     @classmethod
@@ -37,3 +40,20 @@ class ThemeService:
         save_checked(settings)
 
         return cls.present(settings)
+
+
+class ThemeImageService:
+    """The logo and favicon. Removing one clears the field and keeps the file."""
+
+    KINDS = ("logo", "favicon")
+
+    @classmethod
+    @transaction.atomic
+    def set(cls, client, kind, image):
+        assert kind in cls.KINDS
+        lock_store(client)
+        settings, _ = StorefrontSettings.objects.get_or_create(client=client)
+        setattr(settings, kind, image if image is not None else "")
+        save_checked(settings)
+
+        return ThemeService.present(settings)

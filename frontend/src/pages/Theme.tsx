@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { useAdminTheme, useSaveTheme, type StoreFont, type StoreTheme } from '@/api/theme'
+import { useAdminTheme, useBrandPicture, useSaveTheme, type BrandPicture, type StoreFont, type StoreTheme, type StoredTheme } from '@/api/theme'
 import { FormError } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
@@ -77,7 +77,54 @@ function Preview({ theme }: { theme: StoreTheme }) {
   )
 }
 
-function Editor({ saved }: { saved: StoreTheme }) {
+/** The logo or favicon. Saves as soon as a file is chosen, apart from the colours form. */
+function BrandUpload({ kind, label, hint, current }: { kind: BrandPicture; label: string; hint: string; current: string | null }) {
+  const picture = useBrandPicture(kind)
+  const [problem, setProblem] = useState<string | null>(null)
+
+  const change = async (file: File | null) => {
+    setProblem(null)
+
+    try {
+      await picture.mutateAsync(file)
+    } catch (error) {
+      setProblem(error instanceof ApiError ? (error.fieldErrors.image ?? error.message) : 'Could not save the picture.')
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-medium">{label}</p>
+      <div className="flex items-center gap-3">
+        <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
+          {current && <img src={current} alt="" className="max-h-full max-w-full object-contain" />}
+        </div>
+        <div className="space-y-1 text-sm">
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-label={label}
+            disabled={picture.isPending}
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              event.target.value = ''
+              if (file) void change(file)
+            }}
+          />
+          {current && (
+            <button type="button" className="block underline" disabled={picture.isPending} onClick={() => void change(null)}>
+              Remove {label.toLowerCase()}
+            </button>
+          )}
+        </div>
+      </div>
+      <p className="text-xs text-slate-500">{hint}</p>
+      <FormError message={problem} />
+    </div>
+  )
+}
+
+function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredTheme, 'logo' | 'favicon'> }) {
   const save = useSaveTheme()
   const [theme, setTheme] = useState(saved)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
@@ -101,6 +148,14 @@ function Editor({ saved }: { saved: StoreTheme }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_22rem]">
+      <section className="space-y-4 rounded-lg bg-white p-4 shadow-sm lg:col-span-2">
+        <h2 className="font-medium">Logo and favicon</h2>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <BrandUpload kind="logo" label="Logo" current={pictures.logo} hint="Replaces the store name in the header. JPEG, PNG or WebP, up to 5 MB. A wide picture on a transparent background works best." />
+          <BrandUpload kind="favicon" label="Favicon" current={pictures.favicon} hint="The small icon in the browser tab. Use a square picture, at least 64 × 64 pixels." />
+        </div>
+      </section>
+
       <section className="space-y-4 rounded-lg bg-white p-4 shadow-sm">
         {FIELDS.map((field) => (
           <ColourField
@@ -159,11 +214,18 @@ export function ThemePage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      <h1 className="text-2xl font-semibold">Store colours</h1>
+      <h1 className="text-2xl font-semibold">Store look</h1>
 
       {theme.isError && <FormError message="Could not load the colours." />}
       {theme.isPending && <p className="text-sm text-slate-500">Loading…</p>}
-      {theme.data && <Editor key={theme.dataUpdatedAt} saved={theme.data} />}
+      {theme.data && (
+        // Keyed by the saved choices only, so uploading a picture does not throw away unsaved colour changes.
+        <Editor
+          key={[theme.data.background_color, theme.data.surface_color, theme.data.text_color, theme.data.accent_color, theme.data.font].join('|')}
+          saved={theme.data}
+          pictures={theme.data}
+        />
+      )}
     </div>
   )
 }
