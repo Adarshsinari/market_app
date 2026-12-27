@@ -5,3 +5,16 @@
     @apply bg-slate-50 text-slate-900 antialiased;
   }
 }
+
+/* The storefront's background: soft colour washes with a faint dot grid. Cards stay white on top of it. */
+.store-backdrop {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(circle at 8% 12%, rgb(99 102 241 / 0.14) 0, transparent 38%),
+    radial-gradient(circle at 92% 20%, rgb(236 72 153 / 0.11) 0, transparent 36%),
+    radial-gradient(circle at 75% 88%, rgb(20 184 166 / 0.13) 0, transparent 40%),
+    radial-gradient(circle at 15% 85%, rgb(245 158 11 / 0.10) 0, transparent 34%),
+    radial-gradient(circle, rgb(100 116 139 / 0.16) 1px, transparent 1.5px);
+  background-size: auto, auto, auto, auto, 22px 22px;
+  background-attachment: fixed;
+}

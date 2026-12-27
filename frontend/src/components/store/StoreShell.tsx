@@ -22,7 +22,7 @@ export function StoreShell() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="store-backdrop flex min-h-screen flex-col">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
           <Link to="/" className="text-xl font-semibold">
