@@ -36,6 +36,24 @@ function pathTo(nodes: StoreCategory[], slug: string): StoreCategory[] {
   return []
 }
 
+/** A soft abstract background for a tile without a picture. The colours come from the name, so each tile differs. */
+function abstractBackground(name: string) {
+  let hash = 0
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) % 360
+
+  const hue = (offset: number) => (hash + offset) % 360
+
+  return {
+    backgroundColor: `hsl(${hue(0)} 45% 32%)`,
+    backgroundImage: [
+      `radial-gradient(circle at 15% 20%, hsl(${hue(40)} 70% 60% / 0.65) 0, transparent 45%)`,
+      `radial-gradient(circle at 85% 30%, hsl(${hue(150)} 65% 55% / 0.55) 0, transparent 40%)`,
+      `radial-gradient(circle at 60% 95%, hsl(${hue(260)} 70% 65% / 0.6) 0, transparent 50%)`,
+      `linear-gradient(135deg, hsl(${hue(0)} 50% 38%), hsl(${hue(320)} 55% 24%))`,
+    ].join(', '),
+  }
+}
+
 /** The top level categories as picture tiles, for the home page. The tiles stretch to fill the row. */
 function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
   if (nodes.length === 0) return null
@@ -50,7 +68,8 @@ function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
           <li key={node.id}>
             <Link
               to={`/c/${node.slug}`}
-              className="group relative block aspect-[4/3] overflow-hidden rounded-lg bg-gradient-to-br from-slate-700 to-slate-900 shadow-sm"
+              style={node.image ? undefined : abstractBackground(node.name)}
+              className="group relative block aspect-[4/3] overflow-hidden rounded-lg bg-slate-800 shadow-sm"
             >
               {node.image && (
                 <img
@@ -60,13 +79,8 @@ function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
                   className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
                 />
               )}
-              <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/70 via-black/10 to-transparent p-3 text-white">
-                <span className={node.image ? '' : 'm-auto text-lg'}>
-                  <span className="block font-medium">{node.name}</span>
-                  {node.image && node.children.length > 0 && (
-                    <span className="block text-xs text-white/80">{node.children.length} more inside</span>
-                  )}
-                </span>
+              <span className="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 via-black/5 to-transparent p-3 font-medium text-white">
+                {node.name}
               </span>
             </Link>
           </li>
