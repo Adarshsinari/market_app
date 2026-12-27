@@ -99,7 +99,7 @@ type RequestOptions = {
   base?: string
   /** Whose tokens to send. Defaults to the admin's. */
   session?: SessionName
-  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   query?: Record<string, string | number | undefined>
   /** Set to false for endpoints that are called without signing in. */

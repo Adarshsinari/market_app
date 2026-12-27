@@ -39,6 +39,23 @@ class StoreBannerListView(PublicAPIView):
         return Response({"data": StoreBannerSerializer(banners, many=True).data})
 
 
+class StoreBestsellersView(PublicAPIView):
+    """GET /api/store/bestsellers/ — the admin's picks, then the top sellers, plus where to show them."""
+
+    def get(self, request):
+        settings, products = StorefrontService.bestsellers(request.client)
+
+        return Response(
+            {
+                "data": {
+                    "enabled": settings.bestsellers_enabled,
+                    "placement": settings.bestsellers_placement,
+                    "products": StoreProductCardSerializer(products, many=True).data,
+                }
+            }
+        )
+
+
 class StoreCategoryListView(PublicAPIView):
     """GET /api/store/categories/"""
 

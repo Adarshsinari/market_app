@@ -1,7 +1,9 @@
-from django.db.models import Exists, Min, OuterRef, Prefetch, Q
+from django.db.models import Exists, Min, OuterRef, Prefetch, Q, Sum
 from rest_framework.exceptions import NotFound
 
-from .models import Category, Product, ProductImage, ProductVariant
+from .models import Category, Product, ProductImage, ProductVariant, StorefrontSettings
+
+BESTSELLER_COUNT = 8
 
 
 class StorefrontService:
@@ -178,3 +180,40 @@ class StorefrontService:
         own = next((image for image in images if image.variant_id == variant.id), None)
 
         return own or (images[0] if images else None)
+
+    @classmethod
+    def bestsellers(cls, client):
+        """
+        (settings, products). The admin's picks come first, in their order; any
+        room left is filled with the products that sold the most units
+        (cancelled orders do not count). Only visible products are shown.
+        """
+        from orders.models import Order, OrderItem
+
+        settings, _ = StorefrontSettings.objects.get_or_create(client=client)
+
+        if not settings.bestsellers_enabled:
+            return settings, []
+
+        picked = list(
+            cls.products(client)
+            .filter(bestseller_position__isnull=False)
+            .order_by("bestseller_position", "id")[:BESTSELLER_COUNT]
+        )
+
+        room = BESTSELLER_COUNT - len(picked)
+
+        if room > 0:
+            ranking = list(
+                OrderItem.objects.filter(client=client, variant__isnull=False)
+                .exclude(order__status=Order.Status.CANCELLED)
+                .exclude(variant__product_id__in=[p.id for p in picked])
+                .values("variant__product_id")
+                .annotate(sold=Sum("quantity"))
+                .order_by("-sold", "variant__product_id")
+                .values_list("variant__product_id", flat=True)[: room * 3]
+            )
+            found = {p.id: p for p in cls.products(client).filter(id__in=ranking)}
+            picked += [found[pid] for pid in ranking if pid in found][:room]
+
+        return settings, picked

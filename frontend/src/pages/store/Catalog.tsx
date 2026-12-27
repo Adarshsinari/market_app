@@ -9,6 +9,8 @@ import {
 } from '@/api/store'
 import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/input'
+import { useStoreBestsellers } from '@/api/bestsellers'
+import { Bestsellers } from '@/components/store/Bestsellers'
 import { HeroSlider } from '@/components/store/HeroSlider'
 import { LatestProducts } from '@/components/store/LatestProducts'
 import { ProductCard } from '@/components/store/ProductCard'
@@ -211,6 +213,7 @@ export function CatalogPage() {
   const isHome = pathname === '/' && !slug && !q && offset === 0 && !minPrice && !maxPrice && !inStock && !params.get('ordering')
 
   const categories = useStoreCategories()
+  const bestsellers = useStoreBestsellers()
   const products = useStoreProducts({
     category: slug,
     q,
@@ -245,8 +248,11 @@ export function CatalogPage() {
       {isHome && (
         <div className="space-y-8 pb-2">
           <HeroSlider />
+          {bestsellers.data?.placement === 'TOP' && <Bestsellers products={bestsellers.data.products} />}
           <CategoryTiles nodes={tree} />
+          {bestsellers.data?.placement === 'AFTER_CATEGORIES' && <Bestsellers products={bestsellers.data.products} />}
           <LatestProducts />
+          {bestsellers.data?.placement === 'AFTER_LATEST' && <Bestsellers products={bestsellers.data.products} />}
         </div>
       )}
 

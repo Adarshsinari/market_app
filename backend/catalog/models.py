@@ -173,6 +173,10 @@ class Product(models.Model):
         default=Status.DRAFT,
     )
 
+    # Set when the admin picks this product for the Bestsellers section; the
+    # number is its place there. Empty when it is not picked.
+    bestseller_position = models.PositiveIntegerField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     updated_at = models.DateTimeField(auto_now=True)
@@ -412,3 +416,33 @@ class Banner(models.Model):
 
     def __str__(self):
         return self.title
+
+
+
+class StorefrontSettings(models.Model):
+    """Choices the admin makes about the home page. One row per store, created when first needed."""
+
+    class Placement(models.TextChoices):
+        TOP = "TOP"  # right after the slider
+        AFTER_CATEGORIES = "AFTER_CATEGORIES"
+        AFTER_LATEST = "AFTER_LATEST"
+
+    client = models.OneToOneField(
+        "clients.Client",
+        db_column="client_id",
+        on_delete=models.CASCADE,
+        related_name="storefront_settings",
+    )
+
+    bestsellers_enabled = models.BooleanField(default=True)
+
+    bestsellers_placement = models.CharField(
+        max_length=20,
+        choices=Placement.choices,
+        default=Placement.AFTER_LATEST,
+    )
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "storefront_settings"

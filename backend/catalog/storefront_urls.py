@@ -2,6 +2,7 @@ from django.urls import path
 
 from .storefront_views import (
     StoreBannerListView,
+    StoreBestsellersView,
     StoreCategoryListView,
     StoreInfoView,
     StoreProductDetailView,
@@ -11,6 +12,7 @@ from .storefront_views import (
 urlpatterns = [
     path("", StoreInfoView.as_view(), name="store-info"),
     path("banners/", StoreBannerListView.as_view(), name="store-banners"),
+    path("bestsellers/", StoreBestsellersView.as_view(), name="store-bestsellers"),
     path("categories/", StoreCategoryListView.as_view(), name="store-categories"),
     path("products/", StoreProductListView.as_view(), name="store-products"),
     path("products/<slug:slug>/", StoreProductDetailView.as_view(), name="store-product"),
