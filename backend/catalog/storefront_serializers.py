@@ -44,10 +44,15 @@ class StoreProductCardSerializer(serializers.Serializer):
     price_from = serializers.DecimalField(max_digits=12, decimal_places=2)
     in_stock = serializers.BooleanField()
     image = serializers.SerializerMethodField()
+    rating_avg = serializers.SerializerMethodField()
+    rating_count = serializers.IntegerField()
 
     def get_image(self, product):
         images = list(product.images.all())
         return images[0].image.url if images else None
+
+    def get_rating_avg(self, product):
+        return round(product.rating_avg, 1) if product.rating_avg is not None else None
 
 
 class StoreProductSerializer(StoreProductCardSerializer):

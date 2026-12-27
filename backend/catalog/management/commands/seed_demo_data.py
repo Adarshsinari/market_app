@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 from catalog.banner_services import MAX_ACTIVE_BANNERS, BannerService
 from catalog.category_image_services import CategoryImageService
 from catalog.models import Banner, Category, Product
+from catalog.review_services import ReviewService
 from catalog.product_image_services import ImageService
 from catalog.product_services import ProductService
 from catalog.services import CategoryService
@@ -117,6 +118,7 @@ class Command(BaseCommand):
 
         if not options["no_orders"]:
             self.orders(client)
+            self.reviews(client)
 
         self.stdout.write(self.style.SUCCESS(f"Demo data is ready for {client.name} ({client.domain})."))
 
@@ -244,3 +246,30 @@ class Command(BaseCommand):
                     OrderService.mark_paid(client, order.number)
 
         self.stdout.write(f"  {Order.objects.filter(client=client).count()} orders in total")
+
+    def reviews(self, client):
+        """Each demo customer reviews what they bought (cancelled orders excluded). Running again rewrites the same reviews."""
+        from orders.models import OrderItem
+
+        comments = [
+            (5, "Excellent quality and it fits perfectly. Delivery was quick too."),
+            (4, "Good value for the price. The colour is slightly different from the picture."),
+            (5, "Love it! I have already ordered another one for my brother."),
+            (3, "Decent, but the stitching could be better."),
+            (4, "Comfortable and looks great. Would buy again."),
+            (2, "Smaller than expected, so I had to exchange it."),
+        ]
+
+        items = (
+            OrderItem.objects.filter(client=client, order__user__email__startswith="demo.", variant__isnull=False)
+            .exclude(order__status=Order.Status.CANCELLED)
+            .select_related("order__user", "variant__product")
+            .order_by("id")
+        )
+
+        for index, item in enumerate(items):
+            rating, comment = comments[index % len(comments)]
+            # Every fourth review is a rating only.
+            ReviewService.save(client, item.order.user, item.variant.product, rating, comment if index % 4 else "")
+
+        self.stdout.write(f"  {len(items)} reviews written")

@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { useStoreProduct, type StoreProduct, type StoreVariant } from '@/api/store'
+import { Stars } from '@/components/Stars'
+import { ProductReviews } from '@/components/store/ProductReviews'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
 import { ApiError } from '@/lib/api'
@@ -153,6 +155,19 @@ function ProductView({ product }: { product: StoreProduct }) {
         <div className="space-y-5">
           <h1 className="text-3xl font-semibold">{product.name}</h1>
 
+          {product.rating_avg !== null && product.rating_count > 0 ? (
+            <a href="#reviews" className="flex items-center gap-2 text-sm hover:underline">
+              <Stars value={product.rating_avg} size={16} />
+              <span>
+                {product.rating_avg.toFixed(1)} ({product.rating_count} {product.rating_count === 1 ? 'review' : 'reviews'})
+              </span>
+            </a>
+          ) : (
+            <a href="#reviews" className="text-sm text-slate-500 hover:underline">
+              No reviews yet
+            </a>
+          )}
+
           <p className="text-2xl">
             {variant ? formatPrice(variant.price) : `From ${formatPrice(product.price_from)}`}
             {compare && <span className="ml-3 text-base text-slate-400 line-through">{formatPrice(compare)}</span>}
@@ -251,6 +266,8 @@ function ProductView({ product }: { product: StoreProduct }) {
           )}
         </div>
       </div>
+
+      <ProductReviews slug={product.slug} />
     </div>
   )
 }

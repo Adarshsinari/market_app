@@ -1,7 +1,8 @@
-from django.db.models import Exists, Min, OuterRef, Prefetch, Q, Sum
+from django.db.models import Avg, Count, Exists, FloatField, IntegerField, Min, OuterRef, Prefetch, Q, Subquery, Sum
+from django.db.models.functions import Coalesce
 from rest_framework.exceptions import NotFound
 
-from .models import Category, Product, ProductImage, ProductVariant, StorefrontSettings
+from .models import Category, Product, ProductImage, ProductReview, ProductVariant, StorefrontSettings
 
 BESTSELLER_COUNT = 8
 
@@ -89,6 +90,11 @@ class StorefrontService:
             product=OuterRef("pk"), status=ProductVariant.Status.ACTIVE
         )
 
+        # Public reviews only. Subqueries, so they do not multiply with the variants join below.
+        reviews = ProductReview.objects.filter(
+            product=OuterRef("pk"), status=ProductReview.Status.ACTIVE
+        ).order_by().values("product")
+
         products = (
             Product.objects
             .filter(
@@ -97,6 +103,10 @@ class StorefrontService:
                 category_id__in=category_ids,
             )
             .annotate(
+                rating_avg=Subquery(reviews.annotate(a=Avg("rating")).values("a"), output_field=FloatField()),
+                rating_count=Coalesce(
+                    Subquery(reviews.annotate(n=Count("id")).values("n"), output_field=IntegerField()), 0
+                ),
                 price_from=Min(
                     "variants__price",
                     filter=Q(variants__status=ProductVariant.Status.ACTIVE),

@@ -163,7 +163,7 @@ class StorefrontAPITests(APITestCase):
         self.assertTrue(cards["Runner"]["in_stock"])
         self.assertFalse(cards["Sold out"]["in_stock"])
         self.assertEqual(
-            set(cards["Runner"]), {"id", "name", "slug", "price_from", "in_stock", "image"}
+            set(cards["Runner"]), {"id", "name", "slug", "price_from", "in_stock", "image", "rating_avg", "rating_count"}
         )
 
     def test_card_image_is_the_first_active_one(self):

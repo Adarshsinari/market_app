@@ -106,6 +106,7 @@ REST_FRAMEWORK = {
         "otp_verify": "10/min",
         "order_place": "10/min",
         "cart_check": "60/min",
+        "review_write": "20/min",
     },
 }
 

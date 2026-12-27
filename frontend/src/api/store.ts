@@ -19,6 +19,8 @@ export type StoreProductCard = {
   price_from: string
   in_stock: boolean
   image: string | null
+  rating_avg: number | null
+  rating_count: number
 }
 
 export type StoreVariant = {

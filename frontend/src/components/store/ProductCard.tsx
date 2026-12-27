@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import type { StoreProductCard } from '@/api/store'
+import { Stars } from '@/components/Stars'
 import { formatPrice } from '@/lib/money'
 
 export function ProductCard({ product }: { product: StoreProductCard }) {
@@ -26,6 +27,12 @@ export function ProductCard({ product }: { product: StoreProductCard }) {
       </div>
       <div className="space-y-1 p-3">
         <p className="truncate font-medium group-hover:underline">{product.name}</p>
+        {product.rating_avg !== null && product.rating_count > 0 && (
+          <p className="flex items-center gap-1 text-xs text-slate-500">
+            <Stars value={product.rating_avg} size={12} />
+            <span>({product.rating_count})</span>
+          </p>
+        )}
         <p className="text-sm">
           {formatPrice(product.price_from)}
         </p>
