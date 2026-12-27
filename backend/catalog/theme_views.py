@@ -3,7 +3,8 @@ from rest_framework.response import Response
 
 from store_admins.views import StoreAdminAPIView
 
-from .theme_services import FIELDS, ThemeService
+from .models import StorefrontSettings
+from .theme_services import ThemeService
 
 
 class ThemeWriteSerializer(serializers.Serializer):
@@ -12,6 +13,7 @@ class ThemeWriteSerializer(serializers.Serializer):
     surface_color = serializers.CharField(max_length=7, allow_blank=True)
     text_color = serializers.CharField(max_length=7, allow_blank=True)
     accent_color = serializers.CharField(max_length=7, allow_blank=True)
+    font = serializers.ChoiceField(choices=StorefrontSettings.Font.choices, allow_blank=True)
 
 
 class ThemeView(StoreAdminAPIView):

@@ -1,13 +1,15 @@
 import { useState } from 'react'
 
-import { useAdminTheme, useSaveTheme, type StoreTheme } from '@/api/theme'
+import { useAdminTheme, useSaveTheme, type StoreFont, type StoreTheme } from '@/api/theme'
 import { FormError } from '@/components/Field'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/input'
 import { ApiError } from '@/lib/api'
 import { contrast, isHex, readableOn } from '@/lib/colour'
+import { FONTS, fontStack } from '@/lib/fonts'
 
 // What a blank colour looks like on the storefront, used for the preview only.
-const DEFAULTS: StoreTheme = { background_color: '#f8fafc', surface_color: '#ffffff', text_color: '#0f172a', accent_color: '#0f172a' }
+const DEFAULTS: StoreTheme = { background_color: '#f8fafc', surface_color: '#ffffff', text_color: '#0f172a', accent_color: '#0f172a', font: '' }
 
 const FIELDS: { key: keyof StoreTheme; label: string; hint: string }[] = [
   { key: 'background_color', label: 'Page background', hint: 'Behind everything. Replaces the soft pattern.' },
@@ -52,7 +54,7 @@ function Preview({ theme }: { theme: StoreTheme }) {
   }
 
   return (
-    <div aria-label="Preview" className="overflow-hidden rounded-lg border border-slate-200" style={{ backgroundColor: colours.bg, color: colours.text }}>
+    <div aria-label="Preview" className="overflow-hidden rounded-lg border border-slate-200" style={{ backgroundColor: colours.bg, color: colours.text, fontFamily: fontStack(theme.font) }}>
       <div className="flex items-center justify-between px-4 py-3" style={{ backgroundColor: colours.surface }}>
         <span className="font-semibold">Your store</span>
         <span className="rounded-full px-2 text-xs" style={{ backgroundColor: colours.accent, color: readableOn(colours.accent) }}>
@@ -111,6 +113,20 @@ function Editor({ saved }: { saved: StoreTheme }) {
           />
         ))}
 
+        <div className="space-y-1">
+          <label htmlFor="font" className="text-sm font-medium">
+            Font
+          </label>
+          <Select id="font" className="max-w-xs" value={theme.font} onChange={(event) => setTheme({ ...theme, font: event.target.value as StoreFont })}>
+            {FONTS.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </Select>
+          <p className="text-xs text-slate-500">Uses fonts every device already has, so pages stay fast.</p>
+        </div>
+
         {warnings.length > 0 && (
           <p role="status" className="rounded-md bg-amber-50 p-2 text-sm text-amber-800">
             The text colour is hard to read on {warnings.map(([name]) => name).join(' and ')}. Pick colours that differ more.
@@ -123,7 +139,7 @@ function Editor({ saved }: { saved: StoreTheme }) {
           <Button onClick={() => void submit()} disabled={save.isPending}>
             {save.isPending ? 'Saving…' : 'Save'}
           </Button>
-          <Button variant="outline" onClick={() => setTheme({ background_color: '', surface_color: '', text_color: '', accent_color: '' })}>
+          <Button variant="outline" onClick={() => setTheme({ background_color: '', surface_color: '', text_color: '', accent_color: '', font: '' })}>
             Reset to built-in look
           </Button>
         </div>

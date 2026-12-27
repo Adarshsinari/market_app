@@ -5,7 +5,7 @@ from clients.models import Client
 from store_admins.models import StoreAdmin
 from user_authentication.tokens import JWTService
 
-BLANK = {"background_color": "", "surface_color": "", "text_color": "", "accent_color": ""}
+BLANK = {"background_color": "", "surface_color": "", "text_color": "", "accent_color": "", "font": ""}
 
 
 class ThemeTests(APITestCase):
@@ -42,8 +42,15 @@ class ThemeTests(APITestCase):
         self.client.credentials()
         self.assertEqual(
             self.shop_theme(),
-            {"background_color": "#fff7ed", "surface_color": "", "text_color": "#1c1917", "accent_color": "#c2410c"},
+            {"background_color": "#fff7ed", "surface_color": "", "text_color": "#1c1917", "accent_color": "#c2410c", "font": ""},
         )
+
+    def test_font_is_one_of_the_offered_choices(self):
+        self.assertEqual(self.put(font="SERIF").status_code, 200)
+        self.assertEqual(self.shop_theme()["font"], "SERIF")
+        self.assertEqual(self.put(font="Comic Sans").status_code, 400)
+        self.assertEqual(self.put().status_code, 200)
+        self.assertEqual(self.shop_theme()["font"], "")
 
     def test_clearing_goes_back_to_the_default(self):
         self.put(background_color="#ffffff")

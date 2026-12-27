@@ -446,6 +446,15 @@ class StorefrontSettings(models.Model):
         default=Placement.AFTER_LATEST,
     )
 
+    class Font(models.TextChoices):
+        SERIF = "SERIF"
+        HUMANIST = "HUMANIST"
+        MONO = "MONO"
+        ROUNDED = "ROUNDED"
+
+    # Storefront font: one of a few fonts every device already has (nothing is downloaded). Empty is the built-in font.
+    font = models.CharField(max_length=10, blank=True, default="", choices=Font.choices)
+
     # Storefront colours. Empty means the built-in look.
     background_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
     surface_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # header, footer, cards

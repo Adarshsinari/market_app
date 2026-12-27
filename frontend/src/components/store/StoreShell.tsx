@@ -8,6 +8,7 @@ import { AccountMenu } from '@/components/store/AccountMenu'
 import { Input } from '@/components/ui/input'
 import { useCart } from '@/lib/cart'
 import { readableOn } from '@/lib/colour'
+import { fontStack } from '@/lib/fonts'
 
 const YEAR = new Date().getFullYear()
 
@@ -32,6 +33,7 @@ export function StoreShell() {
     '--store-surface': theme?.surface_color,
     '--store-text': theme?.text_color,
     '--store-accent': theme?.accent_color,
+    fontFamily: fontStack(theme?.font),
     '--store-accent-text': theme?.accent_color ? readableOn(theme.accent_color) : undefined,
   } as CSSProperties
 

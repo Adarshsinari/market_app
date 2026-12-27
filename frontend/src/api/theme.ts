@@ -2,12 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { request } from '@/lib/api'
 
-/** "#rrggbb", or an empty string for the built-in look. */
+export type StoreFont = '' | 'SERIF' | 'HUMANIST' | 'MONO' | 'ROUNDED'
+
+/** Colours are "#rrggbb"; an empty string means the built-in look. */
 export type StoreTheme = {
   background_color: string
   surface_color: string
   text_color: string
   accent_color: string
+  font: StoreFont
 }
 
 export function useAdminTheme() {
