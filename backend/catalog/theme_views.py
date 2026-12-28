@@ -12,9 +12,16 @@ from .theme_services import ThemeImageService, ThemeService
 class ThemeWriteSerializer(serializers.Serializer):
     # Shape only; the model checks the "#rrggbb" format.
     background_color = serializers.CharField(max_length=7, allow_blank=True)
+    background_color2 = serializers.CharField(max_length=7, allow_blank=True)
+    gradient_direction = serializers.ChoiceField(choices=StorefrontSettings.GradientDirection.choices)
     surface_color = serializers.CharField(max_length=7, allow_blank=True)
     text_color = serializers.CharField(max_length=7, allow_blank=True)
     accent_color = serializers.CharField(max_length=7, allow_blank=True)
+    header_color = serializers.CharField(max_length=7, allow_blank=True)
+    footer_color = serializers.CharField(max_length=7, allow_blank=True)
+    categories_color = serializers.CharField(max_length=7, allow_blank=True)
+    latest_color = serializers.CharField(max_length=7, allow_blank=True)
+    bestsellers_color = serializers.CharField(max_length=7, allow_blank=True)
     font = serializers.ChoiceField(choices=StorefrontSettings.Font.choices, allow_blank=True)
 
 

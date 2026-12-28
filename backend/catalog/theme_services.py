@@ -4,8 +4,12 @@ from .models import StorefrontSettings
 from .product_services import save_checked
 from .services import lock_store
 
-COLOUR_FIELDS = ("background_color", "surface_color", "text_color", "accent_color")
-FIELDS = COLOUR_FIELDS + ("font",)
+COLOUR_FIELDS = (
+    "background_color", "background_color2", "surface_color", "text_color", "accent_color",
+    "header_color", "footer_color", "categories_color", "latest_color", "bestsellers_color",
+)
+# Choices keep their stored value; "" (or the default) means the built-in look.
+FIELDS = COLOUR_FIELDS + ("gradient_direction", "font")
 
 
 class ThemeService:
@@ -20,8 +24,10 @@ class ThemeService:
 
     @staticmethod
     def present(settings):
+        settings = settings or StorefrontSettings()  # an unsaved row holds the defaults
+
         return {
-            field: (getattr(settings, field).lower() if field in COLOUR_FIELDS else getattr(settings, field)) if settings else ""
+            field: getattr(settings, field).lower() if field in COLOUR_FIELDS else getattr(settings, field)
             for field in FIELDS
         } | {
             "logo": settings.logo.url if settings and settings.logo else None,

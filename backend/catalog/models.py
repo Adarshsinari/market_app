@@ -465,9 +465,24 @@ class StorefrontSettings(models.Model):
     logo = models.ImageField(upload_to=store_brand_path, max_length=500, blank=True)
     favicon = models.ImageField(upload_to=store_brand_path, max_length=500, blank=True)
 
+    class GradientDirection(models.TextChoices):
+        DOWN = "DOWN"  # top to bottom
+        RIGHT = "RIGHT"  # left to right
+        DIAGONAL = "DIAGONAL"  # top left to bottom right
+
+    # With background_color2 set, the page background fades from background_color to it.
+    gradient_direction = models.CharField(max_length=10, choices=GradientDirection.choices, default=GradientDirection.DOWN)
+
     # Storefront colours. Empty means the built-in look.
     background_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
+    background_color2 = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # gradient end
     surface_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # header, footer, cards
+    # Optional colours for one part of the page. Empty keeps the surface or background colour.
+    header_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
+    footer_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
+    categories_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # home page section
+    latest_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
+    bestsellers_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
     text_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
     accent_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # buttons, cart badge
 
@@ -475,6 +490,10 @@ class StorefrontSettings(models.Model):
 
     class Meta:
         db_table = "storefront_settings"
+
+    def clean(self):
+        if self.background_color2 and not self.background_color:
+            raise ValidationError({"background_color2": "Pick the first background colour too, to make a gradient."})
 
 
 

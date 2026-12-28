@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { useAdminTheme, useBrandPicture, useSaveTheme, type BrandPicture, type StoreFont, type StoreTheme, type StoredTheme } from '@/api/theme'
+import { useAdminTheme, useBrandPicture, useSaveTheme, type BrandPicture, type GradientDirection, type StoreFont, type StoreTheme, type StoredTheme } from '@/api/theme'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { FormError } from '@/components/Field'
 import { Button } from '@/components/ui/button'
@@ -8,15 +8,45 @@ import { Select } from '@/components/ui/input'
 import { ApiError } from '@/lib/api'
 import { contrast, isHex, readableOn } from '@/lib/colour'
 import { FONTS, fontStack } from '@/lib/fonts'
+import { backgroundStyle, DIRECTION_LABELS } from '@/lib/theme'
 
 // What a blank colour looks like on the storefront, used for the preview only.
-const DEFAULTS: StoreTheme = { background_color: '#f8fafc', surface_color: '#ffffff', text_color: '#0f172a', accent_color: '#0f172a', font: '' }
+const DEFAULTS: StoreTheme = {
+  background_color: '#f8fafc',
+  background_color2: '#e0f2fe',
+  gradient_direction: 'DOWN',
+  surface_color: '#ffffff',
+  text_color: '#0f172a',
+  accent_color: '#0f172a',
+  header_color: '#ffffff',
+  footer_color: '#ffffff',
+  categories_color: '#ffffff',
+  latest_color: '#ffffff',
+  bestsellers_color: '#ffffff',
+  font: '',
+}
 
-const FIELDS: { key: keyof StoreTheme; label: string; hint: string }[] = [
+const BLANK_THEME: StoreTheme = {
+  background_color: '', background_color2: '', gradient_direction: 'DOWN', surface_color: '', text_color: '', accent_color: '',
+  header_color: '', footer_color: '', categories_color: '', latest_color: '', bestsellers_color: '', font: '',
+}
+
+type ColourKey = Exclude<keyof StoreTheme, 'font' | 'gradient_direction'>
+
+const FIELDS: { key: ColourKey; label: string; hint: string }[] = [
   { key: 'background_color', label: 'Page background', hint: 'Behind everything. Replaces the soft pattern.' },
   { key: 'surface_color', label: 'Header, footer and cards', hint: 'The panels that sit on the background.' },
   { key: 'text_color', label: 'Text', hint: 'Headings, prices and body text.' },
   { key: 'accent_color', label: 'Buttons', hint: 'Buttons and the cart count. Their text colour is chosen for you.' },
+]
+
+// Each one is optional and only changes that part of the page.
+const SECTIONS: { key: ColourKey; label: string; hint: string }[] = [
+  { key: 'header_color', label: 'Header', hint: 'The top bar with the logo and search.' },
+  { key: 'footer_color', label: 'Footer', hint: 'The bottom bar with the policy links.' },
+  { key: 'categories_color', label: 'Categories section', hint: 'A coloured panel behind the home page categories.' },
+  { key: 'latest_color', label: 'Latest section', hint: 'A coloured panel behind the Latest row.' },
+  { key: 'bestsellers_color', label: 'Bestsellers section', hint: 'A coloured panel behind the Bestsellers row.' },
 ]
 
 function ColourField({ label, hint, value, fallback, onChange }: { label: string; hint: string; value: string; fallback: string; onChange: (value: string) => void }) {
@@ -48,6 +78,8 @@ function ColourField({ label, hint, value, fallback, onChange }: { label: string
 
 function Preview({ theme }: { theme: StoreTheme }) {
   const colours = {
+    header: theme.header_color || theme.surface_color || DEFAULTS.surface_color,
+    panel: theme.latest_color,
     bg: theme.background_color || DEFAULTS.background_color,
     surface: theme.surface_color || DEFAULTS.surface_color,
     text: theme.text_color || DEFAULTS.text_color,
@@ -55,14 +87,14 @@ function Preview({ theme }: { theme: StoreTheme }) {
   }
 
   return (
-    <div aria-label="Preview" className="overflow-hidden rounded-lg border border-slate-200" style={{ backgroundColor: colours.bg, color: colours.text, fontFamily: fontStack(theme.font) }}>
-      <div className="flex items-center justify-between px-4 py-3" style={{ backgroundColor: colours.surface }}>
+    <div aria-label="Preview" className="overflow-hidden rounded-lg border border-slate-200" style={{ backgroundColor: colours.bg, ...backgroundStyle(theme), color: colours.text, fontFamily: fontStack(theme.font) }}>
+      <div className="flex items-center justify-between px-4 py-3" style={{ backgroundColor: colours.header }}>
         <span className="font-semibold">Your store</span>
         <span className="rounded-full px-2 text-xs" style={{ backgroundColor: colours.accent, color: readableOn(colours.accent) }}>
           2
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-3 p-4">
+      <div className="m-3 grid grid-cols-2 gap-3 rounded-lg p-3" style={colours.panel ? { backgroundColor: colours.panel } : undefined}>
         {['Linen shirt', 'Canvas bag'].map((name) => (
           <div key={name} className="space-y-1 rounded-md p-3" style={{ backgroundColor: colours.surface }}>
             <div className="h-14 rounded" style={{ backgroundColor: colours.bg }} />
@@ -73,6 +105,9 @@ function Preview({ theme }: { theme: StoreTheme }) {
             </span>
           </div>
         ))}
+      </div>
+      <div className="px-4 py-2 text-center text-xs" style={{ backgroundColor: theme.footer_color || theme.surface_color || DEFAULTS.surface_color }}>
+        Privacy policy · Refund policy
       </div>
     </div>
   )
@@ -131,10 +166,17 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
 
   const text = theme.text_color || DEFAULTS.text_color
+  // Every colour the text can land on; the optional ones only count once they are set.
   const warnings = [
     ['the page background', theme.background_color || DEFAULTS.background_color],
+    ['the second background colour', theme.background_color2],
     ['the header, footer and cards', theme.surface_color || DEFAULTS.surface_color],
-  ].filter(([, colour]) => contrast(text, colour) < 4.5)
+    ['the header', theme.header_color],
+    ['the footer', theme.footer_color],
+    ['the categories section', theme.categories_color],
+    ['the latest section', theme.latest_color],
+    ['the bestsellers section', theme.bestsellers_color],
+  ].filter(([, colour]) => colour && contrast(text, colour) < 4.5)
 
   const submit = async () => {
     setMessage(null)
@@ -169,6 +211,53 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
           />
         ))}
 
+        <div className="space-y-3 rounded-md border border-slate-200 p-3">
+          <p className="text-sm font-medium">Gradient background</p>
+          <p className="text-xs text-slate-500">Choose a second colour to fade the page background into it. Leave it unset for a plain background.</p>
+          <ColourField
+            label="Fade into"
+            hint="The second background colour."
+            value={theme.background_color2}
+            fallback={DEFAULTS.background_color2}
+            onChange={(value) => setTheme({ ...theme, background_color2: value })}
+          />
+          <div className="space-y-1">
+            <label htmlFor="gradient-direction" className="text-sm font-medium">
+              Direction
+            </label>
+            <Select
+              id="gradient-direction"
+              className="max-w-xs"
+              value={theme.gradient_direction}
+              onChange={(event) => setTheme({ ...theme, gradient_direction: event.target.value as GradientDirection })}
+            >
+              {Object.entries(DIRECTION_LABELS).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </div>
+          {theme.background_color2 && !theme.background_color && (
+            <p role="status" className="text-xs text-amber-800">Pick a page background colour too: it is where the gradient starts.</p>
+          )}
+        </div>
+
+        <div className="space-y-3 rounded-md border border-slate-200 p-3">
+          <p className="text-sm font-medium">Section colours</p>
+          <p className="text-xs text-slate-500">Give one part of the page its own colour. Blank keeps the colours above.</p>
+          {SECTIONS.map((field) => (
+            <ColourField
+              key={field.key}
+              label={field.label}
+              hint={field.hint}
+              value={theme[field.key]}
+              fallback={DEFAULTS[field.key]}
+              onChange={(value) => setTheme({ ...theme, [field.key]: value })}
+            />
+          ))}
+        </div>
+
         <div className="space-y-1">
           <label htmlFor="font" className="text-sm font-medium">
             Font
@@ -195,7 +284,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
           <Button onClick={() => void submit()} disabled={save.isPending}>
             {save.isPending ? 'Saving…' : 'Save'}
           </Button>
-          <Button variant="outline" onClick={() => setTheme({ background_color: '', surface_color: '', text_color: '', accent_color: '', font: '' })}>
+          <Button variant="outline" onClick={() => setTheme(BLANK_THEME)}>
             Reset to built-in look
           </Button>
         </div>
@@ -222,7 +311,7 @@ export function ThemePage() {
       {theme.data && (
         // Keyed by the saved choices only, so uploading a picture does not throw away unsaved colour changes.
         <Editor
-          key={[theme.data.background_color, theme.data.surface_color, theme.data.text_color, theme.data.accent_color, theme.data.font].join('|')}
+          key={JSON.stringify(Object.entries(theme.data).filter(([key]) => key !== 'logo' && key !== 'favicon'))}
           saved={theme.data}
           pictures={theme.data}
         />

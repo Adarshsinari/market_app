@@ -13,7 +13,11 @@ from .test_product_image_api import picture
 
 MEDIA_ROOT = tempfile.mkdtemp()
 
-BLANK = {"background_color": "", "surface_color": "", "text_color": "", "accent_color": "", "font": ""}
+BLANK = {
+    "background_color": "", "background_color2": "", "gradient_direction": "DOWN", "surface_color": "",
+    "text_color": "", "accent_color": "", "header_color": "", "footer_color": "", "categories_color": "",
+    "latest_color": "", "bestsellers_color": "", "font": "",
+}
 NO_PICTURES = {"logo": None, "favicon": None}
 
 
@@ -57,8 +61,34 @@ class ThemeTests(APITestCase):
         self.client.credentials()
         self.assertEqual(
             self.shop_theme(),
-            {"background_color": "#fff7ed", "surface_color": "", "text_color": "#1c1917", "accent_color": "#c2410c", "font": "", **NO_PICTURES},
+            BLANK | {"background_color": "#fff7ed", "text_color": "#1c1917", "accent_color": "#c2410c"} | NO_PICTURES,
         )
+
+    def test_gradient_and_section_colours(self):
+        response = self.put(
+            background_color="#FFE4E6", background_color2="#E0F2FE", gradient_direction="DIAGONAL",
+            header_color="#111827", footer_color="#111827", latest_color="#ffffff",
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+
+        self.assertEqual(
+            self.shop_theme(),
+            BLANK | NO_PICTURES | {
+                "background_color": "#ffe4e6", "background_color2": "#e0f2fe", "gradient_direction": "DIAGONAL",
+                "header_color": "#111827", "footer_color": "#111827", "latest_color": "#ffffff",
+            },
+        )
+
+    def test_a_gradient_needs_its_first_colour(self):
+        response = self.put(background_color2="#E0F2FE")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("background_color2", response.data["errors"] if "errors" in response.data else response.data)
+
+        self.assertEqual(self.put(background_color="#ffffff", gradient_direction="UP").status_code, 400)
+
+    def test_bad_section_colours_are_rejected(self):
+        for field in ("header_color", "footer_color", "categories_color", "latest_color", "bestsellers_color", "background_color2"):
+            self.assertEqual(self.put(background_color="#ffffff", **{field: "blue"}).status_code, 400, field)
 
     def test_font_is_one_of_the_offered_choices(self):
         self.assertEqual(self.put(font="SERIF").status_code, 200)

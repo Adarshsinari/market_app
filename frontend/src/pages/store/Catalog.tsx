@@ -14,6 +14,7 @@ import { useStoreBestsellers } from '@/api/bestsellers'
 import { Bestsellers } from '@/components/store/Bestsellers'
 import { HeroSlider } from '@/components/store/HeroSlider'
 import { LatestProducts } from '@/components/store/LatestProducts'
+import { useSectionBand } from '@/lib/theme'
 import { ProductCard, ProductGridSkeleton } from '@/components/store/ProductCard'
 import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -59,10 +60,12 @@ function abstractBackground(name: string) {
 
 /** The top level categories as picture tiles, for the home page. The tiles stretch to fill the row. */
 function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
+  const band = useSectionBand('categories_color')
+
   if (nodes.length === 0) return null
 
   return (
-    <section aria-labelledby="categories-heading" className="space-y-3">
+    <section aria-labelledby="categories-heading" className={`space-y-3 ${band.className ?? ''}`} style={band.style}>
       <h2 id="categories-heading" className="text-xl font-semibold">
         Categories
       </h2>

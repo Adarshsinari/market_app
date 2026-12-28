@@ -5,13 +5,27 @@ import { request } from '@/lib/api'
 export type StoreFont = '' | 'SERIF' | 'HUMANIST' | 'MONO' | 'ROUNDED'
 
 /** Colours are "#rrggbb"; an empty string means the built-in look. */
+export type GradientDirection = 'DOWN' | 'RIGHT' | 'DIAGONAL'
+
 export type StoreTheme = {
   background_color: string
+  /** With this set, the background fades from the first colour to this one. */
+  background_color2: string
+  gradient_direction: GradientDirection
   surface_color: string
   text_color: string
   accent_color: string
+  /** Optional colours for one part of the page. */
+  header_color: string
+  footer_color: string
+  categories_color: string
+  latest_color: string
+  bestsellers_color: string
   font: StoreFont
 }
+
+/** The parts of the home page that can have their own colour. */
+export type SectionColour = 'categories_color' | 'latest_color' | 'bestsellers_color'
 
 /** What the server returns: the choices plus the uploaded picture addresses (null when none). */
 export type StoredTheme = StoreTheme & { logo: string | null; favicon: string | null }

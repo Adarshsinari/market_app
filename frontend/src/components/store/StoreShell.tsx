@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input'
 import { useCart } from '@/lib/cart'
 import { readableOn } from '@/lib/colour'
 import { fontStack } from '@/lib/fonts'
+import { backgroundStyle } from '@/lib/theme'
 
 const YEAR = new Date().getFullYear()
 
@@ -53,6 +54,7 @@ export function StoreShell() {
     '--store-text': theme?.text_color,
     '--store-accent': theme?.accent_color,
     fontFamily: fontStack(theme?.font),
+    ...backgroundStyle(theme),
     '--store-accent-text': theme?.accent_color ? readableOn(theme.accent_color) : undefined,
   } as CSSProperties
 
@@ -65,7 +67,7 @@ export function StoreShell() {
       data-text={theme?.text_color ? '' : undefined}
       data-accent={theme?.accent_color ? '' : undefined}
     >
-      <header className="border-b border-slate-200 bg-white">
+      <header className="border-b border-slate-200 bg-white" style={theme?.header_color ? { backgroundColor: theme.header_color } : undefined}>
         <div className="mx-auto flex max-w-[96rem] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="text-xl font-semibold">
             {info.data?.theme.logo ? (
@@ -104,7 +106,10 @@ export function StoreShell() {
         <Outlet />
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
+      <footer
+        className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500"
+        style={theme?.footer_color ? { backgroundColor: theme.footer_color } : undefined}
+      >
         <nav aria-label="Store policies" className="mb-2 flex flex-wrap justify-center gap-x-5 gap-y-1">
           {POLICIES.map((policy) => (
             <Link key={policy.slug} to={`/policies/${policy.slug}`} className="hover:text-slate-900 hover:underline">

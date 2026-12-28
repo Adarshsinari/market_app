@@ -1,0 +1,33 @@
+import type { CSSProperties } from 'react'
+
+import { useStoreInfo } from '@/api/store'
+import type { GradientDirection, SectionColour, StoreTheme } from '@/api/theme'
+
+const DIRECTIONS: Record<GradientDirection, string> = { DOWN: 'to bottom', RIGHT: 'to right', DIAGONAL: 'to bottom right' }
+
+export const DIRECTION_LABELS: Record<GradientDirection, string> = {
+  DOWN: 'Top to bottom',
+  RIGHT: 'Left to right',
+  DIAGONAL: 'Corner to corner',
+}
+
+/** The page background: a gradient when both colours are set, a plain colour with one, nothing for the built-in look. */
+export function backgroundStyle(theme: Pick<StoreTheme, 'background_color' | 'background_color2' | 'gradient_direction'> | undefined): CSSProperties {
+  if (!theme?.background_color) return {}
+
+  if (theme.background_color2) {
+    return {
+      backgroundImage: `linear-gradient(${DIRECTIONS[theme.gradient_direction] ?? DIRECTIONS.DOWN}, ${theme.background_color}, ${theme.background_color2})`,
+      backgroundAttachment: 'fixed',
+    }
+  }
+
+  return { backgroundColor: theme.background_color }
+}
+
+/** Props for a home page section: a coloured, padded panel when the admin chose a colour, nothing otherwise. */
+export function useSectionBand(section: SectionColour): { className?: string; style?: CSSProperties } {
+  const colour = useStoreInfo().data?.theme[section]
+
+  return colour ? { className: 'rounded-lg p-4 sm:p-6', style: { backgroundColor: colour } } : {}
+}
