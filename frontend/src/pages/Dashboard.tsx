@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 
 import { useDashboard, type AdminDashboard, type SuperDashboard } from '@/api/dashboard'
 import { STATUS_LABELS, type OrderStatus } from '@/api/orders'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { FormError } from '@/components/Field'
 import { StatusBadge } from '@/components/ui/badge'
 import { formatDateTime } from '@/lib/format'
@@ -138,7 +139,7 @@ export function DashboardPage() {
       <h1 className="text-2xl font-semibold">Dashboard</h1>
 
       {dashboard.isError && <FormError message="Could not load the dashboard." />}
-      {dashboard.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {dashboard.isPending && <PageSkeleton />}
 
       {data?.role === 'ADMIN' && <AdminView data={data} />}
       {data?.role === 'SUPER_USER' && <SuperView data={data} />}

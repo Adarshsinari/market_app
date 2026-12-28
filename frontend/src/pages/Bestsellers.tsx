@@ -10,6 +10,7 @@ import {
   type Placement,
 } from '@/api/bestsellers'
 import { useProducts } from '@/api/products'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { FormError } from '@/components/Field'
 import { Thumb } from '@/components/Thumb'
 import { StatusBadge } from '@/components/ui/badge'
@@ -135,9 +136,12 @@ function Editor({ settings }: { settings: BestsellerSettings }) {
 
       {message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}
 
-      <Button onClick={() => void submit()} disabled={save.isPending}>
-        {save.isPending ? 'Saving…' : 'Save'}
-      </Button>
+      {/* Stays at the bottom of the screen while the list of picks scrolls. */}
+      <div className="sticky bottom-0 -mx-4 border-t border-slate-200 bg-slate-50/90 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
+        <Button onClick={() => void submit()} disabled={save.isPending}>
+          {save.isPending ? 'Saving…' : 'Save'}
+        </Button>
+      </div>
     </div>
   )
 }
@@ -150,7 +154,7 @@ export function BestsellersPage() {
       <h1 className="text-2xl font-semibold">Bestsellers</h1>
 
       {settings.isError && <FormError message="Could not load the settings." />}
-      {settings.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {settings.isPending && <PageSkeleton />}
       {settings.data && <Editor key={settings.dataUpdatedAt} settings={settings.data} />}
     </div>
   )

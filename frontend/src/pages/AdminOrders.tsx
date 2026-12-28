@@ -9,6 +9,7 @@ import {
   type Order,
   type OrderStatus,
 } from '@/api/orders'
+import { TableSkeletonRows, PageSkeleton } from '@/components/PageSkeleton'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { FormError } from '@/components/Field'
 import { Thumb } from '@/components/Thumb'
@@ -106,13 +107,7 @@ export function AdminOrdersPage() {
                 </td>
               </tr>
             )}
-            {orders.isPending && (
-              <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
-                  Loading…
-                </td>
-              </tr>
-            )}
+            {orders.isPending && <TableSkeletonRows columns={7} />}
           </tbody>
         </table>
       </div>
@@ -138,7 +133,7 @@ export function AdminOrderDetailPage() {
   const number = Number(useParams().number)
   const order = useAdminOrder(number)
 
-  if (order.isPending) return <p className="text-sm text-slate-600">Loading…</p>
+  if (order.isPending) return <PageSkeleton />
 
   if (order.isError) {
     const missing = order.error instanceof ApiError && order.error.status === 404

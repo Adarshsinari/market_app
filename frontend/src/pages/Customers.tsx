@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useCustomers } from '@/api/customers'
+import { TableSkeletonRows } from '@/components/PageSkeleton'
 import { FormError } from '@/components/Field'
 import { StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -87,13 +88,7 @@ export function CustomersPage() {
                 </td>
               </tr>
             )}
-            {customers.isPending && (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
-                  Loading…
-                </td>
-              </tr>
-            )}
+            {customers.isPending && <TableSkeletonRows columns={6} />}
           </tbody>
         </table>
       </div>

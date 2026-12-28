@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { useClient, useEditClient, useSetClientActive, useUpdateClientAdmin } from '@/api/clients'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { ClientAdminForm } from '@/components/ClientAdminForm'
 import { ClientForm } from '@/components/ClientForm'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -33,7 +34,7 @@ export function ClientDetailPage() {
       </Link>
 
       {client.isError && <FormError message="Could not load this client." />}
-      {client.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {client.isPending && <PageSkeleton />}
 
       {data && (
         <>

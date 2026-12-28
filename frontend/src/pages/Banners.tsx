@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import { useBanners, useSaveBanner, useUpdateBanner, type Banner } from '@/api/banners'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { Field, FormError } from '@/components/Field'
 import { StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -146,7 +147,7 @@ export function BannersPage() {
       </div>
 
       {banners.isError && <FormError message="Could not load the banners." />}
-      {banners.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {banners.isPending && <PageSkeleton />}
       <FormError message={problem} />
       {banners.data && list.length === 0 && (
         <p className="rounded-lg bg-white p-8 text-center text-slate-600">

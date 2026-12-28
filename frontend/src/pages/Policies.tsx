@@ -2,6 +2,7 @@ import { ExternalLink } from 'lucide-react'
 import { useState } from 'react'
 
 import { usePolicies, useSavePolicy, type Policy } from '@/api/policies'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { FormError } from '@/components/Field'
 import { StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -93,7 +94,7 @@ export function PoliciesPage() {
       </div>
 
       {policies.isError && <FormError message="Could not load the policies." />}
-      {policies.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {policies.isPending && <PageSkeleton />}
 
       {policies.data && (
         <>

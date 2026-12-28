@@ -13,6 +13,7 @@ import {
   useSaveCategory,
   type CategoryNode,
 } from '@/api/categories'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Field, FormError } from '@/components/Field'
 import { Button } from '@/components/ui/button'
@@ -60,7 +61,7 @@ export function CategoriesPage() {
         </Button>
       </div>
 
-      {categories.isPending && <p className="text-sm text-slate-600">Loading…</p>}
+      {categories.isPending && <PageSkeleton />}
       {categories.isError && <FormError message="Could not load categories." />}
       {categories.data && flat.length === 0 && (
         <p className="rounded-lg bg-white p-6 text-sm text-slate-600">No categories yet. Create one to start adding products.</p>

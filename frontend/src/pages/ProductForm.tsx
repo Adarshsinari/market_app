@@ -16,6 +16,7 @@ import {
   type Product,
   type Variant,
 } from '@/api/products'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Field, FormError } from '@/components/Field'
 import { KeyValueRows } from '@/components/KeyValueRows'
@@ -206,7 +207,7 @@ export function ProductEditPage() {
   const id = Number(useParams().id)
   const product = useProduct(id)
 
-  if (product.isPending) return <p className="text-sm text-slate-600">Loading…</p>
+  if (product.isPending) return <PageSkeleton />
 
   if (product.isError) {
     return (
@@ -273,7 +274,7 @@ function ProductEditor({ product }: { product: Product }) {
         <ProductFields form={form} currentCategoryId={product.category_id} />
         <FormError message={formError} />
         {saved && <p className="text-sm text-green-700">Saved.</p>}
-        <div className="flex justify-between">
+        <div className="sticky bottom-0 -mx-6 -mb-6 flex justify-between rounded-b-lg border-t border-slate-200 bg-white/90 px-6 py-3 backdrop-blur">
           {product.status !== 'ARCHIVED' ? (
             <Button variant="outline" onClick={() => setArchiving(true)}>
               <Archive size={14} />

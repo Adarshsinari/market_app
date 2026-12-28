@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { useAdminTheme, useBrandPicture, useSaveTheme, type BrandPicture, type StoreFont, type StoreTheme, type StoredTheme } from '@/api/theme'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { FormError } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
@@ -190,7 +191,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
 
         {message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}
 
-        <div className="flex gap-2">
+        <div className="sticky bottom-0 -mx-4 -mb-4 flex gap-2 rounded-b-lg border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur">
           <Button onClick={() => void submit()} disabled={save.isPending}>
             {save.isPending ? 'Saving…' : 'Save'}
           </Button>
@@ -217,7 +218,7 @@ export function ThemePage() {
       <h1 className="text-2xl font-semibold">Store look</h1>
 
       {theme.isError && <FormError message="Could not load the colours." />}
-      {theme.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {theme.isPending && <PageSkeleton />}
       {theme.data && (
         // Keyed by the saved choices only, so uploading a picture does not throw away unsaved colour changes.
         <Editor

@@ -2,6 +2,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 
 import { useCustomerDetail } from '@/api/customers'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { AddressSummary } from '@/components/AddressFields'
 import { FormError } from '@/components/Field'
 import { StatusBadge } from '@/components/ui/badge'
@@ -20,7 +21,7 @@ export function CustomerDetailPage() {
       </Link>
 
       {customer.isError && <FormError message="Could not load this customer." />}
-      {customer.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {customer.isPending && <PageSkeleton />}
 
       {data && (
         <>

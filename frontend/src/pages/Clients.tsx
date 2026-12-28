@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useClients, useCreateClient } from '@/api/clients'
+import { PageSkeleton } from '@/components/PageSkeleton'
 import { ClientForm } from '@/components/ClientForm'
 import { FormError } from '@/components/Field'
 import { StatusBadge } from '@/components/ui/badge'
@@ -45,7 +46,7 @@ export function ClientsPage() {
       </div>
 
       {clients.isError && <FormError message="Could not load the clients." />}
-      {clients.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+      {clients.isPending && <PageSkeleton />}
 
       {clients.data && (
         <div className="overflow-x-auto rounded-lg bg-white shadow-sm">

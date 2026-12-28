@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 
 import { flattenCategories, useCategories } from '@/api/categories'
 import { useProducts, type Product } from '@/api/products'
+import { TableSkeletonRows } from '@/components/PageSkeleton'
 import { FormError } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/ui/badge'
@@ -128,13 +129,7 @@ export function ProductsPage() {
                 </td>
               </tr>
             )}
-            {products.isPending && (
-              <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
-                  Loading…
-                </td>
-              </tr>
-            )}
+            {products.isPending && <TableSkeletonRows columns={6} />}
           </tbody>
         </table>
       </div>
