@@ -452,15 +452,6 @@ class StorefrontSettings(models.Model):
         default=Placement.AFTER_LATEST,
     )
 
-    class Font(models.TextChoices):
-        SERIF = "SERIF"
-        HUMANIST = "HUMANIST"
-        MONO = "MONO"
-        ROUNDED = "ROUNDED"
-
-    # Storefront font: one of a few fonts every device already has (nothing is downloaded). Empty is the built-in font.
-    font = models.CharField(max_length=10, blank=True, default="", choices=Font.choices)
-
     # The store's logo (header) and favicon (browser tab). Clearing one keeps the file, like other pictures.
     logo = models.ImageField(upload_to=store_brand_path, max_length=500, blank=True)
     favicon = models.ImageField(upload_to=store_brand_path, max_length=500, blank=True)
@@ -478,8 +469,6 @@ class StorefrontSettings(models.Model):
     background_color2 = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # gradient end
     surface_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # header, footer, cards
     # Optional colours for one part of the page. Empty keeps the surface or background colour.
-    header_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
-    footer_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
     categories_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # home page section
     latest_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
     bestsellers_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])

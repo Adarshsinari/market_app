@@ -2,8 +2,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { request } from '@/lib/api'
 
-export type StoreFont = '' | 'SERIF' | 'HUMANIST' | 'MONO' | 'ROUNDED'
-
 /** Colours are "#rrggbb"; an empty string means the built-in look. */
 export type GradientDirection = 'DOWN' | 'RIGHT' | 'DIAGONAL'
 
@@ -15,13 +13,10 @@ export type StoreTheme = {
   surface_color: string
   text_color: string
   accent_color: string
-  /** Optional colours for one part of the page. */
-  header_color: string
-  footer_color: string
+  /** Optional colours for one part of the home page. */
   categories_color: string
   latest_color: string
   bestsellers_color: string
-  font: StoreFont
 }
 
 /** The parts of the home page that can have their own colour. */

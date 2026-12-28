@@ -17,12 +17,9 @@ class ThemeWriteSerializer(serializers.Serializer):
     surface_color = serializers.CharField(max_length=7, allow_blank=True)
     text_color = serializers.CharField(max_length=7, allow_blank=True)
     accent_color = serializers.CharField(max_length=7, allow_blank=True)
-    header_color = serializers.CharField(max_length=7, allow_blank=True)
-    footer_color = serializers.CharField(max_length=7, allow_blank=True)
     categories_color = serializers.CharField(max_length=7, allow_blank=True)
     latest_color = serializers.CharField(max_length=7, allow_blank=True)
     bestsellers_color = serializers.CharField(max_length=7, allow_blank=True)
-    font = serializers.ChoiceField(choices=StorefrontSettings.Font.choices, allow_blank=True)
 
 
 class ThemeView(StoreAdminAPIView):

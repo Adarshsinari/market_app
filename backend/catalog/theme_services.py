@@ -6,10 +6,10 @@ from .services import lock_store
 
 COLOUR_FIELDS = (
     "background_color", "background_color2", "surface_color", "text_color", "accent_color",
-    "header_color", "footer_color", "categories_color", "latest_color", "bestsellers_color",
+    "categories_color", "latest_color", "bestsellers_color",
 )
 # Choices keep their stored value; "" (or the default) means the built-in look.
-FIELDS = COLOUR_FIELDS + ("gradient_direction", "font")
+FIELDS = COLOUR_FIELDS + ("gradient_direction",)
 
 
 class ThemeService:
