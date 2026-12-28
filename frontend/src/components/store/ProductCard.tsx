@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 
 import type { StoreProductCard } from '@/api/store'
 import { Stars } from '@/components/Stars'
+import { LoadingRegion, Skeleton } from '@/components/ui/skeleton'
 import { formatPrice } from '@/lib/money'
 
 export function ProductCard({ product }: { product: StoreProductCard }) {
@@ -38,5 +39,29 @@ export function ProductCard({ product }: { product: StoreProductCard }) {
         </p>
       </div>
     </Link>
+  )
+}
+
+/** Same size as a card, so the page does not jump when products arrive. */
+function ProductCardSkeleton() {
+  return (
+    <div className="overflow-hidden rounded-lg bg-white shadow-sm">
+      <Skeleton className="aspect-square rounded-none" />
+      <div className="space-y-2 p-3">
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-4 w-1/3" />
+      </div>
+    </div>
+  )
+}
+
+/** A grid of placeholder cards, the same grid the real cards use. */
+export function ProductGridSkeleton({ count = 4 }: { count?: number }) {
+  return (
+    <LoadingRegion className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      {Array.from({ length: count }, (_, index) => (
+        <ProductCardSkeleton key={index} />
+      ))}
+    </LoadingRegion>
   )
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { useStoreBanners, type StoreBanner } from '@/api/banners'
+import { LoadingRegion, Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
 const INTERVAL_MS = 5000
@@ -27,7 +28,8 @@ function SlideButton({ banner }: { banner: StoreBanner }) {
 
 /** The home page slides set by the store's admin. Shows nothing when there are none. */
 export function HeroSlider() {
-  const banners = useStoreBanners().data ?? []
+  const query = useStoreBanners()
+  const banners = query.data ?? []
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
 
@@ -42,6 +44,14 @@ export function HeroSlider() {
     const timer = setInterval(() => setIndex((value) => (value + 1) % count), INTERVAL_MS)
     return () => clearInterval(timer)
   }, [count, paused, reduceMotion])
+
+  if (query.isPending) {
+    return (
+      <LoadingRegion>
+        <Skeleton className="h-48 w-full rounded-lg sm:h-72" />
+      </LoadingRegion>
+    )
+  }
 
   if (count === 0) return null
 

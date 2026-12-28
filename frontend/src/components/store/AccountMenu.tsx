@@ -32,7 +32,7 @@ export function AccountMenu() {
 
   if (!customer) {
     return (
-      <Link to="/login" className="text-sm hover:underline">
+      <Link to="/login" className="flex h-10 items-center text-sm hover:underline sm:h-auto">
         Log in
       </Link>
     )
@@ -46,7 +46,7 @@ export function AccountMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex items-center gap-1 rounded-full p-1 hover:bg-slate-200"
+        className="flex h-10 items-center gap-1 rounded-full px-2 hover:bg-slate-200 sm:h-auto sm:p-1"
       >
         <span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-white">
           <User size={16} />

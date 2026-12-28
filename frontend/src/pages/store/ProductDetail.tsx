@@ -6,6 +6,7 @@ import { Stars } from '@/components/Stars'
 import { SimilarProducts } from '@/components/store/SimilarProducts'
 import { ProductReviews } from '@/components/store/ProductReviews'
 import { Button } from '@/components/ui/button'
+import { LoadingRegion, Skeleton } from '@/components/ui/skeleton'
 import { Select } from '@/components/ui/input'
 import { ApiError } from '@/lib/api'
 import { MAX_QUANTITY, useCart } from '@/lib/cart'
@@ -51,7 +52,23 @@ export function ProductDetailPage() {
   const { slug = '' } = useParams()
   const product = useStoreProduct(slug)
 
-  if (product.isPending) return <p className="text-sm text-slate-500">Loading…</p>
+  if (product.isPending) {
+    return (
+      <LoadingRegion className="space-y-4">
+        <Skeleton className="h-4 w-48" />
+        <div className="grid gap-8 md:grid-cols-2">
+          <Skeleton className="aspect-square rounded-lg" />
+          <div className="space-y-4">
+            <Skeleton className="h-8 w-3/4" />
+            <Skeleton className="h-6 w-1/4" />
+            <Skeleton className="h-9 w-1/2" />
+            <Skeleton className="h-9 w-1/3" />
+            <Skeleton className="h-24 w-full" />
+          </div>
+        </div>
+      </LoadingRegion>
+    )
+  }
 
   if (product.isError) {
     const missing = product.error instanceof ApiError && product.error.status === 404

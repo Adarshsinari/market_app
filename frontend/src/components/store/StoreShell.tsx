@@ -66,15 +66,15 @@ export function StoreShell() {
       data-accent={theme?.accent_color ? '' : undefined}
     >
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-[96rem] items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-[96rem] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
           <Link to="/" className="text-xl font-semibold">
             {info.data?.theme.logo ? (
-              <img src={info.data.theme.logo} alt={info.data.name} className="h-9 max-w-48 object-contain" />
+              <img src={info.data.theme.logo} alt={info.data.name} className="h-9 max-w-32 object-contain sm:max-w-48" />
             ) : (
               (info.data?.name ?? 'Store')
             )}
           </Link>
-          <form onSubmit={submit} role="search" className="relative ml-auto w-full max-w-xs">
+          <form onSubmit={submit} role="search" className="relative order-last w-full sm:order-none sm:ml-auto sm:max-w-xs">
             <Search size={14} className="absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
             <Input
               className="pl-8"
@@ -86,8 +86,8 @@ export function StoreShell() {
             />
           </form>
 
-          <nav aria-label="Account" className="flex items-center gap-3 text-sm">
-            <Link to="/cart" aria-label={`Cart, ${cart.count} items`} className="relative p-1">
+          <nav aria-label="Account" className="ml-auto flex items-center gap-1 text-sm sm:ml-0 sm:gap-3">
+            <Link to="/cart" aria-label={`Cart, ${cart.count} items`} className="relative flex size-10 items-center justify-center sm:size-auto sm:p-1">
               <ShoppingCart size={20} />
               {cart.count > 0 && (
                 <span className="absolute -top-1 -right-2 rounded-full bg-slate-900 px-1.5 text-xs text-white">

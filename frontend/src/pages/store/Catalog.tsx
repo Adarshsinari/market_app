@@ -1,3 +1,4 @@
+import { ChevronDown, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 
@@ -13,7 +14,7 @@ import { useStoreBestsellers } from '@/api/bestsellers'
 import { Bestsellers } from '@/components/store/Bestsellers'
 import { HeroSlider } from '@/components/store/HeroSlider'
 import { LatestProducts } from '@/components/store/LatestProducts'
-import { ProductCard } from '@/components/store/ProductCard'
+import { ProductCard, ProductGridSkeleton } from '@/components/store/ProductCard'
 import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
@@ -159,11 +160,29 @@ function Filters({ minPrice, maxPrice, inStock, onChange }: FilterProps) {
   const [min, setMin] = useState(minPrice)
   const [max, setMax] = useState(maxPrice)
   const active = Boolean(minPrice || maxPrice || inStock)
+  // On a phone the bar stays folded away until asked for; from `sm` up it is always shown.
+  const [open, setOpen] = useState(false)
 
   return (
+    <>
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls="store-filters"
+      onClick={() => setOpen((value) => !value)}
+      className="flex h-10 w-full items-center justify-between rounded-lg bg-white px-3 text-sm font-medium shadow-sm sm:hidden"
+    >
+      <span className="flex items-center gap-2">
+        <SlidersHorizontal size={16} />
+        Filters
+        {active && <span className="size-2 rounded-full bg-slate-900" aria-label="Filters are on" />}
+      </span>
+      <ChevronDown size={16} className={open ? 'rotate-180' : ''} />
+    </button>
     <form
+      id="store-filters"
       aria-label="Filters"
-      className="flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 text-sm shadow-sm"
+      className={`${open ? 'flex' : 'hidden'} flex-wrap items-center gap-3 rounded-lg bg-white p-3 text-sm shadow-sm sm:flex`}
       onSubmit={(event) => {
         event.preventDefault()
         onChange({ min_price: min.trim() || null, max_price: max.trim() || null })
@@ -192,6 +211,7 @@ function Filters({ minPrice, maxPrice, inStock, onChange }: FilterProps) {
         </button>
       )}
     </form>
+    </>
   )
 }
 
@@ -300,7 +320,7 @@ export function CatalogPage() {
             </div>
 
             {products.isError && <p className="text-sm text-red-600">Could not load products. Please try again.</p>}
-            {products.isPending && <p className="text-sm text-slate-500">Loading…</p>}
+            {products.isPending && <ProductGridSkeleton count={8} />}
             {products.data && products.data.data.length === 0 && (
               <p className="rounded-lg bg-white p-8 text-center text-slate-600">No products found.</p>
             )}
