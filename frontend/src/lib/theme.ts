@@ -25,9 +25,18 @@ export function backgroundStyle(theme: Pick<StoreTheme, 'background_color' | 'ba
   return { backgroundColor: theme.background_color }
 }
 
-/** Props for a home page section: a coloured, padded panel when the admin chose a colour, nothing otherwise. */
+/**
+ * Props for a home page section: a band of colour across the whole width of the page behind it
+ * when the admin chose a colour, nothing otherwise. The shadow and the clip paint the colour out
+ * to both screen edges without making the page scroll sideways.
+ */
 export function useSectionBand(section: SectionColour): { className?: string; style?: CSSProperties } {
   const colour = useStoreInfo().data?.theme[section]
 
-  return colour ? { className: 'rounded-lg p-4 sm:p-6', style: { backgroundColor: colour } } : {}
+  return colour
+    ? {
+        className: 'py-6',
+        style: { backgroundColor: colour, boxShadow: `0 0 0 100vmax ${colour}`, clipPath: 'inset(0 -100vmax)' },
+      }
+    : {}
 }

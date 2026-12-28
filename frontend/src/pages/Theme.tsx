@@ -41,9 +41,9 @@ const FIELDS: { key: ColourKey; label: string; hint: string }[] = [
 
 // Each one is optional and only changes that part of the page.
 const SECTIONS: { key: ColourKey; label: string; hint: string }[] = [
-  { key: 'categories_color', label: 'Categories section', hint: 'A coloured panel behind the home page categories.' },
-  { key: 'latest_color', label: 'Latest section', hint: 'A coloured panel behind the Latest row.' },
-  { key: 'bestsellers_color', label: 'Bestsellers section', hint: 'A coloured panel behind the Bestsellers row.' },
+  { key: 'categories_color', label: 'Categories section', hint: 'A band of colour across the full width, behind the home page categories.' },
+  { key: 'latest_color', label: 'Latest section', hint: 'A band of colour across the full width, behind the Latest row.' },
+  { key: 'bestsellers_color', label: 'Bestsellers section', hint: 'A band of colour across the full width, behind the Bestsellers row.' },
 ]
 
 function ColourField({ label, hint, value, fallback, onChange }: { label: string; hint: string; value: string; fallback: string; onChange: (value: string) => void }) {
@@ -91,7 +91,7 @@ function Preview({ theme }: { theme: StoreTheme }) {
           2
         </span>
       </div>
-      <div className="m-3 grid grid-cols-2 gap-3 rounded-lg p-3" style={colours.panel ? { backgroundColor: colours.panel } : undefined}>
+      <div className="my-3 grid grid-cols-2 gap-3 px-3 py-3" style={colours.panel ? { backgroundColor: colours.panel } : undefined}>
         {['Linen shirt', 'Canvas bag'].map((name) => (
           <div key={name} className="space-y-1 rounded-md p-3" style={{ backgroundColor: colours.surface }}>
             <div className="h-14 rounded" style={{ backgroundColor: colours.bg }} />
@@ -256,7 +256,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
           </label>
           {theme.sections_enabled && (
             <>
-              <p className="text-xs text-slate-500">Give one part of the home page its own colour. Blank keeps the colours above.</p>
+              <p className="text-xs text-slate-500">Give one part of the home page its own full-width band of colour. Blank keeps the colours above.</p>
               {SECTIONS.map((field) => (
                 <ColourField
                   key={field.key}
