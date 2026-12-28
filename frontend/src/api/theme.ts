@@ -6,6 +6,9 @@ import { request } from '@/lib/api'
 export type GradientDirection = 'DOWN' | 'RIGHT' | 'DIAGONAL'
 
 export type StoreTheme = {
+  /** Switches. The colours behind an off switch are kept, but the store ignores them. */
+  gradient_enabled: boolean
+  sections_enabled: boolean
   background_color: string
   /** With this set, the background fades from the first colour to this one. */
   background_color2: string

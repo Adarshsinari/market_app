@@ -14,6 +14,7 @@ from .test_product_image_api import picture
 MEDIA_ROOT = tempfile.mkdtemp()
 
 BLANK = {
+    "gradient_enabled": False, "sections_enabled": False,
     "background_color": "", "background_color2": "", "gradient_direction": "DOWN", "surface_color": "",
     "text_color": "", "accent_color": "", "categories_color": "",
     "latest_color": "", "bestsellers_color": "",
@@ -66,6 +67,7 @@ class ThemeTests(APITestCase):
 
     def test_gradient_and_section_colours(self):
         response = self.put(
+            gradient_enabled=True, sections_enabled=True,
             background_color="#FFE4E6", background_color2="#E0F2FE", gradient_direction="DIAGONAL",
             categories_color="#111827", latest_color="#ffffff",
         )
@@ -74,10 +76,37 @@ class ThemeTests(APITestCase):
         self.assertEqual(
             self.shop_theme(),
             BLANK | NO_PICTURES | {
+                "gradient_enabled": True, "sections_enabled": True,
                 "background_color": "#ffe4e6", "background_color2": "#e0f2fe", "gradient_direction": "DIAGONAL",
                 "categories_color": "#111827", "latest_color": "#ffffff",
             },
         )
+
+    def test_switches_off_hide_the_colours_from_the_store_but_keep_them(self):
+        self.put(
+            gradient_enabled=True, sections_enabled=True, background_color="#ffe4e6", background_color2="#e0f2fe",
+            categories_color="#111827", latest_color="#ffffff", bestsellers_color="#222222",
+        )
+        self.put(
+            gradient_enabled=False, sections_enabled=False, background_color="#ffe4e6", background_color2="#e0f2fe",
+            categories_color="#111827", latest_color="#ffffff", bestsellers_color="#222222",
+        )
+
+        shop = self.shop_theme()
+        self.assertEqual(
+            (shop["background_color"], shop["background_color2"], shop["categories_color"], shop["latest_color"], shop["bestsellers_color"]),
+            ("#ffe4e6", "", "", "", ""),
+        )
+
+        mine = self.client.get(reverse("admin-theme")).data["data"]
+        self.assertEqual((mine["background_color2"], mine["categories_color"], mine["gradient_enabled"]), ("#e0f2fe", "#111827", False))
+
+        self.put(
+            gradient_enabled=True, background_color="#ffe4e6", background_color2="#e0f2fe",
+            categories_color="#111827", latest_color="#ffffff", bestsellers_color="#222222",
+        )
+        shop = self.shop_theme()
+        self.assertEqual((shop["background_color2"], shop["categories_color"]), ("#e0f2fe", ""))
 
     def test_a_gradient_needs_its_first_colour(self):
         response = self.put(background_color2="#E0F2FE")

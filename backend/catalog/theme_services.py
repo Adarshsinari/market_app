@@ -10,17 +10,29 @@ COLOUR_FIELDS = (
 )
 # Choices keep their stored value; "" (or the default) means the built-in look.
 FIELDS = COLOUR_FIELDS + ("gradient_direction",)
+SWITCHES = ("gradient_enabled", "sections_enabled")
+GRADIENT_ONLY = ("background_color2",)
+SECTION_ONLY = ("categories_color", "latest_color", "bestsellers_color")
 
 
 class ThemeService:
     """The store's colours. An empty value means the built-in look."""
 
     @classmethod
-    def current(cls, client):
+    def current(cls, client, public=False):
         # Read only, so the public store page never writes. No row means the defaults.
         settings = StorefrontSettings.objects.filter(client=client).first()
+        theme = cls.present(settings)
 
-        return cls.present(settings)
+        if public:
+            # What the shopper sees: a colour behind a switch that is off counts as not set.
+            for field in GRADIENT_ONLY if not theme["gradient_enabled"] else ():
+                theme[field] = ""
+
+            for field in SECTION_ONLY if not theme["sections_enabled"] else ():
+                theme[field] = ""
+
+        return theme
 
     @staticmethod
     def present(settings):
@@ -29,7 +41,7 @@ class ThemeService:
         return {
             field: getattr(settings, field).lower() if field in COLOUR_FIELDS else getattr(settings, field)
             for field in FIELDS
-        } | {
+        } | {name: getattr(settings, name) for name in SWITCHES} | {
             "logo": settings.logo.url if settings and settings.logo else None,
             "favicon": settings.favicon.url if settings and settings.favicon else None,
         }
@@ -40,7 +52,7 @@ class ThemeService:
         lock_store(client)
         settings, _ = StorefrontSettings.objects.get_or_create(client=client)
 
-        for field in FIELDS:
+        for field in FIELDS + SWITCHES:
             setattr(settings, field, data[field])
 
         save_checked(settings)

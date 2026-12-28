@@ -12,6 +12,8 @@ from .theme_services import ThemeImageService, ThemeService
 class ThemeWriteSerializer(serializers.Serializer):
     # Shape only; the model checks the "#rrggbb" format.
     background_color = serializers.CharField(max_length=7, allow_blank=True)
+    gradient_enabled = serializers.BooleanField()
+    sections_enabled = serializers.BooleanField()
     background_color2 = serializers.CharField(max_length=7, allow_blank=True)
     gradient_direction = serializers.ChoiceField(choices=StorefrontSettings.GradientDirection.choices)
     surface_color = serializers.CharField(max_length=7, allow_blank=True)

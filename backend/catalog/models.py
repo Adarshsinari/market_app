@@ -461,6 +461,10 @@ class StorefrontSettings(models.Model):
         RIGHT = "RIGHT"  # left to right
         DIAGONAL = "DIAGONAL"  # top left to bottom right
 
+    # Switches: the colours below are kept when a switch is off, but the store ignores them.
+    gradient_enabled = models.BooleanField(default=False)
+    sections_enabled = models.BooleanField(default=False)
+
     # With background_color2 set, the page background fades from background_color to it.
     gradient_direction = models.CharField(max_length=10, choices=GradientDirection.choices, default=GradientDirection.DOWN)
 

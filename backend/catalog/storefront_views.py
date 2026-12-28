@@ -26,7 +26,7 @@ class StoreInfoView(PublicAPIView):
         return Response(
             {
                 "message": "Store retrieved successfully.",
-                "data": {"name": request.client.name, "theme": ThemeService.current(request.client)},
+                "data": {"name": request.client.name, "theme": ThemeService.current(request.client, public=True)},
             }
         )
 

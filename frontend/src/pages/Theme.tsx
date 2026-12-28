@@ -11,6 +11,8 @@ import { backgroundStyle, DIRECTION_LABELS } from '@/lib/theme'
 
 // What a blank colour looks like on the storefront, used for the preview only.
 const DEFAULTS: StoreTheme = {
+  gradient_enabled: false,
+  sections_enabled: false,
   background_color: '#f8fafc',
   background_color2: '#e0f2fe',
   gradient_direction: 'DOWN',
@@ -23,11 +25,12 @@ const DEFAULTS: StoreTheme = {
 }
 
 const BLANK_THEME: StoreTheme = {
+  gradient_enabled: false, sections_enabled: false,
   background_color: '', background_color2: '', gradient_direction: 'DOWN', surface_color: '', text_color: '', accent_color: '',
   categories_color: '', latest_color: '', bestsellers_color: '',
 }
 
-type ColourKey = Exclude<keyof StoreTheme, 'gradient_direction'>
+type ColourKey = Exclude<keyof StoreTheme, 'gradient_direction' | 'gradient_enabled' | 'sections_enabled'>
 
 const FIELDS: { key: ColourKey; label: string; hint: string }[] = [
   { key: 'background_color', label: 'Page background', hint: 'Behind everything. Replaces the soft pattern.' },
@@ -73,7 +76,7 @@ function ColourField({ label, hint, value, fallback, onChange }: { label: string
 function Preview({ theme }: { theme: StoreTheme }) {
   const colours = {
     header: theme.surface_color || DEFAULTS.surface_color,
-    panel: theme.latest_color,
+    panel: theme.sections_enabled ? theme.latest_color : '',
     bg: theme.background_color || DEFAULTS.background_color,
     surface: theme.surface_color || DEFAULTS.surface_color,
     text: theme.text_color || DEFAULTS.text_color,
@@ -81,7 +84,7 @@ function Preview({ theme }: { theme: StoreTheme }) {
   }
 
   return (
-    <div aria-label="Preview" className="overflow-hidden rounded-lg border border-slate-200" style={{ backgroundColor: colours.bg, ...backgroundStyle(theme), color: colours.text }}>
+    <div aria-label="Preview" className="overflow-hidden rounded-lg border border-slate-200" style={{ backgroundColor: colours.bg, ...backgroundStyle({ ...theme, background_color2: theme.gradient_enabled ? theme.background_color2 : '' }), color: colours.text }}>
       <div className="flex items-center justify-between px-4 py-3" style={{ backgroundColor: colours.header }}>
         <span className="font-semibold">Your store</span>
         <span className="rounded-full px-2 text-xs" style={{ backgroundColor: colours.accent, color: readableOn(colours.accent) }}>
@@ -163,11 +166,15 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
   // Every colour the text can land on; the optional ones only count once they are set.
   const warnings = [
     ['the page background', theme.background_color || DEFAULTS.background_color],
-    ['the second background colour', theme.background_color2],
+    ['the second background colour', theme.gradient_enabled ? theme.background_color2 : ''],
     ['the header, footer and cards', theme.surface_color || DEFAULTS.surface_color],
-    ['the categories section', theme.categories_color],
-    ['the latest section', theme.latest_color],
-    ['the bestsellers section', theme.bestsellers_color],
+    ...(theme.sections_enabled
+      ? [
+          ['the categories section', theme.categories_color],
+          ['the latest section', theme.latest_color],
+          ['the bestsellers section', theme.bestsellers_color],
+        ]
+      : []),
   ].filter(([, colour]) => colour && contrast(text, colour) < 4.5)
 
   const submit = async () => {
@@ -203,52 +210,66 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
           />
         ))}
 
-        <div className="space-y-3 rounded-md border border-slate-200 p-3">
-          <p className="text-sm font-medium">Gradient background</p>
-          <p className="text-xs text-slate-500">Choose a second colour to fade the page background into it. Leave it unset for a plain background.</p>
-          <ColourField
-            label="Fade into"
-            hint="The second background colour."
-            value={theme.background_color2}
-            fallback={DEFAULTS.background_color2}
-            onChange={(value) => setTheme({ ...theme, background_color2: value })}
-          />
-          <div className="space-y-1">
-            <label htmlFor="gradient-direction" className="text-sm font-medium">
-              Direction
-            </label>
-            <Select
-              id="gradient-direction"
-              className="max-w-xs"
-              value={theme.gradient_direction}
-              onChange={(event) => setTheme({ ...theme, gradient_direction: event.target.value as GradientDirection })}
-            >
-              {Object.entries(DIRECTION_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </div>
-          {theme.background_color2 && !theme.background_color && (
-            <p role="status" className="text-xs text-amber-800">Pick a page background colour too: it is where the gradient starts.</p>
+        <fieldset className="space-y-3 rounded-md border border-slate-200 p-3">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={theme.gradient_enabled} onChange={(event) => setTheme({ ...theme, gradient_enabled: event.target.checked })} />
+            Use a gradient background
+          </label>
+          {theme.gradient_enabled && (
+            <>
+              <p className="text-xs text-slate-500">The page background fades from the page background colour above into this one.</p>
+              <ColourField
+                label="Fade into"
+                hint="The second background colour."
+                value={theme.background_color2}
+                fallback={DEFAULTS.background_color2}
+                onChange={(value) => setTheme({ ...theme, background_color2: value })}
+              />
+              <div className="space-y-1">
+                <label htmlFor="gradient-direction" className="text-sm font-medium">
+                  Direction
+                </label>
+                <Select
+                  id="gradient-direction"
+                  className="max-w-xs"
+                  value={theme.gradient_direction}
+                  onChange={(event) => setTheme({ ...theme, gradient_direction: event.target.value as GradientDirection })}
+                >
+                  {Object.entries(DIRECTION_LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              {theme.background_color2 && !theme.background_color && (
+                <p role="status" className="text-xs text-amber-800">Pick a page background colour too: it is where the gradient starts.</p>
+              )}
+            </>
           )}
-        </div>
+        </fieldset>
 
-        <div className="space-y-3 rounded-md border border-slate-200 p-3">
-          <p className="text-sm font-medium">Section colours</p>
-          <p className="text-xs text-slate-500">Give one part of the page its own colour. Blank keeps the colours above.</p>
-          {SECTIONS.map((field) => (
-            <ColourField
-              key={field.key}
-              label={field.label}
-              hint={field.hint}
-              value={theme[field.key]}
-              fallback={DEFAULTS[field.key]}
-              onChange={(value) => setTheme({ ...theme, [field.key]: value })}
-            />
-          ))}
-        </div>
+        <fieldset className="space-y-3 rounded-md border border-slate-200 p-3">
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={theme.sections_enabled} onChange={(event) => setTheme({ ...theme, sections_enabled: event.target.checked })} />
+            Use section colours
+          </label>
+          {theme.sections_enabled && (
+            <>
+              <p className="text-xs text-slate-500">Give one part of the home page its own colour. Blank keeps the colours above.</p>
+              {SECTIONS.map((field) => (
+                <ColourField
+                  key={field.key}
+                  label={field.label}
+                  hint={field.hint}
+                  value={theme[field.key]}
+                  fallback={DEFAULTS[field.key]}
+                  onChange={(value) => setTheme({ ...theme, [field.key]: value })}
+                />
+              ))}
+            </>
+          )}
+        </fieldset>
 
         {warnings.length > 0 && (
           <p role="status" className="rounded-md bg-amber-50 p-2 text-sm text-amber-800">
