@@ -10,7 +10,7 @@ CUSTOM_COUNT = 8
 CATEGORY_TILE_COUNT = 12  # most categories the admin can pick for the home page Categories row
 
 # Row titles used when the admin has not written their own.
-DEFAULT_TITLES = {"categories": "Categories", "bestsellers": "Bestsellers", "latest": "New Arrivals", "custom": "Featured"}
+DEFAULT_TITLES = {"categories": "Categories", "bestsellers": "Bestsellers", "latest": "Latest", "custom": "Featured"}
 
 
 class StorefrontService:

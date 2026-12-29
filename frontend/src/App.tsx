@@ -90,13 +90,13 @@ export default function App() {
         <Route path="colours-logo" element={<RequireRole role="ADMIN"><ThemePage /></RequireRole>} />
         <Route path="category-tiles" element={<RequireRole role="ADMIN"><HomeSectionCategoriesPage /></RequireRole>} />
         <Route path="best-sellers" element={<RequireRole role="ADMIN"><BestsellersPage /></RequireRole>} />
-        <Route path="new-arrivals" element={<RequireRole role="ADMIN"><HomeSectionLatestPage /></RequireRole>} />
+        <Route path="latest" element={<RequireRole role="ADMIN"><HomeSectionLatestPage /></RequireRole>} />
         <Route path="spotlight" element={<RequireRole role="ADMIN"><HomeSectionCustomPage /></RequireRole>} />
         {/* The old addresses of these pages, so bookmarks keep working. */}
         <Route path="banners" element={<Navigate to="/admin/slider" replace />} />
         <Route path="theme" element={<Navigate to="/admin/colours-logo" replace />} />
         <Route path="bestsellers" element={<Navigate to="/admin/best-sellers" replace />} />
-        <Route path="latest" element={<Navigate to="/admin/new-arrivals" replace />} />
+        <Route path="new-arrivals" element={<Navigate to="/admin/latest" replace />} />
         <Route path="custom-section" element={<Navigate to="/admin/spotlight" replace />} />
         <Route path="reviews" element={<RequireRole role="ADMIN"><ReviewsPage /></RequireRole>} />
         <Route path="policies" element={<RequireRole role="ADMIN"><PoliciesPage /></RequireRole>} />

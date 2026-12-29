@@ -24,7 +24,7 @@ const storeLinks = [
       { to: '/admin/slider', label: 'Slider', icon: GalleryHorizontal },
       { to: '/admin/category-tiles', label: 'Categories', icon: LayoutGrid },
       { to: '/admin/best-sellers', label: 'Best sellers', icon: Flame },
-      { to: '/admin/new-arrivals', label: 'New arrivals', icon: Clock },
+      { to: '/admin/latest', label: 'Latest', icon: Clock },
       { to: '/admin/spotlight', label: 'Spotlight', icon: Sparkles },
       { to: '/admin/colours-logo', label: 'Colours & logo', icon: Palette },
     ],

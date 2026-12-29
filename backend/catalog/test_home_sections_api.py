@@ -106,20 +106,20 @@ class HomeSectionTests(OrderAPITestCase):
     def test_latest_defaults_show_the_newest_under_the_default_title(self):
         data, names = self.shop("latest")
 
-        self.assertEqual((data["enabled"], data["placement"], data["title"]), (True, "BOTTOM", "New Arrivals"))
+        self.assertEqual((data["enabled"], data["placement"], data["title"]), (True, "BOTTOM", "Latest"))
         self.assertEqual(len(names), 4)
         self.assertEqual(names[0], "Sock")  # created last
 
     def test_latest_can_be_retitled_moved_hidden_and_resized(self):
         response = self.put_latest(title="  Fresh   arrivals ", placement="TOP", count=8)
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual((response.data["data"]["title"], response.data["data"]["default_title"]), ("Fresh arrivals", "New Arrivals"))
+        self.assertEqual((response.data["data"]["title"], response.data["data"]["default_title"]), ("Fresh arrivals", "Latest"))
 
         data, names = self.shop("latest")
         self.assertEqual((data["title"], data["placement"], len(names)), ("Fresh arrivals", "TOP", 4))  # only 4 products exist
 
         self.put_latest(title="")
-        self.assertEqual(self.shop("latest")[0]["title"], "New Arrivals")  # blank goes back to the default
+        self.assertEqual(self.shop("latest")[0]["title"], "Latest")  # blank goes back to the default
 
         self.put_latest(enabled=False)
         data, names = self.shop("latest")

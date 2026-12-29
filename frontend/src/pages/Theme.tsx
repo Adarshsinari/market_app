@@ -238,7 +238,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
           <div className="grid gap-5 sm:grid-cols-2">
             {([
               ['banner_width', 'Banner', 'How wide the slider at the top of the home page is. Full width runs the pictures edge to edge, without rounded corners.'],
-              ['sections_width', 'Sections', 'How wide the content of the rows under the slider is: Categories, New arrivals, Best sellers and Spotlight. Coloured bands always run across the whole page.'],
+              ['sections_width', 'Sections', 'How wide the content of the rows under the slider is: Categories, Latest, Best sellers and Spotlight. Coloured bands always run across the whole page.'],
             ] as const).map(([key, label, info]) => (
               <div key={key} className="space-y-1">
                 <div className="flex items-center gap-1">
