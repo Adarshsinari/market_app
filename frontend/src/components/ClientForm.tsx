@@ -104,7 +104,7 @@ export function ClientForm({ client, onSubmit, onDone }: Props) {
           Cancel
         </Button>
         <Button type="submit" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? 'Saving…' : editing ? 'Save changes' : 'Create client'}
+          {form.formState.isSubmitting ? 'Saving…' : editing ? 'Save Changes' : 'Create Client'}
         </Button>
       </div>
     </form>

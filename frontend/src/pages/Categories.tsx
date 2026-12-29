@@ -60,7 +60,7 @@ export function CategoriesPage() {
         <h1 className="text-2xl font-semibold">Categories</h1>
         <Button onClick={() => setEditing({})}>
           <Plus size={16} />
-          New category
+          New Category
         </Button>
       </div>
 

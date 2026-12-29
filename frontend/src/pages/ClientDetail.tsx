@@ -95,7 +95,7 @@ export function ClientDetailPage() {
                       <Pencil size={12} /> Edit
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => setTogglingAdmin(true)}>
-                      {data.admin.status === 'ACTIVE' ? 'Switch off' : 'Switch on'}
+                      {data.admin.status === 'ACTIVE' ? 'Switch Off' : 'Switch On'}
                     </Button>
                   </div>
                 </>
@@ -132,7 +132,7 @@ export function ClientDetailPage() {
                     ? 'They are signed out and cannot sign in until you switch them on again. The store stays online.'
                     : 'They can sign in again with an email code.'
                 }
-                confirmLabel={data.admin.status === 'ACTIVE' ? 'Switch off' : 'Switch on'}
+                confirmLabel={data.admin.status === 'ACTIVE' ? 'Switch Off' : 'Switch On'}
                 busy={updateAdmin.isPending}
                 error={updateAdmin.error instanceof ApiError ? updateAdmin.error.message : null}
                 onConfirm={() =>

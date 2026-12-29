@@ -50,7 +50,7 @@ export function ProductsPage() {
           className="inline-flex h-9 items-center gap-2 rounded-md bg-slate-900 px-4 text-sm font-medium text-white hover:bg-slate-700"
         >
           <Plus size={16} />
-          New product
+          New Product
         </Link>
       </div>
 

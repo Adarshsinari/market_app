@@ -115,7 +115,7 @@ function ProductFields({ form, currentCategoryId }: ProductFieldsProps) {
       </Field>
       <div className="lg:col-span-2">
         <Field label="Attributes" hint="Facts shared by every variant, such as material.">
-          <KeyValueRows form={form} name="attributes" keyPlaceholder="Name (material)" valuePlaceholder="Value (cotton)" addLabel="Add attribute" />
+          <KeyValueRows form={form} name="attributes" keyPlaceholder="Name (material)" valuePlaceholder="Value (cotton)" addLabel="Add Attribute" />
         </Field>
       </div>
     </div>
@@ -159,7 +159,7 @@ export function ProductCreatePage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">New Product</h1>
         <Link to="/admin/products" className="text-sm underline">
-          Back to products
+          Back To Products
         </Link>
       </div>
 
@@ -189,7 +189,7 @@ export function ProductCreatePage() {
         ))}
         <Button variant="outline" onClick={() => variants.append(emptyVariant)}>
           <Plus size={14} />
-          Add variant
+          Add Variant
         </Button>
       </section>
 
@@ -200,7 +200,7 @@ export function ProductCreatePage() {
           Cancel
         </Button>
         <Button type="submit" disabled={create.isPending}>
-          Create product
+          Create Product
         </Button>
       </div>
     </form>
@@ -218,7 +218,7 @@ export function ProductEditPage() {
       <div className="mx-auto w-full max-w-[100rem] space-y-5">
         <FormError message={product.error.message} />
         <Link to="/admin/products" className="text-sm underline">
-          Back to products
+          Back To Products
         </Link>
       </div>
     )
@@ -269,7 +269,7 @@ function ProductEditor({ product }: { product: Product }) {
           <StatusBadge status={product.status} />
         </div>
         <Link to="/admin/products" className="text-sm underline">
-          Back to products
+          Back To Products
         </Link>
       </div>
 
@@ -290,7 +290,7 @@ function ProductEditor({ product }: { product: Product }) {
                 <span />
               )}
               <Button type="submit" disabled={update.isPending}>
-                Save changes
+                Save Changes
               </Button>
             </div>
           </form>
@@ -300,7 +300,7 @@ function ProductEditor({ product }: { product: Product }) {
               <h2 className="text-lg font-semibold">Variants</h2>
               <Button variant="outline" size="sm" onClick={() => setEditingVariant('new')}>
                 <Plus size={14} />
-                Add variant
+                Add Variant
               </Button>
             </div>
 

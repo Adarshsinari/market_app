@@ -341,7 +341,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
             {save.isPending ? 'Saving…' : 'Save'}
           </Button>
           <Button variant="outline" onClick={() => setTheme(BLANK_THEME)}>
-            Reset to built-in look
+            Reset To Built-In Look
           </Button>
         </div>
       </div>

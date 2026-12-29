@@ -85,7 +85,7 @@ export function ProductImages({ product }: { product: Product }) {
         <h2 className="text-lg font-semibold">Images</h2>
         <Button variant="outline" size="sm" disabled={uploading} onClick={() => fileInput.current?.click()}>
           <Upload size={14} />
-          {uploading ? 'Uploading…' : 'Upload images'}
+          {uploading ? 'Uploading…' : 'Upload Images'}
         </Button>
         <input
           ref={fileInput}

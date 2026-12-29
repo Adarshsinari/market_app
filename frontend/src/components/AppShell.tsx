@@ -127,7 +127,7 @@ export function AppShell() {
           </div>
           <Button variant="outline" size="sm" onClick={() => void signOut()}>
             <LogOut size={14} />
-            Log out
+            Log Out
           </Button>
         </header>
 

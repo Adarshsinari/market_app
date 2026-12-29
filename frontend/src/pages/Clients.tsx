@@ -25,7 +25,7 @@ export function ClientsPage() {
         <h1 className="text-2xl font-semibold">Clients</h1>
         <Button onClick={() => setAdding(true)}>
           <Plus size={16} />
-          Add client
+          Add Client
         </Button>
       </div>
 

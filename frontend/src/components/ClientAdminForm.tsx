@@ -63,7 +63,7 @@ export function ClientAdminForm({ admin, onSubmit, onDone }: Props) {
           Cancel
         </Button>
         <Button type="submit" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? 'Saving…' : 'Save admin'}
+          {form.formState.isSubmitting ? 'Saving…' : 'Save Admin'}
         </Button>
       </div>
     </form>

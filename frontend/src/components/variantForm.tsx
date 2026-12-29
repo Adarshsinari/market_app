@@ -138,7 +138,7 @@ export function VariantFields({ form, prefix }: VariantFieldsProps) {
           name={`${prefix}options`}
           keyPlaceholder="Name (size)"
           valuePlaceholder="Value (M)"
-          addLabel="Add option"
+          addLabel="Add Option"
         />
       </Field>
     </div>

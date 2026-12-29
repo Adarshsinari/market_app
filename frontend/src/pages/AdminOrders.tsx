@@ -142,7 +142,7 @@ export function AdminOrderDetailPage() {
       <div className="mx-auto w-full max-w-[100rem] space-y-5">
         <FormError message={missing ? 'Order not found.' : 'Could not load this order.'} />
         <Link to="/admin/orders" className="text-sm underline">
-          Back to orders
+          Back To Orders
         </Link>
       </div>
     )
@@ -153,9 +153,9 @@ export function AdminOrderDetailPage() {
 
 // What the next step is called, for each status that has one.
 const NEXT_STEP: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>> = {
-  PLACED: { status: 'CONFIRMED', label: 'Confirm order' },
-  CONFIRMED: { status: 'SHIPPED', label: 'Mark as shipped' },
-  SHIPPED: { status: 'DELIVERED', label: 'Mark as delivered' },
+  PLACED: { status: 'CONFIRMED', label: 'Confirm Order' },
+  CONFIRMED: { status: 'SHIPPED', label: 'Mark As Shipped' },
+  SHIPPED: { status: 'DELIVERED', label: 'Mark As Delivered' },
 }
 
 function OrderEditor({ order }: { order: Order }) {
@@ -174,7 +174,7 @@ function OrderEditor({ order }: { order: Order }) {
         <StatusBadge status={order.payment_status} />
         <span className="text-sm text-slate-500">{formatDateTime(order.created_at)}</span>
         <Link to="/admin/orders" className="ml-auto text-sm underline">
-          Back to orders
+          Back To Orders
         </Link>
       </div>
 
@@ -188,12 +188,12 @@ function OrderEditor({ order }: { order: Order }) {
         )}
         {canMarkPaid && (
           <Button variant="outline" disabled={action.isPending} onClick={() => action.mutate('MARK_PAID')}>
-            Mark as paid
+            Mark As Paid
           </Button>
         )}
         {canCancel && (
           <Button variant="outline" disabled={action.isPending} onClick={() => setCancelling(true)}>
-            Cancel order
+            Cancel Order
           </Button>
         )}
       </div>
@@ -261,7 +261,7 @@ function OrderEditor({ order }: { order: Order }) {
         onOpenChange={setCancelling}
         title={`Cancel ${order.reference}?`}
         description="The items go back into stock. This cannot be undone, and the customer sees the order as cancelled."
-        confirmLabel="Cancel order"
+        confirmLabel="Cancel Order"
         busy={action.isPending}
         onConfirm={() => action.mutate('CANCELLED', { onSuccess: () => setCancelling(false) })}
       />

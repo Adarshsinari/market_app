@@ -97,7 +97,7 @@ function BannerForm({ banner, onDone }: { banner?: Banner; onDone: () => void })
           Cancel
         </Button>
         <Button type="submit" disabled={form.formState.isSubmitting}>
-          {form.formState.isSubmitting ? 'Saving…' : 'Save banner'}
+          {form.formState.isSubmitting ? 'Saving…' : 'Save Banner'}
         </Button>
       </div>
     </form>
@@ -142,7 +142,7 @@ export function BannersPage() {
         </div>
         <Button onClick={() => setEditing('new')}>
           <Plus size={16} />
-          Add banner
+          Add Banner
         </Button>
       </div>
 
