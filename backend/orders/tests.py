@@ -186,6 +186,19 @@ class PlaceOrderTests(OrderFixtures, TestCase):
 
         self.assertFalse(Order.objects.exists())
 
+    def test_address_is_stored_as_one_json_value(self):
+        order = self.place((self.variant(stock=5), 1), shipping_address_line2="Flat 4")
+        order.refresh_from_db()
+
+        self.assertEqual(
+            order.shipping_address,
+            {
+                "name": "Asha Rao", "phone": "+919876543210", "line1": "12 MG Road", "line2": "Flat 4",
+                "city": "Pune", "state": "Maharashtra", "pincode": "411001",
+            },
+        )
+        self.assertEqual((order.shipping_city, order.shipping_address_line2), ("Pune", "Flat 4"))
+
     def test_bad_address_is_rejected_and_stock_is_untouched(self):
         shirt = self.variant(stock=5)
 

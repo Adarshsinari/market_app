@@ -11,7 +11,7 @@ from catalog.services import lock_store
 from catalog.storefront_services import StorefrontService
 
 from .emails import send_order_email
-from .models import FIRST_ORDER_NUMBER, Order, OrderItem
+from .models import FIRST_ORDER_NUMBER, SHIPPING_FIELD_NAMES, Order, OrderItem
 
 MAX_LINES = 20
 MAX_QUANTITY = 20
@@ -65,7 +65,7 @@ class OrderService:
 
         if q:
             query = q.strip().upper().removeprefix("ORD-")
-            match = Q(user__email__icontains=q) | Q(shipping_phone__icontains=q)
+            match = Q(user__email__icontains=q) | Q(shipping_address__phone__icontains=q)
 
             if query.isdigit():
                 match |= Q(number=int(query))
@@ -150,7 +150,7 @@ class OrderService:
                 note=note,
                 subtotal=total,
                 total=total,
-                **shipping,
+                shipping_address={key: shipping.get(flat, "") for key, flat in SHIPPING_FIELD_NAMES.items()},
             )
         )
 

@@ -6,6 +6,30 @@ from users.validators import phone_validator, pincode_validator
 
 FIRST_ORDER_NUMBER = 1001
 
+# key: (max length, required, validator)
+SHIPPING_RULES = {
+    "name": (300, True, None),
+    "phone": (16, True, phone_validator),
+    "line1": (255, True, None),
+    "line2": (255, False, None),
+    "city": (100, True, None),
+    "state": (100, True, None),
+    "pincode": (6, True, pincode_validator),
+}
+SHIPPING_KEYS = list(SHIPPING_RULES)
+
+# The names the API uses for the same parts of the address.
+SHIPPING_FIELD_NAMES = {
+    "name": "shipping_name",
+    "phone": "shipping_phone",
+    "line1": "shipping_address_line1",
+    "line2": "shipping_address_line2",
+    "city": "shipping_city",
+    "state": "shipping_state",
+    "pincode": "shipping_pincode",
+}
+
+
 class Order(models.Model):
 
     class Status(models.TextChoices):
@@ -59,19 +83,10 @@ class Order(models.Model):
         default=PaymentStatus.UNPAID,
     )
 
-    shipping_name = models.CharField(max_length=300)
-
-    shipping_phone = models.CharField(max_length=16, validators=[phone_validator])
-
-    shipping_address_line1 = models.CharField(max_length=255)
-
-    shipping_address_line2 = models.CharField(max_length=255, blank=True)
-
-    shipping_city = models.CharField(max_length=100)
-
-    shipping_state = models.CharField(max_length=100)
-
-    shipping_pincode = models.CharField(max_length=6, validators=[pincode_validator])
+    # The delivery address as typed at checkout, copied so later edits to a
+    # saved address never change an order. Keys: name, phone, line1, line2,
+    # city, state, pincode. Shaped and checked by clean().
+    shipping_address = models.JSONField(default=dict)
 
     note = models.TextField(blank=True)
 
@@ -106,6 +121,48 @@ class Order(models.Model):
 
         if self.user_id and self.user.client_id != self.client_id:
             raise ValidationError({"user": "Customer belongs to another store."})
+
+        self.check_shipping_address()
+
+    def check_shipping_address(self):
+        """Errors are keyed shipping_name, shipping_city, ... the names the API uses."""
+
+        address = self.shipping_address
+
+        if not isinstance(address, dict) or set(address) != set(SHIPPING_KEYS):
+            raise ValidationError({"shipping_address": "Address must have exactly: " + ", ".join(SHIPPING_KEYS) + "."})
+
+        errors = {}
+
+        for key, (limit, required, validator) in SHIPPING_RULES.items():
+            value = address[key]
+            field = SHIPPING_FIELD_NAMES[key]
+
+            if not isinstance(value, str) or len(value) > limit:
+                errors[field] = f"Enter at most {limit} characters."
+            elif required and not value.strip():
+                errors[field] = "This field is required."
+            elif value and validator:
+                try:
+                    validator(value)
+                except ValidationError as error:
+                    errors[field] = error.messages[0]
+
+        if errors:
+            raise ValidationError(errors)
+
+    def _shipping(key):
+        return property(lambda self: self.shipping_address.get(key, ""))
+
+    # Read-only shortcuts, so code and the API can say order.shipping_city.
+    shipping_name = _shipping("name")
+    shipping_phone = _shipping("phone")
+    shipping_address_line1 = _shipping("line1")
+    shipping_address_line2 = _shipping("line2")
+    shipping_city = _shipping("city")
+    shipping_state = _shipping("state")
+    shipping_pincode = _shipping("pincode")
+    del _shipping
 
     @property
     def reference(self):

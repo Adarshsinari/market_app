@@ -343,8 +343,10 @@ class AdminOrderAPITests(OrderAPITestCase):
         stranger = User.objects.create(client=self.other_store, email="s@example.com", status="ACTIVE")
         Order.objects.create(
             client=self.other_store, user=stranger, number=5000, subtotal=1, total=1,
-            shipping_name="X", shipping_phone="9876543210", shipping_address_line1="Y",
-            shipping_city="Z", shipping_state="W", shipping_pincode="123456",
+            shipping_address={
+                "name": "X", "phone": "9876543210", "line1": "Y", "line2": "",
+                "city": "Z", "state": "W", "pincode": "123456",
+            },
         )
 
         self.assertEqual(self.client.get(reverse("admin-order", args=[5000])).status_code, 404)
