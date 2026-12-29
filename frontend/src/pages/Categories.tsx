@@ -45,7 +45,7 @@ function inSubtree(node: CategoryNode, id: number): boolean {
 type DialogTarget = { category?: CategoryNode; parentId?: number }
 
 // One grid for the header and every row, so the columns line up.
-const ROW = 'grid items-center gap-x-4 px-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_7rem_auto]'
+const ROW = 'grid items-center gap-x-4 px-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_7rem_15rem]'
 
 export function CategoriesPage() {
   const categories = useCategories()
