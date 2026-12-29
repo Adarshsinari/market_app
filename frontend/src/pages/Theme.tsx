@@ -158,7 +158,7 @@ function BrandUpload({ kind, label, info, current }: { kind: BrandPicture; label
           />
           {current && (
             <Button
-              variant="outline"
+              variant="destructive"
               size="sm"
               title={`Remove ${label.toLowerCase()}`}
               aria-label={`Remove ${label.toLowerCase()}`}
