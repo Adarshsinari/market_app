@@ -10,14 +10,13 @@ export const DIRECTION_LABELS: Record<GradientDirection, string> = {
   DIAGONAL: 'Corner to corner',
 }
 
-/** The page background: a gradient when both colours are set, a plain colour with one, nothing for the built-in look. */
+/** The page background: a gradient when both colours are set (it runs over the whole length of the page, not just the screen), a plain colour with one, nothing for the built-in look. */
 export function backgroundStyle(theme: Pick<StoreTheme, 'background_color' | 'gradient_bg_color' | 'gradient_bg_direction'> | undefined): CSSProperties {
   if (!theme?.background_color) return {}
 
   if (theme.gradient_bg_color) {
     return {
       backgroundImage: `linear-gradient(${DIRECTIONS[theme.gradient_bg_direction] ?? DIRECTIONS.DOWN}, ${theme.background_color}, ${theme.gradient_bg_color})`,
-      backgroundAttachment: 'fixed',
     }
   }
 
