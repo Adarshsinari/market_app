@@ -20,12 +20,12 @@ export function CustomersPage() {
   const count = customers.data?.count ?? 0
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
+    <div className="mx-auto max-w-[100rem] space-y-5">
       <h1 className="text-2xl font-semibold">Customers</h1>
 
       <div className="flex flex-wrap gap-2">
         <Input
-          className="max-w-xs"
+          className="w-full max-w-sm"
           placeholder="Name, email or phone"
           aria-label="Search customers"
           value={q}
@@ -55,35 +55,35 @@ export function CustomersPage() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 text-slate-500">
             <tr>
-              <th className="px-4 py-2 font-medium">Customer</th>
-              <th className="px-4 py-2 font-medium">Phone</th>
-              <th className="px-4 py-2 font-medium">Joined</th>
-              <th className="px-4 py-2 font-medium">Status</th>
-              <th className="px-4 py-2 text-right font-medium">Orders</th>
-              <th className="px-4 py-2 text-right font-medium">Spent</th>
+              <th className="px-5 py-3.5 font-medium">Customer</th>
+              <th className="px-5 py-3.5 font-medium">Phone</th>
+              <th className="px-5 py-3.5 font-medium">Joined</th>
+              <th className="px-5 py-3.5 font-medium">Status</th>
+              <th className="px-5 py-3.5 text-right font-medium">Orders</th>
+              <th className="px-5 py-3.5 text-right font-medium">Spent</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {customers.data?.data.map((customer) => (
               <tr key={customer.id} className="hover:bg-slate-50">
-                <td className="px-4 py-2">
+                <td className="px-5 py-3.5">
                   <Link to={`/admin/customers/${customer.id}`} className="font-medium hover:underline">
                     {customer.name || customer.email || customer.phone_number}
                   </Link>
                   {customer.name && <span className="block text-xs text-slate-500">{customer.email}</span>}
                 </td>
-                <td className="px-4 py-2">{customer.phone_number ?? '—'}</td>
-                <td className="px-4 py-2">{formatDateTime(customer.created_at)}</td>
-                <td className="px-4 py-2">
+                <td className="px-5 py-3.5">{customer.phone_number ?? '—'}</td>
+                <td className="px-5 py-3.5">{formatDateTime(customer.created_at)}</td>
+                <td className="px-5 py-3.5">
                   <StatusBadge status={customer.status} />
                 </td>
-                <td className="px-4 py-2 text-right">{customer.orders}</td>
-                <td className="px-4 py-2 text-right">{formatPrice(customer.spent)}</td>
+                <td className="px-5 py-3.5 text-right">{customer.orders}</td>
+                <td className="px-5 py-3.5 text-right">{formatPrice(customer.spent)}</td>
               </tr>
             ))}
             {customers.data && count === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={6} className="px-5 py-10 text-center text-slate-500">
                   No customers found.
                 </td>
               </tr>

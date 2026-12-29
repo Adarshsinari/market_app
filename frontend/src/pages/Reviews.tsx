@@ -40,7 +40,7 @@ export function ReviewsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-4">
+    <div className="mx-auto max-w-6xl space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">Reviews</h1>
         <p className="text-sm text-slate-500">Reviews appear on your store straight away. Hide any that should not be shown.</p>
@@ -48,7 +48,7 @@ export function ReviewsPage() {
 
       <div className="flex flex-wrap gap-2">
         <Input
-          className="max-w-xs"
+          className="w-full max-w-sm"
           placeholder="Search comment, product or email"
           aria-label="Search reviews"
           value={q}
@@ -77,7 +77,7 @@ export function ReviewsPage() {
 
       <ul className="space-y-3">
         {reviews.data?.data.map((review) => (
-          <li key={review.id} className="flex items-start gap-4 rounded-lg bg-white p-4 shadow-sm">
+          <li key={review.id} className="flex items-start gap-4 rounded-lg bg-white p-5 shadow-sm">
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <Stars value={review.rating} />

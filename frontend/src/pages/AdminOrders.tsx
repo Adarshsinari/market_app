@@ -30,12 +30,12 @@ export function AdminOrdersPage() {
   const count = orders.data?.count ?? 0
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
+    <div className="mx-auto max-w-[100rem] space-y-5">
       <h1 className="text-2xl font-semibold">Orders</h1>
 
       <div className="flex flex-wrap gap-2">
         <Input
-          className="max-w-xs"
+          className="w-full max-w-sm"
           placeholder="Order number, email or phone"
           aria-label="Search orders"
           value={q}
@@ -68,41 +68,41 @@ export function AdminOrdersPage() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 text-slate-500">
             <tr>
-              <th className="px-4 py-2 font-medium">Order</th>
-              <th className="px-4 py-2 font-medium">Placed</th>
-              <th className="px-4 py-2 font-medium">Customer</th>
-              <th className="px-4 py-2 font-medium">Status</th>
-              <th className="px-4 py-2 font-medium">Payment</th>
-              <th className="px-4 py-2 font-medium">Items</th>
-              <th className="px-4 py-2 text-right font-medium">Total</th>
+              <th className="px-5 py-3.5 font-medium">Order</th>
+              <th className="px-5 py-3.5 font-medium">Placed</th>
+              <th className="px-5 py-3.5 font-medium">Customer</th>
+              <th className="px-5 py-3.5 font-medium">Status</th>
+              <th className="px-5 py-3.5 font-medium">Payment</th>
+              <th className="px-5 py-3.5 font-medium">Items</th>
+              <th className="px-5 py-3.5 text-right font-medium">Total</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {orders.data?.data.map((order) => (
               <tr key={order.number} className="hover:bg-slate-50">
-                <td className="px-4 py-2">
+                <td className="px-5 py-3.5">
                   <Link to={`/admin/orders/${order.number}`} className="font-medium hover:underline">
                     {order.reference}
                   </Link>
                 </td>
-                <td className="px-4 py-2">{formatDateTime(order.created_at)}</td>
-                <td className="px-4 py-2">
+                <td className="px-5 py-3.5">{formatDateTime(order.created_at)}</td>
+                <td className="px-5 py-3.5">
                   {order.shipping_name}
                   <span className="block text-xs text-slate-500">{order.customer_email}</span>
                 </td>
-                <td className="px-4 py-2">
+                <td className="px-5 py-3.5">
                   <StatusBadge status={order.status} />
                 </td>
-                <td className="px-4 py-2">
+                <td className="px-5 py-3.5">
                   <StatusBadge status={order.payment_status} />
                 </td>
-                <td className="px-4 py-2">{order.item_count}</td>
-                <td className="px-4 py-2 text-right">{formatPrice(order.total)}</td>
+                <td className="px-5 py-3.5">{order.item_count}</td>
+                <td className="px-5 py-3.5 text-right">{formatPrice(order.total)}</td>
               </tr>
             ))}
             {orders.data && count === 0 && (
               <tr>
-                <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={7} className="px-5 py-10 text-center text-slate-500">
                   No orders found.
                 </td>
               </tr>
@@ -139,7 +139,7 @@ export function AdminOrderDetailPage() {
     const missing = order.error instanceof ApiError && order.error.status === 404
 
     return (
-      <div className="mx-auto max-w-3xl space-y-2">
+      <div className="mx-auto max-w-6xl space-y-2">
         <FormError message={missing ? 'Order not found.' : 'Could not load this order.'} />
         <Link to="/admin/orders" className="text-sm underline">
           Back to orders
@@ -167,7 +167,7 @@ function OrderEditor({ order }: { order: Order }) {
   const canMarkPaid = order.status !== 'CANCELLED' && order.payment_status === 'UNPAID'
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="mx-auto max-w-6xl space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{order.reference}</h1>
         <StatusBadge status={order.status} />

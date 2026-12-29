@@ -85,7 +85,7 @@ export function PoliciesPage() {
   const current = policies.data?.find((policy) => policy.slug === slug)
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">Policies</h1>
         <p className="text-sm text-slate-500">

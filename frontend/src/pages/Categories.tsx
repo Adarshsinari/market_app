@@ -52,7 +52,7 @@ export function CategoriesPage() {
   const flat = flattenCategories(categories.data ?? [])
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="mx-auto max-w-5xl space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Categories</h1>
         <Button onClick={() => setEditing({})}>
@@ -70,7 +70,7 @@ export function CategoriesPage() {
       {flat.length > 0 && (
         <ul className="divide-y divide-slate-100 rounded-lg bg-white shadow-sm">
           {flat.map(({ node, depth }) => (
-            <li key={node.id} className="flex items-center gap-3 px-4 py-2" style={{ paddingLeft: 16 + (depth - 1) * 28 }}>
+            <li key={node.id} className="flex items-center gap-3 px-5 py-3.5" style={{ paddingLeft: 20 + (depth - 1) * 32 }}>
               <span className={node.status === 'INACTIVE' ? 'text-slate-400' : ''}>{node.name}</span>
               <span className="text-xs text-slate-400">{node.slug}</span>
               <StatusBadge status={node.status} />

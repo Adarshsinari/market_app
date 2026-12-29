@@ -32,7 +32,7 @@ export function ClientsPage() {
       <div className="flex gap-3">
         <Input
           type="search"
-          className="max-w-xs"
+          className="w-full max-w-sm"
           placeholder="Search name, email or domain"
           aria-label="Search clients"
           value={q}
@@ -53,30 +53,30 @@ export function ClientsPage() {
           <table className="w-full text-left text-sm">
             <thead className="border-b border-slate-200 text-slate-500">
               <tr>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Domain</th>
-                <th className="px-4 py-3 font-medium">Admin</th>
-                <th className="px-4 py-3 text-right font-medium">Products</th>
-                <th className="px-4 py-3 text-right font-medium">Orders</th>
-                <th className="px-4 py-3 text-right font-medium">Customers</th>
-                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-5 py-3.5 font-medium">Client</th>
+                <th className="px-5 py-3.5 font-medium">Domain</th>
+                <th className="px-5 py-3.5 font-medium">Admin</th>
+                <th className="px-5 py-3.5 text-right font-medium">Products</th>
+                <th className="px-5 py-3.5 text-right font-medium">Orders</th>
+                <th className="px-5 py-3.5 text-right font-medium">Customers</th>
+                <th className="px-5 py-3.5 font-medium">Status</th>
               </tr>
             </thead>
             <tbody>
               {clients.data.map((client) => (
                 <tr key={client.id} className="border-b border-slate-100 last:border-0">
-                  <td className="px-4 py-3">
+                  <td className="px-5 py-3.5">
                     <Link to={`/admin/clients/${client.id}`} className="font-medium hover:underline">
                       {client.name}
                     </Link>
                     <p className="text-xs text-slate-500">{client.email}</p>
                   </td>
-                  <td className="px-4 py-3">{client.domain}</td>
-                  <td className="px-4 py-3">{client.admin?.email ?? '—'}</td>
-                  <td className="px-4 py-3 text-right">{client.counts.products}</td>
-                  <td className="px-4 py-3 text-right">{client.counts.orders}</td>
-                  <td className="px-4 py-3 text-right">{client.counts.customers}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-5 py-3.5">{client.domain}</td>
+                  <td className="px-5 py-3.5">{client.admin?.email ?? '—'}</td>
+                  <td className="px-5 py-3.5 text-right">{client.counts.products}</td>
+                  <td className="px-5 py-3.5 text-right">{client.counts.orders}</td>
+                  <td className="px-5 py-3.5 text-right">{client.counts.customers}</td>
+                  <td className="px-5 py-3.5">
                     <StatusBadge status={client.status} />
                   </td>
                 </tr>

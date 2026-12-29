@@ -42,7 +42,7 @@ export function ProductsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4">
+    <div className="mx-auto max-w-[100rem] space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Products</h1>
         <Link
@@ -56,7 +56,7 @@ export function ProductsPage() {
 
       <div className="flex flex-wrap gap-2">
         <Input
-          className="max-w-xs"
+          className="w-full max-w-sm"
           placeholder="Search by name or slug"
           aria-label="Search products"
           value={q}
@@ -85,23 +85,23 @@ export function ProductsPage() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 text-slate-500">
             <tr>
-              <th className="px-4 py-2 font-medium">Name</th>
-              <th className="px-4 py-2 font-medium">Category</th>
-              <th className="px-4 py-2 font-medium">Status</th>
-              <th className="px-4 py-2 font-medium">Variants</th>
-              <th className="px-4 py-2 font-medium">Price</th>
-              <th className="px-4 py-2 font-medium">Stock</th>
+              <th className="px-5 py-3.5 font-medium">Name</th>
+              <th className="px-5 py-3.5 font-medium">Category</th>
+              <th className="px-5 py-3.5 font-medium">Status</th>
+              <th className="px-5 py-3.5 font-medium">Variants</th>
+              <th className="px-5 py-3.5 font-medium">Price</th>
+              <th className="px-5 py-3.5 font-medium">Stock</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {products.data?.data.map((product) => (
               <tr key={product.id} className="hover:bg-slate-50">
-                <td className="px-4 py-2">
+                <td className="px-5 py-3.5">
                   <div className="flex items-center gap-3">
                     {product.images[0] ? (
-                      <img src={product.images[0].url} alt="" className="size-10 rounded object-cover" />
+                      <img src={product.images[0].url} alt="" className="size-12 rounded object-cover" />
                     ) : (
-                      <div className="size-10 rounded bg-slate-100" />
+                      <div className="size-12 rounded bg-slate-100" />
                     )}
                     <div>
                       <Link to={`/admin/products/${product.id}`} className="font-medium underline-offset-2 hover:underline">
@@ -111,20 +111,20 @@ export function ProductsPage() {
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-2">{names.get(product.category_id) ?? '—'}</td>
-                <td className="px-4 py-2">
+                <td className="px-5 py-3.5">{names.get(product.category_id) ?? '—'}</td>
+                <td className="px-5 py-3.5">
                   <StatusBadge status={product.status} />
                 </td>
-                <td className="px-4 py-2">{product.variants.length}</td>
-                <td className="px-4 py-2">{priceRange(product)}</td>
-                <td className="px-4 py-2">
+                <td className="px-5 py-3.5">{product.variants.length}</td>
+                <td className="px-5 py-3.5">{priceRange(product)}</td>
+                <td className="px-5 py-3.5">
                   {product.variants.filter((v) => v.status === 'ACTIVE').reduce((sum, v) => sum + v.stock_quantity, 0)}
                 </td>
               </tr>
             ))}
             {products.data && products.data.data.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={6} className="px-5 py-10 text-center text-slate-500">
                   No products found.
                 </td>
               </tr>

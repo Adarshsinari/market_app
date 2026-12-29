@@ -78,11 +78,11 @@ function ProductFields({ form, currentCategoryId }: ProductFieldsProps) {
   const { errors } = form.formState
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-5">
       <Field label="Name" htmlFor="product-name" error={errors.name?.message}>
         <Input id="product-name" aria-invalid={!!errors.name} {...form.register('name')} />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Category" htmlFor="product-category" error={errors.category_id?.message}>
           <Select id="product-category" aria-invalid={!!errors.category_id} {...form.register('category_id')}>
             <option value="">Choose a category</option>
@@ -109,7 +109,7 @@ function ProductFields({ form, currentCategoryId }: ProductFieldsProps) {
         </Field>
       </div>
       <Field label="Description" htmlFor="product-description" error={errors.description?.message}>
-        <Textarea id="product-description" {...form.register('description')} />
+        <Textarea id="product-description" className="min-h-32" {...form.register('description')} />
       </Field>
       <Field label="Attributes" hint="Facts shared by every variant, such as material.">
         <KeyValueRows form={form} name="attributes" keyPlaceholder="Name (material)" valuePlaceholder="Value (cotton)" addLabel="Add attribute" />
@@ -151,7 +151,7 @@ export function ProductCreatePage() {
   })
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-3xl space-y-6">
+    <form onSubmit={submit} className="mx-auto max-w-4xl space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">New product</h1>
         <Link to="/admin/products" className="text-sm underline">
@@ -211,7 +211,7 @@ export function ProductEditPage() {
 
   if (product.isError) {
     return (
-      <div className="mx-auto max-w-3xl space-y-2">
+      <div className="mx-auto max-w-4xl space-y-2">
         <FormError message={product.error.message} />
         <Link to="/admin/products" className="text-sm underline">
           Back to products
@@ -258,7 +258,7 @@ function ProductEditor({ product }: { product: Product }) {
   })
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-semibold">{product.name}</h1>
