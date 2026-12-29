@@ -22,7 +22,6 @@ function Editor({ settings }: { settings: CustomSettings }) {
 
     try {
       await save.mutateAsync({ enabled, placement, title, product_ids: picks.map((pick) => pick.id) })
-      setMessage({ ok: true, text: 'Saved. Your store now shows this section.' })
     } catch (error) {
       setMessage({ ok: false, text: error instanceof ApiError ? (error.fieldErrors.product_ids ?? error.fieldErrors.title ?? error.message) : 'Could not save.' })
     }
@@ -52,7 +51,7 @@ function Editor({ settings }: { settings: CustomSettings }) {
         />
       </div>
 
-      {message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}
+      {message && <FormError message={message.text} />}
 
       <div className="sticky bottom-0 -mx-4 border-t border-slate-200 bg-slate-50/90 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
         <Button onClick={() => void submit()} disabled={save.isPending}>

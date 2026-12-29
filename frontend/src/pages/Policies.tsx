@@ -25,7 +25,6 @@ function Editor({ policy }: { policy: Policy }) {
 
     try {
       await save.mutateAsync(text)
-      setMessage({ ok: true, text: text.trim() ? 'Saved. This page is now live on your store.' : 'Saved. The page is no longer published.' })
     } catch (error) {
       setMessage({ ok: false, text: error instanceof ApiError ? (error.fieldErrors.content ?? error.message) : 'Could not save.' })
     }
@@ -69,7 +68,7 @@ function Editor({ policy }: { policy: Policy }) {
         </span>
       </p>
 
-      {message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}
+      {message && <FormError message={message.text} />}
 
       <Button onClick={() => void submit()} disabled={save.isPending || !changed}>
         {save.isPending ? 'Saving…' : 'Save'}

@@ -23,7 +23,6 @@ function Editor({ settings }: { settings: LatestSettings }) {
 
     try {
       await save.mutateAsync({ enabled, placement, title, count })
-      setMessage({ ok: true, text: 'Saved. Your store now shows these changes.' })
     } catch (error) {
       setMessage({ ok: false, text: error instanceof ApiError ? error.message : 'Could not save.' })
     }
@@ -63,7 +62,7 @@ function Editor({ settings }: { settings: LatestSettings }) {
         </section>
       </div>
 
-      {message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}
+      {message && <FormError message={message.text} />}
 
       <Button onClick={() => void submit()} disabled={save.isPending}>
         {save.isPending ? 'Saving…' : 'Save'}

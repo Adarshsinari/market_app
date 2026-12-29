@@ -28,6 +28,7 @@ Follow these when adding or changing admin screens. Reuse the existing pieces; d
 - Everything clickable shows a pointer cursor (set globally in `src/index.css`); disabled ones `not-allowed`.
 
 ## Loading and feedback
+- Do not write inline "Saved" lines: every successful admin mutation shows a toast automatically (`MutationCache` in `main.tsx`). Show only errors on the page.
 - Never plain "Loading…" text. Use `components/ui/skeleton.tsx` (`Skeleton`, `LoadingRegion`) and `components/PageSkeleton.tsx` (`TableSkeletonRows`, `PageSkeleton`).
 - Delete in the UI means deactivate or archive, matching the API.
 

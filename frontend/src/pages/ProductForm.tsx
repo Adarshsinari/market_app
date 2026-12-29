@@ -232,7 +232,6 @@ function ProductEditor({ product }: { product: Product }) {
   const archive = useArchiveProduct(product.id)
   const deactivate = useDeactivateVariant(product.id)
   const [formError, setFormError] = useState<string | null>(null)
-  const [saved, setSaved] = useState(false)
   const [archiving, setArchiving] = useState(false)
   const [editingVariant, setEditingVariant] = useState<Variant | 'new' | null>(null)
   const [deactivating, setDeactivating] = useState<Variant | null>(null)
@@ -250,11 +249,9 @@ function ProductEditor({ product }: { product: Product }) {
 
   const submit = form.handleSubmit(async (values) => {
     setFormError(null)
-    setSaved(false)
 
     try {
       await update.mutateAsync(toPayload(values))
-      setSaved(true)
     } catch (error) {
       setFormError(applyServerErrors(form, error))
     }
@@ -278,7 +275,6 @@ function ProductEditor({ product }: { product: Product }) {
             <p className="text-xs text-slate-500">Slug: {product.slug}</p>
             <ProductFields form={form} currentCategoryId={product.category_id} />
             <FormError message={formError} />
-            {saved && <p className="text-sm text-green-700">Saved.</p>}
             <div className="sticky bottom-0 -mx-6 -mb-6 flex justify-between rounded-b-lg border-t border-slate-200 bg-white/90 px-6 py-3 backdrop-blur">
               {product.status !== 'ARCHIVED' ? (
                 <Button variant="outline" onClick={() => setArchiving(true)}>

@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
 
 import { Button } from './ui/button'
+import { Toaster } from './ui/toaster'
 
 const dashboard = { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard }
 
@@ -136,6 +137,8 @@ export function AppShell() {
           <Outlet />
         </main>
       </div>
+
+      <Toaster />
     </div>
   )
 }
