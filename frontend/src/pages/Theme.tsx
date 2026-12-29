@@ -201,7 +201,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
         </div>
       </section>
 
-      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+      <section className="grid content-start gap-5 rounded-lg bg-white p-5 shadow-sm xl:grid-cols-2">
         {FIELDS.map((field) => (
           <ColourField
             key={field.key}
@@ -297,14 +297,14 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
         </fieldset>
 
         {warnings.length > 0 && (
-          <p role="status" className="rounded-md bg-amber-50 p-2 text-sm text-amber-800">
+          <p role="status" className="rounded-md bg-amber-50 p-2 text-sm text-amber-800 xl:col-span-2">
             The text colour is hard to read on {warnings.map(([name]) => name).join(' and ')}. Pick colours that differ more.
           </p>
         )}
 
-        {message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}
+        <div className="xl:col-span-2">{message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}</div>
 
-        <div className="sticky bottom-0 -mx-4 -mb-4 flex gap-2 rounded-b-lg border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur">
+        <div className="sticky bottom-0 -mx-5 -mb-5 flex gap-2 xl:col-span-2 rounded-b-lg border-t border-slate-200 bg-white/90 px-5 py-3 backdrop-blur">
           <Button onClick={() => void submit()} disabled={save.isPending}>
             {save.isPending ? 'Saving…' : 'Save'}
           </Button>
@@ -327,7 +327,7 @@ export function ThemePage() {
   const theme = useAdminTheme()
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <h1 className="text-2xl font-semibold">Colours & logo</h1>
 
       {theme.isError && <FormError message="Could not load the colours." />}

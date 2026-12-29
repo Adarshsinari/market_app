@@ -85,7 +85,7 @@ export function PoliciesPage() {
   const current = policies.data?.find((policy) => policy.slug === slug)
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">Policies</h1>
         <p className="text-sm text-slate-500">
@@ -97,8 +97,8 @@ export function PoliciesPage() {
       {policies.isPending && <PageSkeleton />}
 
       {policies.data && (
-        <>
-          <div role="tablist" aria-label="Policies" className="flex flex-wrap gap-2">
+        <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
+          <div role="tablist" aria-label="Policies" className="flex flex-wrap gap-2 lg:flex-col">
             {policies.data.map((policy) => (
               <button
                 key={policy.slug}
@@ -107,7 +107,7 @@ export function PoliciesPage() {
                 aria-selected={policy.slug === slug}
                 onClick={() => setSlug(policy.slug)}
                 className={cn(
-                  'rounded-md border px-3 py-1.5 text-sm',
+                  'rounded-md border px-3 py-2 text-sm lg:text-left',
                   policy.slug === slug ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 bg-white hover:bg-slate-100',
                 )}
               >
@@ -121,7 +121,7 @@ export function PoliciesPage() {
             {/* Keyed so switching tabs, or a save, starts the editor from the stored text. */}
             {current && <Editor key={`${current.slug}-${current.updated_at}`} policy={current} />}
           </section>
-        </>
+        </div>
       )}
     </div>
   )

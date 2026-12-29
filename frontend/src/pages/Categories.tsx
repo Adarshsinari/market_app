@@ -43,6 +43,9 @@ function inSubtree(node: CategoryNode, id: number): boolean {
 // target: the category being edited; parentId: preselected parent for a new one.
 type DialogTarget = { category?: CategoryNode; parentId?: number }
 
+// One grid for the header and every row, so the columns line up.
+const ROW = 'grid items-center gap-x-4 px-5 md:grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_7rem_auto]'
+
 export function CategoriesPage() {
   const categories = useCategories()
   const [editing, setEditing] = useState<DialogTarget | null>(null)
@@ -52,7 +55,7 @@ export function CategoriesPage() {
   const flat = flattenCategories(categories.data ?? [])
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Categories</h1>
         <Button onClick={() => setEditing({})}>
@@ -68,30 +71,43 @@ export function CategoriesPage() {
       )}
 
       {flat.length > 0 && (
-        <ul className="divide-y divide-slate-100 rounded-lg bg-white shadow-sm">
-          {flat.map(({ node, depth }) => (
-            <li key={node.id} className="flex items-center gap-3 px-5 py-3.5" style={{ paddingLeft: 20 + (depth - 1) * 32 }}>
-              <span className={node.status === 'INACTIVE' ? 'text-slate-400' : ''}>{node.name}</span>
-              <span className="text-xs text-slate-400">{node.slug}</span>
-              <StatusBadge status={node.status} />
-              <span className="flex-1" />
-              {depth < MAX_CATEGORY_DEPTH && (
-                <Button variant="ghost" size="sm" onClick={() => setEditing({ parentId: node.id })}>
-                  <Plus size={14} />
-                  Subcategory
-                </Button>
-              )}
-              <Button variant="ghost" size="sm" aria-label={`Edit ${node.name}`} onClick={() => setEditing({ category: node })}>
-                <Pencil size={14} />
-              </Button>
-              {node.status === 'ACTIVE' && (
-                <Button variant="ghost" size="sm" aria-label={`Deactivate ${node.name}`} onClick={() => setDeactivating(node)}>
-                  <PowerOff size={14} />
-                </Button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-hidden rounded-lg bg-white shadow-sm">
+          <div className={`${ROW} border-b border-slate-200 py-3 text-sm text-slate-500`}>
+            <span className="font-medium">Name</span>
+            <span className="hidden font-medium md:block">Slug</span>
+            <span className="hidden font-medium md:block">Status</span>
+            <span />
+          </div>
+          <ul className="divide-y divide-slate-100">
+            {flat.map(({ node, depth }) => (
+              <li key={node.id} className={`${ROW} py-3`}>
+                <span className={node.status === 'INACTIVE' ? 'text-slate-400' : ''} style={{ paddingLeft: (depth - 1) * 32 }}>
+                  {node.name}
+                </span>
+                <span className="hidden truncate text-sm text-slate-500 md:block">{node.slug}</span>
+                <span className="hidden md:block">
+                  <StatusBadge status={node.status} />
+                </span>
+                <span className="flex items-center justify-end gap-1">
+                  {depth < MAX_CATEGORY_DEPTH && (
+                    <Button variant="ghost" size="sm" onClick={() => setEditing({ parentId: node.id })}>
+                      <Plus size={14} />
+                      Subcategory
+                    </Button>
+                  )}
+                  <Button variant="ghost" size="sm" aria-label={`Edit ${node.name}`} onClick={() => setEditing({ category: node })}>
+                    <Pencil size={14} />
+                  </Button>
+                  {node.status === 'ACTIVE' && (
+                    <Button variant="ghost" size="sm" aria-label={`Deactivate ${node.name}`} onClick={() => setDeactivating(node)}>
+                      <PowerOff size={14} />
+                    </Button>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {editing && (

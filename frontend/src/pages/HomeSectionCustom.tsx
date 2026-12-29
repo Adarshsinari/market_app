@@ -30,25 +30,27 @@ function Editor({ settings }: { settings: CustomSettings }) {
 
   return (
     <div className="space-y-5">
-      <SectionBasics
-        enabled={enabled}
-        placement={placement}
-        title={title}
-        defaultTitle={settings.default_title}
-        onChange={(changes) => {
-          if (changes.enabled !== undefined) setEnabled(changes.enabled)
-          if (changes.placement !== undefined) setPlacement(changes.placement)
-          if (changes.title !== undefined) setTitle(changes.title)
-        }}
-      />
+      <div className="grid items-start gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <SectionBasics
+          enabled={enabled}
+          placement={placement}
+          title={title}
+          defaultTitle={settings.default_title}
+          onChange={(changes) => {
+            if (changes.enabled !== undefined) setEnabled(changes.enabled)
+            if (changes.placement !== undefined) setPlacement(changes.placement)
+            if (changes.title !== undefined) setTitle(changes.title)
+          }}
+        />
 
-      <ProductPicks
-        picks={picks}
-        onChange={setPicks}
-        limit={settings.limit}
-        intro="Shown in this order. Only the products you pick appear here; nothing is added automatically."
-        empty="Nothing picked yet. The section stays hidden until you pick a product."
-      />
+        <ProductPicks
+          picks={picks}
+          onChange={setPicks}
+          limit={settings.limit}
+          intro="Shown in this order. Only the products you pick appear here; nothing is added automatically."
+          empty="Nothing picked yet. The section stays hidden until you pick a product."
+        />
+      </div>
 
       {message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}
 
@@ -65,7 +67,7 @@ export function HomeSectionCustomPage() {
   const settings = useCustomSettings()
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <h1 className="text-2xl font-semibold">Spotlight</h1>
 
       {settings.isError && <FormError message="Could not load the settings." />}

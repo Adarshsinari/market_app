@@ -40,7 +40,7 @@ export function ReviewsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <div>
         <h1 className="text-2xl font-semibold">Reviews</h1>
         <p className="text-sm text-slate-500">Reviews appear on your store straight away. Hide any that should not be shown.</p>
@@ -75,7 +75,7 @@ export function ReviewsPage() {
         <p className="rounded-lg bg-white p-8 text-center text-slate-600">No reviews found.</p>
       )}
 
-      <ul className="space-y-3">
+      <ul className="grid gap-4 xl:grid-cols-2">
         {reviews.data?.data.map((review) => (
           <li key={review.id} className="flex items-start gap-4 rounded-lg bg-white p-5 shadow-sm">
             <div className="min-w-0 flex-1 space-y-1">

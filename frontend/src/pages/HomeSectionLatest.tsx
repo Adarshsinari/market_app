@@ -30,33 +30,35 @@ function Editor({ settings }: { settings: LatestSettings }) {
 
   return (
     <div className="space-y-5">
-      <SectionBasics
-        enabled={enabled}
-        placement={placement}
-        title={title}
-        defaultTitle={settings.default_title}
-        onChange={(changes) => {
-          if (changes.enabled !== undefined) setEnabled(changes.enabled)
-          if (changes.placement !== undefined) setPlacement(changes.placement)
-          if (changes.title !== undefined) setTitle(changes.title)
-        }}
-      />
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <SectionBasics
+          enabled={enabled}
+          placement={placement}
+          title={title}
+          defaultTitle={settings.default_title}
+          onChange={(changes) => {
+            if (changes.enabled !== undefined) setEnabled(changes.enabled)
+            if (changes.placement !== undefined) setPlacement(changes.placement)
+            if (changes.title !== undefined) setTitle(changes.title)
+          }}
+        />
 
-      <section className="space-y-2 rounded-lg bg-white p-5 shadow-sm">
-        <div className="max-w-sm space-y-1">
-          <label htmlFor="latest-count" className="text-sm font-medium">
-            How many products
-          </label>
-          <Select id="latest-count" value={count} onChange={(event) => setCount(Number(event.target.value))}>
-            {settings.count_choices.map((choice) => (
-              <option key={choice} value={choice}>
-                {choice}
-              </option>
-            ))}
-          </Select>
-          <p className="text-xs text-slate-500">This row always shows your newest products, so there is nothing to pick.</p>
-        </div>
-      </section>
+        <section className="space-y-2 rounded-lg bg-white p-5 shadow-sm">
+          <div className="max-w-sm space-y-1">
+            <label htmlFor="latest-count" className="text-sm font-medium">
+              How many products
+            </label>
+            <Select id="latest-count" value={count} onChange={(event) => setCount(Number(event.target.value))}>
+              {settings.count_choices.map((choice) => (
+                <option key={choice} value={choice}>
+                  {choice}
+                </option>
+              ))}
+            </Select>
+            <p className="text-xs text-slate-500">This row always shows your newest products, so there is nothing to pick.</p>
+          </div>
+        </section>
+      </div>
 
       {message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}
 
@@ -71,7 +73,7 @@ export function HomeSectionLatestPage() {
   const settings = useLatestSettings()
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <h1 className="text-2xl font-semibold">New arrivals</h1>
 
       {settings.isError && <FormError message="Could not load the settings." />}

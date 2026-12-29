@@ -135,7 +135,7 @@ export function DashboardPage() {
   const data = dashboard.data
 
   return (
-    <div className="mx-auto max-w-[100rem] space-y-6">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
 
       {dashboard.isError && <FormError message="Could not load the dashboard." />}

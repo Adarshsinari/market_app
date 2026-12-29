@@ -30,7 +30,7 @@ export function AdminOrdersPage() {
   const count = orders.data?.count ?? 0
 
   return (
-    <div className="mx-auto max-w-[100rem] space-y-5">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <h1 className="text-2xl font-semibold">Orders</h1>
 
       <div className="flex flex-wrap gap-2">
@@ -139,7 +139,7 @@ export function AdminOrderDetailPage() {
     const missing = order.error instanceof ApiError && order.error.status === 404
 
     return (
-      <div className="mx-auto max-w-6xl space-y-2">
+      <div className="mx-auto w-full max-w-[100rem] space-y-5">
         <FormError message={missing ? 'Order not found.' : 'Could not load this order.'} />
         <Link to="/admin/orders" className="text-sm underline">
           Back to orders
@@ -167,7 +167,7 @@ function OrderEditor({ order }: { order: Order }) {
   const canMarkPaid = order.status !== 'CANCELLED' && order.payment_status === 'UNPAID'
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-semibold">{order.reference}</h1>
         <StatusBadge status={order.status} />

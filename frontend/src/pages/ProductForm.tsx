@@ -78,42 +78,46 @@ function ProductFields({ form, currentCategoryId }: ProductFieldsProps) {
   const { errors } = form.formState
 
   return (
-    <div className="space-y-5">
-      <Field label="Name" htmlFor="product-name" error={errors.name?.message}>
-        <Input id="product-name" aria-invalid={!!errors.name} {...form.register('name')} />
-      </Field>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Category" htmlFor="product-category" error={errors.category_id?.message}>
-          <Select id="product-category" aria-invalid={!!errors.category_id} {...form.register('category_id')}>
-            <option value="">Choose a category</option>
-            {options.map(({ node, depth }) => (
-              <option key={node.id} value={node.id}>
-                {'— '.repeat(depth - 1)}
-                {node.name}
-                {node.status === 'INACTIVE' ? ' (inactive)' : ''}
-              </option>
-            ))}
-          </Select>
+    <div className="grid gap-5 lg:grid-cols-2">
+      <div className="space-y-5">
+        <Field label="Name" htmlFor="product-name" error={errors.name?.message}>
+          <Input id="product-name" aria-invalid={!!errors.name} {...form.register('name')} />
         </Field>
-        <Field
-          label="Status"
-          htmlFor="product-status"
-          error={errors.status?.message}
-          hint="An active product needs at least one active variant."
-        >
-          <Select id="product-status" {...form.register('status')}>
-            <option value="DRAFT">Draft</option>
-            <option value="ACTIVE">Active</option>
-            <option value="ARCHIVED">Archived</option>
-          </Select>
-        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Category" htmlFor="product-category" error={errors.category_id?.message}>
+            <Select id="product-category" aria-invalid={!!errors.category_id} {...form.register('category_id')}>
+              <option value="">Choose a category</option>
+              {options.map(({ node, depth }) => (
+                <option key={node.id} value={node.id}>
+                  {'— '.repeat(depth - 1)}
+                  {node.name}
+                  {node.status === 'INACTIVE' ? ' (inactive)' : ''}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field
+            label="Status"
+            htmlFor="product-status"
+            error={errors.status?.message}
+            hint="An active product needs at least one active variant."
+          >
+            <Select id="product-status" {...form.register('status')}>
+              <option value="DRAFT">Draft</option>
+              <option value="ACTIVE">Active</option>
+              <option value="ARCHIVED">Archived</option>
+            </Select>
+          </Field>
+        </div>
       </div>
       <Field label="Description" htmlFor="product-description" error={errors.description?.message}>
         <Textarea id="product-description" className="min-h-32" {...form.register('description')} />
       </Field>
-      <Field label="Attributes" hint="Facts shared by every variant, such as material.">
-        <KeyValueRows form={form} name="attributes" keyPlaceholder="Name (material)" valuePlaceholder="Value (cotton)" addLabel="Add attribute" />
-      </Field>
+      <div className="lg:col-span-2">
+        <Field label="Attributes" hint="Facts shared by every variant, such as material.">
+          <KeyValueRows form={form} name="attributes" keyPlaceholder="Name (material)" valuePlaceholder="Value (cotton)" addLabel="Add attribute" />
+        </Field>
+      </div>
     </div>
   )
 }
@@ -151,7 +155,7 @@ export function ProductCreatePage() {
   })
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-4xl space-y-6">
+    <form onSubmit={submit} className="mx-auto w-full max-w-[100rem] space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">New product</h1>
         <Link to="/admin/products" className="text-sm underline">
@@ -211,7 +215,7 @@ export function ProductEditPage() {
 
   if (product.isError) {
     return (
-      <div className="mx-auto max-w-4xl space-y-2">
+      <div className="mx-auto w-full max-w-[100rem] space-y-5">
         <FormError message={product.error.message} />
         <Link to="/admin/products" className="text-sm underline">
           Back to products
@@ -258,7 +262,7 @@ function ProductEditor({ product }: { product: Product }) {
   })
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-semibold">{product.name}</h1>
@@ -269,80 +273,84 @@ function ProductEditor({ product }: { product: Product }) {
         </Link>
       </div>
 
-      <form onSubmit={submit} className="space-y-4 rounded-lg bg-white p-6 shadow-sm">
-        <p className="text-xs text-slate-500">Slug: {product.slug}</p>
-        <ProductFields form={form} currentCategoryId={product.category_id} />
-        <FormError message={formError} />
-        {saved && <p className="text-sm text-green-700">Saved.</p>}
-        <div className="sticky bottom-0 -mx-6 -mb-6 flex justify-between rounded-b-lg border-t border-slate-200 bg-white/90 px-6 py-3 backdrop-blur">
-          {product.status !== 'ARCHIVED' ? (
-            <Button variant="outline" onClick={() => setArchiving(true)}>
-              <Archive size={14} />
-              Archive
-            </Button>
-          ) : (
-            <span />
-          )}
-          <Button type="submit" disabled={update.isPending}>
-            Save changes
-          </Button>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_28rem]">
+        <div className="space-y-5">
+          <form onSubmit={submit} className="space-y-4 rounded-lg bg-white p-6 shadow-sm">
+            <p className="text-xs text-slate-500">Slug: {product.slug}</p>
+            <ProductFields form={form} currentCategoryId={product.category_id} />
+            <FormError message={formError} />
+            {saved && <p className="text-sm text-green-700">Saved.</p>}
+            <div className="sticky bottom-0 -mx-6 -mb-6 flex justify-between rounded-b-lg border-t border-slate-200 bg-white/90 px-6 py-3 backdrop-blur">
+              {product.status !== 'ARCHIVED' ? (
+                <Button variant="outline" onClick={() => setArchiving(true)}>
+                  <Archive size={14} />
+                  Archive
+                </Button>
+              ) : (
+                <span />
+              )}
+              <Button type="submit" disabled={update.isPending}>
+                Save changes
+              </Button>
+            </div>
+          </form>
+
+          <section className="space-y-4 rounded-lg bg-white p-6 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">Variants</h2>
+              <Button variant="outline" size="sm" onClick={() => setEditingVariant('new')}>
+                <Plus size={14} />
+                Add variant
+              </Button>
+            </div>
+
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 text-slate-500">
+                <tr>
+                  <th className="py-3 pr-4 font-medium">SKU</th>
+                  <th className="py-3 pr-4 font-medium">Options</th>
+                  <th className="py-3 pr-4 font-medium">Price</th>
+                  <th className="py-3 pr-4 font-medium">Stock</th>
+                  <th className="py-3 pr-4 font-medium">Status</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {product.variants.map((variant) => (
+                  <tr key={variant.id}>
+                    <td className="py-3 pr-4">{variant.sku}</td>
+                    <td className="py-3 pr-4">
+                      {Object.entries(variant.options).map(([key, value]) => `${key}: ${value}`).join(', ') || '—'}
+                    </td>
+                    <td className="py-3 pr-4">
+                      {formatPrice(variant.price)}
+                      {variant.compare_at_price && (
+                        <span className="ml-1 text-xs text-slate-400 line-through">{formatPrice(variant.compare_at_price)}</span>
+                      )}
+                    </td>
+                    <td className="py-3 pr-4">{variant.stock_quantity}</td>
+                    <td className="py-3 pr-4">
+                      <StatusBadge status={variant.status} />
+                    </td>
+                    <td className="py-3 pr-4 text-right">
+                      <Button variant="ghost" size="sm" aria-label={`Edit ${variant.sku}`} onClick={() => setEditingVariant(variant)}>
+                        <Pencil size={14} />
+                      </Button>
+                      {variant.status === 'ACTIVE' && (
+                        <Button variant="ghost" size="sm" aria-label={`Deactivate ${variant.sku}`} onClick={() => setDeactivating(variant)}>
+                          <PowerOff size={14} />
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
         </div>
-      </form>
 
-      <section className="space-y-4 rounded-lg bg-white p-6 shadow-sm">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Variants</h2>
-          <Button variant="outline" size="sm" onClick={() => setEditingVariant('new')}>
-            <Plus size={14} />
-            Add variant
-          </Button>
-        </div>
-
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 text-slate-500">
-            <tr>
-              <th className="py-3 pr-4 font-medium">SKU</th>
-              <th className="py-3 pr-4 font-medium">Options</th>
-              <th className="py-3 pr-4 font-medium">Price</th>
-              <th className="py-3 pr-4 font-medium">Stock</th>
-              <th className="py-3 pr-4 font-medium">Status</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100">
-            {product.variants.map((variant) => (
-              <tr key={variant.id}>
-                <td className="py-3 pr-4">{variant.sku}</td>
-                <td className="py-3 pr-4">
-                  {Object.entries(variant.options).map(([key, value]) => `${key}: ${value}`).join(', ') || '—'}
-                </td>
-                <td className="py-3 pr-4">
-                  {formatPrice(variant.price)}
-                  {variant.compare_at_price && (
-                    <span className="ml-1 text-xs text-slate-400 line-through">{formatPrice(variant.compare_at_price)}</span>
-                  )}
-                </td>
-                <td className="py-3 pr-4">{variant.stock_quantity}</td>
-                <td className="py-3 pr-4">
-                  <StatusBadge status={variant.status} />
-                </td>
-                <td className="py-3 pr-4 text-right">
-                  <Button variant="ghost" size="sm" aria-label={`Edit ${variant.sku}`} onClick={() => setEditingVariant(variant)}>
-                    <Pencil size={14} />
-                  </Button>
-                  {variant.status === 'ACTIVE' && (
-                    <Button variant="ghost" size="sm" aria-label={`Deactivate ${variant.sku}`} onClick={() => setDeactivating(variant)}>
-                      <PowerOff size={14} />
-                    </Button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <ProductImages product={product} />
+        <ProductImages product={product} />
+      </div>
 
       {editingVariant && (
         <VariantDialog

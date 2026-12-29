@@ -42,7 +42,7 @@ export function ProductsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-[100rem] space-y-5">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Products</h1>
         <Link

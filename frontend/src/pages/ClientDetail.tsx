@@ -28,7 +28,7 @@ export function ClientDetailPage() {
   const data = client.data
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <Link to="/admin/clients" className="inline-flex items-center gap-1 text-sm text-slate-600 hover:underline">
         <ArrowLeft size={14} /> Clients
       </Link>

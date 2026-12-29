@@ -134,7 +134,7 @@ export function BannersPage() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5">
+    <div className="mx-auto w-full max-w-[100rem] space-y-5">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold">Slider</h1>
@@ -155,7 +155,7 @@ export function BannersPage() {
         </p>
       )}
 
-      <ul className="space-y-3">
+      <ul className="grid gap-4 xl:grid-cols-2">
         {list.map((banner, position) => (
           <li key={banner.id} className="flex items-center gap-4 rounded-lg bg-white p-4 shadow-sm">
             <img src={banner.image} alt="" className="h-16 w-40 shrink-0 rounded object-cover" />
