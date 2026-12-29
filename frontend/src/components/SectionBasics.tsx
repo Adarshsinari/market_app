@@ -15,7 +15,7 @@ export function SectionBasics({ enabled, placement, title, defaultTitle, onChang
     <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
       <label className="flex items-center gap-2 text-sm font-medium">
         <input type="checkbox" checked={enabled} onChange={(event) => onChange({ enabled: event.target.checked })} />
-        Show this section on the home page
+        Show This Section On The Home Page
       </label>
 
       <div className="max-w-sm space-y-1">
@@ -34,7 +34,7 @@ export function SectionBasics({ enabled, placement, title, defaultTitle, onChang
 
       <div className="max-w-sm space-y-1">
         <label htmlFor="section-placement" className="text-sm font-medium">
-          Where on the home page
+          Where On The Home Page
         </label>
         <Select id="section-placement" value={placement} onChange={(event) => onChange({ placement: event.target.value as Placement })}>
           {Object.entries(PLACEMENT_LABELS).map(([value, label]) => (

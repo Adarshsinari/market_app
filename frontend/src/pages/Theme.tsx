@@ -42,17 +42,17 @@ const FIELD_LABEL = 'block text-sm font-medium text-slate-600'
 type ColourKey = Exclude<keyof StoreTheme, 'gradient_direction' | 'gradient_enabled' | 'sections_enabled' | 'banner_width' | 'sections_width'>
 
 const FIELDS: { key: ColourKey; label: string; hint: string }[] = [
-  { key: 'background_color', label: 'Page background', hint: 'Behind everything. Replaces the soft pattern.' },
-  { key: 'surface_color', label: 'Header, footer and cards', hint: 'The panels that sit on the background.' },
+  { key: 'background_color', label: 'Page Background', hint: 'Behind everything. Replaces the soft pattern.' },
+  { key: 'surface_color', label: 'Header, Footer And Cards', hint: 'The panels that sit on the background.' },
   { key: 'text_color', label: 'Text', hint: 'Headings, prices and body text.' },
   { key: 'accent_color', label: 'Buttons', hint: 'Buttons and the cart count. Their text colour is chosen for you.' },
 ]
 
 // Each one is optional and only changes that part of the page.
 const SECTIONS: { key: ColourKey; label: string; hint: string }[] = [
-  { key: 'categories_color', label: 'Categories section', hint: 'A band of colour across the full width, behind the home page categories.' },
-  { key: 'latest_color', label: 'Latest section', hint: 'A band of colour across the full width, behind the Latest row.' },
-  { key: 'bestsellers_color', label: 'Bestsellers section', hint: 'A band of colour across the full width, behind the Bestsellers row.' },
+  { key: 'categories_color', label: 'Categories Section', hint: 'A band of colour across the full width, behind the home page categories.' },
+  { key: 'latest_color', label: 'Latest Section', hint: 'A band of colour across the full width, behind the Latest row.' },
+  { key: 'bestsellers_color', label: 'Bestsellers Section', hint: 'A band of colour across the full width, behind the Bestsellers row.' },
 ]
 
 function ColourField({ label, hint, value, fallback, onChange }: { label: string; hint: string; value: string; fallback: string; onChange: (value: string) => void }) {
@@ -295,7 +295,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
               <p className="text-xs text-slate-500">The page background fades from the page background colour above into this one.</p>
               <div className="grid gap-5 sm:grid-cols-2">
                 <ColourField
-                  label="Fade into"
+                  label="Fade Into"
                   hint="The second background colour."
                   value={theme.background_color2}
                   fallback={DEFAULTS.background_color2}

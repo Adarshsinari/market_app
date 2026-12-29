@@ -65,10 +65,10 @@ export function ClientForm({ client, onSubmit, onDone }: Props) {
 
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
-      <Field label="Client name" htmlFor="c-name" error={errors.name?.message}>
+      <Field label="Client Name" htmlFor="c-name" error={errors.name?.message}>
         <Input id="c-name" {...form.register('name')} />
       </Field>
-      <Field label="Client email" htmlFor="c-email" error={errors.email?.message}>
+      <Field label="Client Email" htmlFor="c-email" error={errors.email?.message}>
         <Input id="c-email" type="email" {...form.register('email')} />
       </Field>
       <Field
@@ -83,11 +83,11 @@ export function ClientForm({ client, onSubmit, onDone }: Props) {
       {!editing && (
         <>
           <p className="pt-2 text-sm font-medium">The client's admin (one per client)</p>
-          <Field label="Admin name" htmlFor="a-name" error={errors.admin_name?.message}>
+          <Field label="Admin Name" htmlFor="a-name" error={errors.admin_name?.message}>
             <Input id="a-name" {...form.register('admin_name')} />
           </Field>
           <Field
-            label="Admin email"
+            label="Admin Email"
             htmlFor="a-email"
             error={errors.admin_email?.message}
             hint="They sign in with a code sent to this email."

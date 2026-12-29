@@ -111,7 +111,7 @@ export function VariantFields({ form, prefix }: VariantFieldsProps) {
         <Field label="Price (₹)" htmlFor={id('price')} error={error('price')}>
           <Input id={id('price')} inputMode="decimal" aria-invalid={!!error('price')} {...form.register(`${prefix}price`)} />
         </Field>
-        <Field label="Compare-at price (₹)" htmlFor={id('compare')} error={error('compare_at_price')} hint="Optional">
+        <Field label="Compare-At Price (₹)" htmlFor={id('compare')} error={error('compare_at_price')} hint="Optional">
           <Input
             id={id('compare')}
             inputMode="decimal"

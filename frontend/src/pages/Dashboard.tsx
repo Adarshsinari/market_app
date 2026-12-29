@@ -44,7 +44,7 @@ function AdminView({ data }: { data: AdminDashboard }) {
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Sales" value={formatPrice(Number(data.sales))} note="Excludes cancelled orders" />
         <Stat label="Orders" value={data.orders_total} to="/admin/orders" />
-        <Stat label="Active products" value={data.products} to="/admin/products" />
+        <Stat label="Active Products" value={data.products} to="/admin/products" />
         <Stat label="Customers" value={data.customers} />
       </div>
 

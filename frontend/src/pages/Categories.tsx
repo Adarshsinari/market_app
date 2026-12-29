@@ -193,7 +193,7 @@ function CategoryDialog({ target, tree, onClose }: { target: DialogTarget; tree:
           </Select>
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Sort order" htmlFor="category-sort" error={errors.sort_order?.message}>
+          <Field label="Sort Order" htmlFor="category-sort" error={errors.sort_order?.message}>
             <Input id="category-sort" inputMode="numeric" {...form.register('sort_order')} />
           </Field>
           <Field label="Status" htmlFor="category-status" error={errors.status?.message}>

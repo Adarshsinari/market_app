@@ -44,11 +44,11 @@ export function ClientAdminForm({ admin, onSubmit, onDone }: Props) {
 
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
-      <Field label="Admin name" htmlFor="ad-name" error={errors.name?.message}>
+      <Field label="Admin Name" htmlFor="ad-name" error={errors.name?.message}>
         <Input id="ad-name" {...form.register('name')} />
       </Field>
       <Field
-        label="Admin email"
+        label="Admin Email"
         htmlFor="ad-email"
         error={errors.email?.message}
         hint={emailChanged ? 'They will be signed out and must sign in with the new email.' : undefined}

@@ -46,7 +46,7 @@ function Editor({ settings }: { settings: LatestSettings }) {
         <section className="space-y-2 rounded-lg bg-white p-5 shadow-sm">
           <div className="max-w-sm space-y-1">
             <label htmlFor="latest-count" className="text-sm font-medium">
-              How many products
+              How Many Products
             </label>
             <Select id="latest-count" value={count} onChange={(event) => setCount(Number(event.target.value))}>
               {settings.count_choices.map((choice) => (

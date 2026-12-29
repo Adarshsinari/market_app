@@ -57,18 +57,18 @@ function BannerForm({ banner, onDone }: { banner?: Banner; onDone: () => void })
 
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
-      <Field label="Title (optional)" htmlFor="b-title" error={errors.title?.message}>
+      <Field label="Title (Optional)" htmlFor="b-title" error={errors.title?.message}>
         <Input id="b-title" {...form.register('title')} />
       </Field>
-      <Field label="Text under the title (optional)" htmlFor="b-sub" error={errors.subtitle?.message}>
+      <Field label="Text Under The Title (Optional)" htmlFor="b-sub" error={errors.subtitle?.message}>
         <Input id="b-sub" placeholder="Up to 50% off this week" {...form.register('subtitle')} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Button text" htmlFor="b-button" error={errors.button_label?.message}>
+        <Field label="Button Text" htmlFor="b-button" error={errors.button_label?.message}>
           <Input id="b-button" placeholder="Shop now" {...form.register('button_label')} />
         </Field>
         <Field
-          label="Button link"
+          label="Button Link"
           htmlFor="b-link"
           error={errors.link?.message}
           hint="A page such as /c/shoes, or a full https:// address."
