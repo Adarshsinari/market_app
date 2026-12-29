@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useAdminTheme, useBrandPicture, useSaveTheme, type BrandPicture, type GradientDirection, type StoreWidth, type StoreTheme, type StoredTheme } from '@/api/theme'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { FormError } from '@/components/Field'
+import { InfoTip } from '@/components/InfoTip'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
 import { ApiError } from '@/lib/api'
@@ -114,7 +115,7 @@ function Preview({ theme }: { theme: StoreTheme }) {
 }
 
 /** The logo or favicon. Saves as soon as a file is chosen, apart from the colours form. */
-function BrandUpload({ kind, label, hint, current }: { kind: BrandPicture; label: string; hint: string; current: string | null }) {
+function BrandUpload({ kind, label, info, current }: { kind: BrandPicture; label: string; info: string; current: string | null }) {
   const picture = useBrandPicture(kind)
   const [problem, setProblem] = useState<string | null>(null)
 
@@ -130,7 +131,10 @@ function BrandUpload({ kind, label, hint, current }: { kind: BrandPicture; label
 
   return (
     <div className="space-y-2">
-      <p className="text-sm font-medium">{label}</p>
+      <p className="flex items-center gap-1 text-sm font-medium">
+        {label}
+        <InfoTip label={label}>{info}</InfoTip>
+      </p>
       <div className="flex items-center gap-3">
         <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
           {current && <img src={current} alt="" className="max-h-full max-w-full object-contain" />}
@@ -154,7 +158,6 @@ function BrandUpload({ kind, label, hint, current }: { kind: BrandPicture; label
           )}
         </div>
       </div>
-      <p className="text-xs text-slate-500">{hint}</p>
       <FormError message={problem} />
     </div>
   )
@@ -196,8 +199,8 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
       <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm lg:col-span-2">
         <h2 className="font-medium">Logo and favicon</h2>
         <div className="grid gap-5 sm:grid-cols-2">
-          <BrandUpload kind="logo" label="Logo" current={pictures.logo} hint="Replaces the store name in the header. JPEG, PNG or WebP, up to 5 MB. A wide picture on a transparent background works best." />
-          <BrandUpload kind="favicon" label="Favicon" current={pictures.favicon} hint="The small icon in the browser tab. Use a square picture, at least 64 × 64 pixels." />
+          <BrandUpload kind="logo" label="Logo" current={pictures.logo} info="Shown in the header instead of your store name. JPEG, PNG or WebP, up to 5 MB. A wide picture on a transparent background works best." />
+          <BrandUpload kind="favicon" label="Favicon" current={pictures.favicon} info="The small icon in the browser tab. Use a square picture, at least 64 × 64 pixels (JPEG, PNG or WebP, up to 5 MB)." />
         </div>
       </section>
 
@@ -222,13 +225,16 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
           <h2 className="font-medium">Home page width</h2>
           <div className="grid gap-5 sm:grid-cols-2">
             {([
-              ['banner_width', 'Banner (slider)', 'Full width runs the pictures edge to edge, without rounded corners.'],
-              ['sections_width', 'Sections', 'Categories, Latest and Bestsellers. Coloured bands always run across the whole page; this is how wide their content is.'],
-            ] as const).map(([key, label, hint]) => (
+              ['banner_width', 'Banner', 'How wide the slider at the top of the home page is. Full width runs the pictures edge to edge, without rounded corners.'],
+              ['sections_width', 'Sections', 'How wide the content of the rows under the slider is: Categories, New arrivals, Best sellers and Spotlight. Coloured bands always run across the whole page.'],
+            ] as const).map(([key, label, info]) => (
               <div key={key} className="space-y-1">
-                <label htmlFor={key} className="text-sm font-medium">
-                  {label}
-                </label>
+                <div className="flex items-center gap-1">
+                  <label htmlFor={key} className="text-sm font-medium">
+                    {label}
+                  </label>
+                  <InfoTip label={label}>{info}</InfoTip>
+                </div>
                 <Select id={key} className="max-w-xs" value={theme[key]} onChange={(event) => setTheme({ ...theme, [key]: event.target.value as StoreWidth })}>
                   {Object.entries(WIDTH_LABELS).map(([value, text]) => (
                     <option key={value} value={value}>
@@ -236,7 +242,6 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
                     </option>
                   ))}
                 </Select>
-                <p className="text-xs text-slate-500">{hint}</p>
               </div>
             ))}
           </div>
@@ -319,7 +324,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
 
         {message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}
 
-        <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-slate-200 bg-slate-50/90 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
+        <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-2 border-t border-slate-200 bg-slate-50/90 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
           <Button onClick={() => void submit()} disabled={save.isPending}>
             {save.isPending ? 'Saving…' : 'Save'}
           </Button>
