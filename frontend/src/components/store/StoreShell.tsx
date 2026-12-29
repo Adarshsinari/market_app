@@ -53,9 +53,9 @@ export function StoreShell() {
     '--store-bg': theme?.background_color,
     '--store-surface': theme?.surface_color,
     '--store-text': theme?.text_color,
-    '--store-accent': theme?.accent_color,
+    '--store-accent': theme?.button_color,
     ...backgroundStyle(theme),
-    '--store-accent-text': theme?.accent_color ? readableOn(theme.accent_color) : undefined,
+    '--store-accent-text': theme?.button_color ? readableOn(theme.button_color) : undefined,
   } as CSSProperties
 
   return (
@@ -65,7 +65,7 @@ export function StoreShell() {
       data-bg={theme?.background_color ? '' : undefined}
       data-surface={theme?.surface_color ? '' : undefined}
       data-text={theme?.text_color ? '' : undefined}
-      data-accent={theme?.accent_color ? '' : undefined}
+      data-accent={theme?.button_color ? '' : undefined}
     >
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[96rem] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">

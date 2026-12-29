@@ -11,12 +11,12 @@ export const DIRECTION_LABELS: Record<GradientDirection, string> = {
 }
 
 /** The page background: a gradient when both colours are set, a plain colour with one, nothing for the built-in look. */
-export function backgroundStyle(theme: Pick<StoreTheme, 'background_color' | 'background_color2' | 'gradient_direction'> | undefined): CSSProperties {
+export function backgroundStyle(theme: Pick<StoreTheme, 'background_color' | 'gradient_bg_color' | 'gradient_bg_direction'> | undefined): CSSProperties {
   if (!theme?.background_color) return {}
 
-  if (theme.background_color2) {
+  if (theme.gradient_bg_color) {
     return {
-      backgroundImage: `linear-gradient(${DIRECTIONS[theme.gradient_direction] ?? DIRECTIONS.DOWN}, ${theme.background_color}, ${theme.background_color2})`,
+      backgroundImage: `linear-gradient(${DIRECTIONS[theme.gradient_bg_direction] ?? DIRECTIONS.DOWN}, ${theme.background_color}, ${theme.gradient_bg_color})`,
       backgroundAttachment: 'fixed',
     }
   }

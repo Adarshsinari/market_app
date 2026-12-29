@@ -12,23 +12,24 @@ export type StoreTheme = {
   banner_width: StoreWidth
   sections_width: StoreWidth
   /** Switches. The colours behind an off switch are kept, but the store ignores them. */
-  gradient_enabled: boolean
-  sections_enabled: boolean
+  gradient_bg_enabled: boolean
+  sections_bg_enabled: boolean
   background_color: string
   /** With this set, the background fades from the first colour to this one. */
-  background_color2: string
-  gradient_direction: GradientDirection
+  gradient_bg_color: string
+  gradient_bg_direction: GradientDirection
   surface_color: string
   text_color: string
-  accent_color: string
+  button_color: string
   /** Optional colours for one part of the home page. */
   categories_color: string
   latest_color: string
   bestsellers_color: string
+  custom_color: string
 }
 
 /** The parts of the home page that can have their own colour. */
-export type SectionColour = 'categories_color' | 'latest_color' | 'bestsellers_color'
+export type SectionColour = 'categories_color' | 'latest_color' | 'bestsellers_color' | 'custom_color'
 
 /** What the server returns: the choices plus the uploaded picture addresses (null when none). */
 export type StoredTheme = StoreTheme & { logo: string | null; favicon: string | null }

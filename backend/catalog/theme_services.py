@@ -5,14 +5,14 @@ from .product_services import save_checked
 from .services import lock_store
 
 COLOUR_FIELDS = (
-    "background_color", "background_color2", "surface_color", "text_color", "accent_color",
-    "categories_color", "latest_color", "bestsellers_color",
+    "background_color", "gradient_bg_color", "surface_color", "text_color", "button_color",
+    "categories_color", "latest_color", "bestsellers_color", "custom_color",
 )
 # Choices keep their stored value; "" (or the default) means the built-in look.
-FIELDS = COLOUR_FIELDS + ("gradient_direction", "banner_width", "sections_width")
-SWITCHES = ("gradient_enabled", "sections_enabled")
-GRADIENT_ONLY = ("background_color2",)
-SECTION_ONLY = ("categories_color", "latest_color", "bestsellers_color")
+FIELDS = COLOUR_FIELDS + ("gradient_bg_direction", "banner_width", "sections_width")
+SWITCHES = ("gradient_bg_enabled", "sections_bg_enabled")
+GRADIENT_ONLY = ("gradient_bg_color",)
+SECTION_ONLY = ("categories_color", "latest_color", "bestsellers_color", "custom_color")
 
 
 class ThemeService:
@@ -26,10 +26,10 @@ class ThemeService:
 
         if public:
             # What the shopper sees: a colour behind a switch that is off counts as not set.
-            for field in GRADIENT_ONLY if not theme["gradient_enabled"] else ():
+            for field in GRADIENT_ONLY if not theme["gradient_bg_enabled"] else ():
                 theme[field] = ""
 
-            for field in SECTION_ONLY if not theme["sections_enabled"] else ():
+            for field in SECTION_ONLY if not theme["sections_bg_enabled"] else ():
                 theme[field] = ""
 
         return theme

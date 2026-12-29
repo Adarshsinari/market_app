@@ -10,7 +10,7 @@ export function CustomSection({ slot }: { slot: Placement }) {
   if (!custom || custom.placement !== slot || !custom.enabled || custom.products.length === 0) return null
 
   return (
-    <HomeSection labelledBy="custom-heading">
+    <HomeSection colour="custom_color" labelledBy="custom-heading">
       <h2 id="custom-heading" className="text-xl font-semibold">
         {custom.title}
       </h2>

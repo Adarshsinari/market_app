@@ -14,16 +14,17 @@ class ThemeWriteSerializer(serializers.Serializer):
     background_color = serializers.CharField(max_length=7, allow_blank=True)
     banner_width = serializers.ChoiceField(choices=StorefrontSettings.Width.choices)
     sections_width = serializers.ChoiceField(choices=StorefrontSettings.Width.choices)
-    gradient_enabled = serializers.BooleanField()
-    sections_enabled = serializers.BooleanField()
-    background_color2 = serializers.CharField(max_length=7, allow_blank=True)
-    gradient_direction = serializers.ChoiceField(choices=StorefrontSettings.GradientDirection.choices)
+    gradient_bg_enabled = serializers.BooleanField()
+    sections_bg_enabled = serializers.BooleanField()
+    gradient_bg_color = serializers.CharField(max_length=7, allow_blank=True)
+    gradient_bg_direction = serializers.ChoiceField(choices=StorefrontSettings.GradientDirection.choices)
     surface_color = serializers.CharField(max_length=7, allow_blank=True)
     text_color = serializers.CharField(max_length=7, allow_blank=True)
-    accent_color = serializers.CharField(max_length=7, allow_blank=True)
+    button_color = serializers.CharField(max_length=7, allow_blank=True)
     categories_color = serializers.CharField(max_length=7, allow_blank=True)
     latest_color = serializers.CharField(max_length=7, allow_blank=True)
     bestsellers_color = serializers.CharField(max_length=7, allow_blank=True)
+    custom_color = serializers.CharField(max_length=7, allow_blank=True)
 
 
 class ThemeView(StoreAdminAPIView):

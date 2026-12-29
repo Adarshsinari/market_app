@@ -16,37 +16,38 @@ import { backgroundStyle, DIRECTION_LABELS, WIDTH_LABELS } from '@/lib/theme'
 const DEFAULTS: StoreTheme = {
   banner_width: 'WIDE',
   sections_width: 'WIDE',
-  gradient_enabled: false,
-  sections_enabled: false,
+  gradient_bg_enabled: false,
+  sections_bg_enabled: false,
   background_color: '#f8fafc',
-  background_color2: '#e0f2fe',
-  gradient_direction: 'DOWN',
+  gradient_bg_color: '#e0f2fe',
+  gradient_bg_direction: 'DOWN',
   surface_color: '#ffffff',
   text_color: '#0f172a',
-  accent_color: '#0f172a',
+  button_color: '#0f172a',
   categories_color: '#ffffff',
   latest_color: '#ffffff',
   bestsellers_color: '#ffffff',
+  custom_color: '#ffffff',
 }
 
 const BLANK_THEME: StoreTheme = {
   banner_width: 'WIDE', sections_width: 'WIDE',
-  gradient_enabled: false, sections_enabled: false,
-  background_color: '', background_color2: '', gradient_direction: 'DOWN', surface_color: '', text_color: '', accent_color: '',
-  categories_color: '', latest_color: '', bestsellers_color: '',
+  gradient_bg_enabled: false, sections_bg_enabled: false,
+  background_color: '', gradient_bg_color: '', gradient_bg_direction: 'DOWN', surface_color: '', text_color: '', button_color: '',
+  categories_color: '', latest_color: '', bestsellers_color: '', custom_color: '',
 }
 
 // A card's title, and the small label above each field inside it.
 const CARD_TITLE = 'border-b border-slate-100 pb-3 text-lg font-semibold text-slate-900'
 const FIELD_LABEL = 'block text-sm font-medium text-slate-600'
 
-type ColourKey = Exclude<keyof StoreTheme, 'gradient_direction' | 'gradient_enabled' | 'sections_enabled' | 'banner_width' | 'sections_width'>
+type ColourKey = Exclude<keyof StoreTheme, 'gradient_bg_direction' | 'gradient_bg_enabled' | 'sections_bg_enabled' | 'banner_width' | 'sections_width'>
 
 const FIELDS: { key: ColourKey; label: string; hint: string }[] = [
   { key: 'background_color', label: 'Page Background', hint: 'Behind everything. Replaces the soft pattern.' },
   { key: 'surface_color', label: 'Header, Footer And Cards', hint: 'The panels that sit on the background.' },
   { key: 'text_color', label: 'Text', hint: 'Headings, prices and body text.' },
-  { key: 'accent_color', label: 'Buttons', hint: 'Buttons and the cart count. Their text colour is chosen for you.' },
+  { key: 'button_color', label: 'Buttons', hint: 'Buttons and the cart count. Their text colour is chosen for you.' },
 ]
 
 // Each one is optional and only changes that part of the page.
@@ -54,6 +55,7 @@ const SECTIONS: { key: ColourKey; label: string; hint: string }[] = [
   { key: 'categories_color', label: 'Categories Section', hint: 'A band of colour across the full width, behind the home page categories.' },
   { key: 'latest_color', label: 'Latest Section', hint: 'A band of colour across the full width, behind the Latest row.' },
   { key: 'bestsellers_color', label: 'Bestsellers Section', hint: 'A band of colour across the full width, behind the Bestsellers row.' },
+  { key: 'custom_color', label: 'Spotlight Section', hint: 'A band of colour across the full width, behind the Spotlight row.' },
 ]
 
 function ColourField({ label, hint, value, fallback, onChange }: { label: string; hint: string; value: string; fallback: string; onChange: (value: string) => void }) {
@@ -86,15 +88,15 @@ function ColourField({ label, hint, value, fallback, onChange }: { label: string
 function Preview({ theme }: { theme: StoreTheme }) {
   const colours = {
     header: theme.surface_color || DEFAULTS.surface_color,
-    panel: theme.sections_enabled ? theme.latest_color : '',
+    panel: theme.sections_bg_enabled ? theme.latest_color : '',
     bg: theme.background_color || DEFAULTS.background_color,
     surface: theme.surface_color || DEFAULTS.surface_color,
     text: theme.text_color || DEFAULTS.text_color,
-    accent: theme.accent_color || DEFAULTS.accent_color,
+    accent: theme.button_color || DEFAULTS.button_color,
   }
 
   return (
-    <div aria-label="Preview" className="overflow-hidden rounded-lg border border-slate-200" style={{ backgroundColor: colours.bg, ...backgroundStyle({ ...theme, background_color2: theme.gradient_enabled ? theme.background_color2 : '' }), color: colours.text }}>
+    <div aria-label="Preview" className="overflow-hidden rounded-lg border border-slate-200" style={{ backgroundColor: colours.bg, ...backgroundStyle({ ...theme, gradient_bg_color: theme.gradient_bg_enabled ? theme.gradient_bg_color : '' }), color: colours.text }}>
       <div className="flex items-center justify-between px-4 py-3" style={{ backgroundColor: colours.header }}>
         <span className="font-semibold">Your store</span>
         <span className="rounded-full px-2 text-xs" style={{ backgroundColor: colours.accent, color: readableOn(colours.accent) }}>
@@ -181,13 +183,14 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
   // Every colour the text can land on; the optional ones only count once they are set.
   const warnings = [
     ['the page background', theme.background_color || DEFAULTS.background_color],
-    ['the second background colour', theme.gradient_enabled ? theme.background_color2 : ''],
+    ['the second background colour', theme.gradient_bg_enabled ? theme.gradient_bg_color : ''],
     ['the header, footer and cards', theme.surface_color || DEFAULTS.surface_color],
-    ...(theme.sections_enabled
+    ...(theme.sections_bg_enabled
       ? [
           ['the categories section', theme.categories_color],
           ['the latest section', theme.latest_color],
           ['the bestsellers section', theme.bestsellers_color],
+          ['the spotlight section', theme.custom_color],
         ]
       : []),
   ].filter(([, colour]) => colour && contrast(text, colour) < 4.5)
@@ -258,10 +261,10 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
 
         <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
           <label className={`flex items-center gap-2 ${CARD_TITLE}`}>
-            <input type="checkbox" checked={theme.sections_enabled} onChange={(event) => setTheme({ ...theme, sections_enabled: event.target.checked })} />
+            <input type="checkbox" checked={theme.sections_bg_enabled} onChange={(event) => setTheme({ ...theme, sections_bg_enabled: event.target.checked })} />
             Section Colours
           </label>
-          {theme.sections_enabled ? (
+          {theme.sections_bg_enabled ? (
             <>
               <p className="text-xs text-slate-500">Give one part of the home page its own full-width band of colour. Blank keeps the colours above.</p>
               <div className="grid gap-5 sm:grid-cols-2">
@@ -278,25 +281,25 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
               </div>
             </>
           ) : (
-            <p className="text-xs text-slate-500">Switch this on to give the Categories, Latest and Bestsellers rows their own colour.</p>
+            <p className="text-xs text-slate-500">Switch this on to give the Categories, Latest, Bestsellers and Spotlight rows their own colour.</p>
           )}
         </section>
 
         <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
           <label className={`flex items-center gap-2 ${CARD_TITLE}`}>
-            <input type="checkbox" checked={theme.gradient_enabled} onChange={(event) => setTheme({ ...theme, gradient_enabled: event.target.checked })} />
+            <input type="checkbox" checked={theme.gradient_bg_enabled} onChange={(event) => setTheme({ ...theme, gradient_bg_enabled: event.target.checked })} />
             Gradient Background
           </label>
-          {theme.gradient_enabled ? (
+          {theme.gradient_bg_enabled ? (
             <>
               <p className="text-xs text-slate-500">The page background fades from the page background colour above into this one.</p>
               <div className="grid gap-5 sm:grid-cols-2">
                 <ColourField
                   label="Fade Into"
                   hint="The second background colour."
-                  value={theme.background_color2}
-                  fallback={DEFAULTS.background_color2}
-                  onChange={(value) => setTheme({ ...theme, background_color2: value })}
+                  value={theme.gradient_bg_color}
+                  fallback={DEFAULTS.gradient_bg_color}
+                  onChange={(value) => setTheme({ ...theme, gradient_bg_color: value })}
                 />
                 <div className="space-y-1">
                   <label htmlFor="gradient-direction" className={FIELD_LABEL}>
@@ -305,8 +308,8 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
                   <Select
                     id="gradient-direction"
                     className="max-w-xs"
-                    value={theme.gradient_direction}
-                    onChange={(event) => setTheme({ ...theme, gradient_direction: event.target.value as GradientDirection })}
+                    value={theme.gradient_bg_direction}
+                    onChange={(event) => setTheme({ ...theme, gradient_bg_direction: event.target.value as GradientDirection })}
                   >
                     {Object.entries(DIRECTION_LABELS).map(([value, label]) => (
                       <option key={value} value={value}>
@@ -316,7 +319,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
                   </Select>
                 </div>
               </div>
-              {theme.background_color2 && !theme.background_color && (
+              {theme.gradient_bg_color && !theme.background_color && (
                 <p role="status" className="text-xs text-amber-800">Pick a page background colour too: it is where the gradient starts.</p>
               )}
             </>

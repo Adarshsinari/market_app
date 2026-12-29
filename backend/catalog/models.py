@@ -432,8 +432,46 @@ class Banner(models.Model):
 
 
 
+def json_key(column, key):
+    """A read/write shortcut to one key of a JSON column, so code can say settings.latest_title."""
+
+    def get(self):
+        value = getattr(self, column)
+
+        return value[key] if key in value else self._meta.get_field(column).get_default()[key]
+
+    def put(self, value):
+        setattr(self, column, {**getattr(self, column), key: value})
+
+    return property(get, put)
+
+
+# What each JSON column holds when a store has not chosen anything yet. Empty colours mean the built-in look.
+def default_general():
+    return {"background_color": "", "surface_color": "", "text_color": "", "button_color": "", "categories_color": ""}
+
+
+def default_bestsellers():
+    return {"enabled": True, "placement": "BOTTOM", "title": "", "color": ""}
+
+
+def default_latest():
+    return {"enabled": True, "placement": "BOTTOM", "title": "", "color": "", "count": 4}
+
+
+def default_custom():
+    return {"enabled": False, "placement": "BOTTOM", "title": "", "color": ""}
+
+
 class StorefrontSettings(models.Model):
-    """Choices the admin makes about the home page. One row per store, created when first needed."""
+    """
+    Choices the admin makes about the store front. One row per store, created when first needed.
+
+    Plain columns hold the logo, favicon, widths, switches and the gradient. The JSON columns hold
+    the rest: general (the main colours) and one group per home page row (bestsellers, latest,
+    custom: enabled, placement, title, color, and count for latest). Code reads and writes them
+    through the shortcuts below (settings.latest_title), and clean() checks their shape.
+    """
 
     class Placement(models.TextChoices):
         # Where a home page row goes. Rows in the same place show as Latest, Bestsellers, Custom.
@@ -441,43 +479,10 @@ class StorefrontSettings(models.Model):
         AFTER_CATEGORIES = "AFTER_CATEGORIES"
         BOTTOM = "BOTTOM"  # after everything else
 
-    client = models.OneToOneField(
-        "clients.Client",
-        db_column="client_id",
-        on_delete=models.CASCADE,
-        related_name="storefront_settings",
-    )
-
-    bestsellers_enabled = models.BooleanField(default=True)
-
-    bestsellers_placement = models.CharField(
-        max_length=20,
-        choices=Placement.choices,
-        default=Placement.BOTTOM,
-    )
-
-    # Row titles: empty means the default ("Bestsellers", "New Arrivals", "Featured").
-    bestsellers_title = models.CharField(max_length=60, blank=True, default="")
-
-    latest_enabled = models.BooleanField(default=True)
-    latest_placement = models.CharField(max_length=20, choices=Placement.choices, default=Placement.BOTTOM)
-    latest_title = models.CharField(max_length=60, blank=True, default="")
-
     class LatestCount(models.IntegerChoices):
         FOUR = 4
         EIGHT = 8
         TWELVE = 12
-
-    latest_count = models.PositiveSmallIntegerField(choices=LatestCount.choices, default=LatestCount.FOUR)
-
-    # A row the admin fills by hand with up to 8 products (Product.custom_position gives their order).
-    custom_enabled = models.BooleanField(default=False)
-    custom_placement = models.CharField(max_length=20, choices=Placement.choices, default=Placement.BOTTOM)
-    custom_title = models.CharField(max_length=60, blank=True, default="")
-
-    # The store's logo (header) and favicon (browser tab). Clearing one keeps the file, like other pictures.
-    logo = models.ImageField(upload_to=store_brand_path, max_length=500, blank=True)
-    favicon = models.ImageField(upload_to=store_brand_path, max_length=500, blank=True)
 
     class GradientDirection(models.TextChoices):
         DOWN = "DOWN"  # top to bottom
@@ -490,36 +495,120 @@ class StorefrontSettings(models.Model):
         WIDE = "WIDE"  # 96rem, the original width
         FULL = "FULL"  # the whole browser width
 
+    client = models.OneToOneField(
+        "clients.Client",
+        db_column="client_id",
+        on_delete=models.CASCADE,
+        related_name="storefront_settings",
+    )
+
+    # background_color, surface_color (header, footer, cards), text_color, button_color (buttons, cart badge)
+    # and categories_color (the home page Categories section). Empty means the built-in look.
+    general = models.JSONField(default=default_general)
+
+    # Rows: bestsellers (up to 8 picks), latest (the newest products) and custom (up to 8 hand picks,
+    # Product.custom_position gives their order). title empty = the default title; color is optional.
+    bestsellers = models.JSONField(default=default_bestsellers)
+    latest = models.JSONField(default=default_latest)
+    custom = models.JSONField(default=default_custom)
+
+    # The store's logo (header) and favicon (browser tab). Clearing one keeps the file, like other pictures.
+    logo = models.ImageField(upload_to=store_brand_path, max_length=500, blank=True)
+    favicon = models.ImageField(upload_to=store_brand_path, max_length=500, blank=True)
+
     # How wide the home page slider and the home page sections are (the sections are all the rows except the slider).
     banner_width = models.CharField(max_length=10, choices=Width.choices, default=Width.WIDE)
     sections_width = models.CharField(max_length=10, choices=Width.choices, default=Width.WIDE)
 
-    # Switches: the colours below are kept when a switch is off, but the store ignores them.
-    gradient_enabled = models.BooleanField(default=False)
-    sections_enabled = models.BooleanField(default=False)
+    # Switches: the colours are kept when a switch is off, but the store ignores them.
+    gradient_bg_enabled = models.BooleanField(default=False)
+    sections_bg_enabled = models.BooleanField(default=False)
 
-    # With background_color2 set, the page background fades from background_color to it.
-    gradient_direction = models.CharField(max_length=10, choices=GradientDirection.choices, default=GradientDirection.DOWN)
-
-    # Storefront colours. Empty means the built-in look.
-    background_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
-    background_color2 = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # gradient end
-    surface_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # header, footer, cards
-    # Optional colours for one part of the page. Empty keeps the surface or background colour.
-    categories_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # home page section
-    latest_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
-    bestsellers_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
-    text_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
-    accent_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])  # buttons, cart badge
+    # With gradient_bg_color set, the page background fades from general.background_color to it.
+    gradient_bg_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
+    gradient_bg_direction = models.CharField(max_length=10, choices=GradientDirection.choices, default=GradientDirection.DOWN)
 
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = "storefront_settings"
 
+    background_color = json_key("general", "background_color")
+    surface_color = json_key("general", "surface_color")
+    text_color = json_key("general", "text_color")
+    button_color = json_key("general", "button_color")
+    categories_color = json_key("general", "categories_color")
+
+    bestsellers_enabled = json_key("bestsellers", "enabled")
+    bestsellers_placement = json_key("bestsellers", "placement")
+    bestsellers_title = json_key("bestsellers", "title")
+    bestsellers_color = json_key("bestsellers", "color")
+
+    latest_enabled = json_key("latest", "enabled")
+    latest_placement = json_key("latest", "placement")
+    latest_title = json_key("latest", "title")
+    latest_color = json_key("latest", "color")
+    latest_count = json_key("latest", "count")
+
+    custom_enabled = json_key("custom", "enabled")
+    custom_placement = json_key("custom", "placement")
+    custom_title = json_key("custom", "title")
+    custom_color = json_key("custom", "color")
+
     def clean(self):
-        if self.background_color2 and not self.background_color:
-            raise ValidationError({"background_color2": "Pick the first background colour too, to make a gradient."})
+        errors = {}
+
+        for column, make in (
+            ("general", default_general),
+            ("bestsellers", default_bestsellers),
+            ("latest", default_latest),
+            ("custom", default_custom),
+        ):
+            value = getattr(self, column)
+
+            if not isinstance(value, dict) or set(value) != set(make()):
+                errors[column] = "Wrong keys. Expected: " + ", ".join(make()) + "."
+
+        if errors:
+            raise ValidationError(errors)
+
+        # Errors are keyed by the names the API uses, such as button_color or latest_title.
+        for key in default_general():
+            self._check_colour(key, self.general[key], errors)
+
+        for column, make in (("bestsellers", default_bestsellers), ("latest", default_latest), ("custom", default_custom)):
+            row = getattr(self, column)
+
+            if not isinstance(row["enabled"], bool):
+                errors[f"{column}_enabled"] = "Must be true or false."
+
+            if row["placement"] not in self.Placement.values:
+                errors[f"{column}_placement"] = "Not a valid place."
+
+            if not isinstance(row["title"], str) or len(row["title"]) > 60:
+                errors[f"{column}_title"] = "Enter at most 60 characters."
+
+            self._check_colour(f"{column}_color", row["color"], errors)
+
+        if self.latest["count"] not in self.LatestCount.values:
+            errors["latest_count"] = "Choose 4, 8 or 12."
+
+        if self.gradient_bg_color and not self.background_color:
+            errors["gradient_bg_color"] = "Pick the first background colour too, to make a gradient."
+
+        if errors:
+            raise ValidationError(errors)
+
+    @staticmethod
+    def _check_colour(name, value, errors):
+        try:
+            if not isinstance(value, str):
+                raise ValidationError("Not a colour.")
+
+            if value:
+                hex_colour(value)
+        except ValidationError as error:
+            errors[name] = error.messages[0]
 
 
 

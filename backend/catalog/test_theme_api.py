@@ -15,10 +15,10 @@ MEDIA_ROOT = tempfile.mkdtemp()
 
 BLANK = {
     "banner_width": "WIDE", "sections_width": "WIDE",
-    "gradient_enabled": False, "sections_enabled": False,
-    "background_color": "", "background_color2": "", "gradient_direction": "DOWN", "surface_color": "",
-    "text_color": "", "accent_color": "", "categories_color": "",
-    "latest_color": "", "bestsellers_color": "",
+    "gradient_bg_enabled": False, "sections_bg_enabled": False,
+    "background_color": "", "gradient_bg_color": "", "gradient_bg_direction": "DOWN", "surface_color": "",
+    "text_color": "", "button_color": "", "categories_color": "",
+    "latest_color": "", "bestsellers_color": "", "custom_color": "",
 }
 NO_PICTURES = {"logo": None, "favicon": None}
 
@@ -57,19 +57,19 @@ class ThemeTests(APITestCase):
         self.assertEqual(self.client.get(reverse("admin-theme")).data["data"], BLANK | NO_PICTURES)
 
     def test_saved_colours_show_on_the_public_store_page(self):
-        response = self.put(background_color="#FFF7ED", text_color="#1c1917", accent_color="#c2410c")
+        response = self.put(background_color="#FFF7ED", text_color="#1c1917", button_color="#c2410c")
         self.assertEqual(response.status_code, 200, response.data)
 
         self.client.credentials()
         self.assertEqual(
             self.shop_theme(),
-            BLANK | {"background_color": "#fff7ed", "text_color": "#1c1917", "accent_color": "#c2410c"} | NO_PICTURES,
+            BLANK | {"background_color": "#fff7ed", "text_color": "#1c1917", "button_color": "#c2410c"} | NO_PICTURES,
         )
 
     def test_gradient_and_section_colours(self):
         response = self.put(
-            gradient_enabled=True, sections_enabled=True,
-            background_color="#FFE4E6", background_color2="#E0F2FE", gradient_direction="DIAGONAL",
+            gradient_bg_enabled=True, sections_bg_enabled=True,
+            background_color="#FFE4E6", gradient_bg_color="#E0F2FE", gradient_bg_direction="DIAGONAL",
             categories_color="#111827", latest_color="#ffffff",
         )
         self.assertEqual(response.status_code, 200, response.data)
@@ -77,37 +77,37 @@ class ThemeTests(APITestCase):
         self.assertEqual(
             self.shop_theme(),
             BLANK | NO_PICTURES | {
-                "gradient_enabled": True, "sections_enabled": True,
-                "background_color": "#ffe4e6", "background_color2": "#e0f2fe", "gradient_direction": "DIAGONAL",
+                "gradient_bg_enabled": True, "sections_bg_enabled": True,
+                "background_color": "#ffe4e6", "gradient_bg_color": "#e0f2fe", "gradient_bg_direction": "DIAGONAL",
                 "categories_color": "#111827", "latest_color": "#ffffff",
             },
         )
 
     def test_switches_off_hide_the_colours_from_the_store_but_keep_them(self):
         self.put(
-            gradient_enabled=True, sections_enabled=True, background_color="#ffe4e6", background_color2="#e0f2fe",
-            categories_color="#111827", latest_color="#ffffff", bestsellers_color="#222222",
+            gradient_bg_enabled=True, sections_bg_enabled=True, background_color="#ffe4e6", gradient_bg_color="#e0f2fe",
+            categories_color="#111827", latest_color="#ffffff", bestsellers_color="#222222", custom_color="#333333",
         )
         self.put(
-            gradient_enabled=False, sections_enabled=False, background_color="#ffe4e6", background_color2="#e0f2fe",
-            categories_color="#111827", latest_color="#ffffff", bestsellers_color="#222222",
+            gradient_bg_enabled=False, sections_bg_enabled=False, background_color="#ffe4e6", gradient_bg_color="#e0f2fe",
+            categories_color="#111827", latest_color="#ffffff", bestsellers_color="#222222", custom_color="#333333",
         )
 
         shop = self.shop_theme()
         self.assertEqual(
-            (shop["background_color"], shop["background_color2"], shop["categories_color"], shop["latest_color"], shop["bestsellers_color"]),
-            ("#ffe4e6", "", "", "", ""),
+            (shop["background_color"], shop["gradient_bg_color"], shop["categories_color"], shop["latest_color"], shop["bestsellers_color"], shop["custom_color"]),
+            ("#ffe4e6", "", "", "", "", ""),
         )
 
         mine = self.client.get(reverse("admin-theme")).data["data"]
-        self.assertEqual((mine["background_color2"], mine["categories_color"], mine["gradient_enabled"]), ("#e0f2fe", "#111827", False))
+        self.assertEqual((mine["gradient_bg_color"], mine["categories_color"], mine["gradient_bg_enabled"]), ("#e0f2fe", "#111827", False))
 
         self.put(
-            gradient_enabled=True, background_color="#ffe4e6", background_color2="#e0f2fe",
-            categories_color="#111827", latest_color="#ffffff", bestsellers_color="#222222",
+            gradient_bg_enabled=True, background_color="#ffe4e6", gradient_bg_color="#e0f2fe",
+            categories_color="#111827", latest_color="#ffffff", bestsellers_color="#222222", custom_color="#333333",
         )
         shop = self.shop_theme()
-        self.assertEqual((shop["background_color2"], shop["categories_color"]), ("#e0f2fe", ""))
+        self.assertEqual((shop["gradient_bg_color"], shop["categories_color"]), ("#e0f2fe", ""))
 
     def test_widths_are_one_of_the_offered_choices(self):
         self.assertEqual(self.put(banner_width="FULL", sections_width="NARROW").status_code, 200)
@@ -119,14 +119,14 @@ class ThemeTests(APITestCase):
         self.assertEqual(self.put(sections_width="").status_code, 400)
 
     def test_a_gradient_needs_its_first_colour(self):
-        response = self.put(background_color2="#E0F2FE")
+        response = self.put(gradient_bg_color="#E0F2FE")
         self.assertEqual(response.status_code, 400)
-        self.assertIn("background_color2", response.data["errors"] if "errors" in response.data else response.data)
+        self.assertIn("gradient_bg_color", response.data["errors"] if "errors" in response.data else response.data)
 
-        self.assertEqual(self.put(background_color="#ffffff", gradient_direction="UP").status_code, 400)
+        self.assertEqual(self.put(background_color="#ffffff", gradient_bg_direction="UP").status_code, 400)
 
     def test_bad_section_colours_are_rejected(self):
-        for field in ("categories_color", "latest_color", "bestsellers_color", "background_color2"):
+        for field in ("categories_color", "latest_color", "bestsellers_color", "custom_color", "gradient_bg_color"):
             self.assertEqual(self.put(background_color="#ffffff", **{field: "blue"}).status_code, 400, field)
 
     def test_clearing_goes_back_to_the_default(self):
@@ -139,7 +139,7 @@ class ThemeTests(APITestCase):
             self.assertEqual(self.put(text_color=bad).status_code, 400, bad)
 
     def test_themes_are_per_store(self):
-        self.put(accent_color="#123456")
+        self.put(button_color="#123456")
         self.assertEqual(self.shop_theme(host="s2.example.com"), BLANK | NO_PICTURES)
 
     def test_only_the_store_admin_can_change_it(self):
@@ -184,3 +184,15 @@ class ThemeTests(APITestCase):
         self.client.credentials()
         self.assertEqual(self.client.post(reverse("admin-theme-logo"), {}, format="multipart").status_code, 401)
         self.assertEqual(self.client.delete(reverse("admin-theme-favicon")).status_code, 401)
+
+    def test_row_colours_survive_saving_a_row_and_back(self):
+        from .models import StorefrontSettings
+
+        self.put(latest_color="#111111", custom_color="#222222", surface_color="#333333")
+        self.client.put(
+            reverse("admin-latest"), {"enabled": True, "placement": "TOP", "title": "Fresh", "count": 8}, format="json"
+        )
+
+        row = StorefrontSettings.objects.get(client=self.store)
+        self.assertEqual(row.latest, {"enabled": True, "placement": "TOP", "title": "Fresh", "color": "#111111", "count": 8})
+        self.assertEqual((row.custom["color"], row.general["surface_color"]), ("#222222", "#333333"))
