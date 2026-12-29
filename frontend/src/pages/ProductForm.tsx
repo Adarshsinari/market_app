@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Archive, Pencil, Plus, PowerOff } from 'lucide-react'
+import { Archive, Pencil, Plus, PowerOff, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useFieldArray, useForm, type UseFormReturn } from 'react-hook-form'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -16,6 +16,7 @@ import {
   type Product,
   type Variant,
 } from '@/api/products'
+import { DangerIconButton } from '@/components/DangerIconButton'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Field, FormError } from '@/components/Field'
@@ -179,9 +180,7 @@ export function ProductCreatePage() {
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-medium">Variant {index + 1}</h3>
               {variants.fields.length > 1 && (
-                <Button variant="ghost" size="sm" onClick={() => variants.remove(index)}>
-                  Remove
-                </Button>
+                <DangerIconButton icon={<Trash2 size={14} />} label={`Remove variant ${index + 1}`} onClick={() => variants.remove(index)} />
               )}
             </div>
             <VariantFields form={form} prefix={`variants.${index}.`} />
@@ -337,9 +336,12 @@ function ProductEditor({ product }: { product: Product }) {
                         <Pencil size={14} />
                       </Button>
                       {variant.status === 'ACTIVE' && (
-                        <Button variant="ghost" size="sm" aria-label={`Deactivate ${variant.sku}`} onClick={() => setDeactivating(variant)}>
-                          <PowerOff size={14} />
-                        </Button>
+                        <DangerIconButton
+                          icon={<PowerOff size={14} />}
+                          label={`Deactivate ${variant.sku}`}
+                          side="left"
+                          onClick={() => setDeactivating(variant)}
+                        />
                       )}
                     </td>
                   </tr>

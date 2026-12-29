@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, Trash2, Upload } from 'lucide-react'
+import { DangerIconButton } from '@/components/DangerIconButton'
 import { useRef, useState, type ChangeEvent } from 'react'
 
 import {
@@ -134,9 +135,7 @@ export function ProductImages({ product }: { product: Product }) {
                   <ArrowRight size={14} />
                 </Button>
               </span>
-              <Button variant="ghost" size="sm" aria-label={`Remove image ${index + 1}`} onClick={() => setRemoving(image)}>
-                <Trash2 size={14} />
-              </Button>
+              <DangerIconButton icon={<Trash2 size={14} />} label={`Remove image ${index + 1}`} onClick={() => setRemoving(image)} />
             </div>
           </li>
         ))}

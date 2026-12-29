@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Pencil, Plus, PowerOff } from 'lucide-react'
+import { Pencil, Plus, PowerOff, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -13,6 +13,7 @@ import {
   useSaveCategory,
   type CategoryNode,
 } from '@/api/categories'
+import { DangerIconButton } from '@/components/DangerIconButton'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { Field, FormError } from '@/components/Field'
@@ -99,9 +100,12 @@ export function CategoriesPage() {
                     <Pencil size={14} />
                   </Button>
                   {node.status === 'ACTIVE' && (
-                    <Button variant="ghost" size="sm" aria-label={`Deactivate ${node.name}`} onClick={() => setDeactivating(node)}>
-                      <PowerOff size={14} />
-                    </Button>
+                    <DangerIconButton
+                      icon={<PowerOff size={14} />}
+                      label={`Deactivate ${node.name}`}
+                      side="left"
+                      onClick={() => setDeactivating(node)}
+                    />
                   )}
                 </span>
               </li>
@@ -259,9 +263,7 @@ function CategoryPicture({ category }: { category: CategoryNode }) {
             }}
           />
           {shown && (
-            <button type="button" className="block underline" disabled={picture.isPending} onClick={() => void change(null)}>
-              Remove picture
-            </button>
+            <DangerIconButton icon={<Trash2 size={14} />} label="Remove picture" disabled={picture.isPending} onClick={() => void change(null)} />
           )}
         </div>
       </div>

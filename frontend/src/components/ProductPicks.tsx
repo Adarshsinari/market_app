@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import type { BestsellerPick } from '@/api/bestsellers'
 import { useProducts } from '@/api/products'
+import { DangerIconButton } from '@/components/DangerIconButton'
 import { Thumb } from '@/components/Thumb'
 import { InfoTip } from '@/components/InfoTip'
 import { StatusBadge } from '@/components/ui/badge'
@@ -56,9 +57,11 @@ export function ProductPicks({ picks, onChange, limit, intro, empty }: Props) {
             <Button variant="ghost" size="sm" aria-label="Move down" disabled={index === picks.length - 1} onClick={() => move(index, 1)}>
               <ArrowDown size={14} />
             </Button>
-            <Button variant="ghost" size="sm" aria-label={`Remove ${pick.name}`} onClick={() => onChange(picks.filter((item) => item.id !== pick.id))}>
-              <X size={14} />
-            </Button>
+            <DangerIconButton
+              icon={<X size={14} />}
+              label={`Remove ${pick.name}`}
+              onClick={() => onChange(picks.filter((item) => item.id !== pick.id))}
+            />
           </li>
         ))}
       </ul>

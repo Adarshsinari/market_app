@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react'
+import { DangerIconButton } from '@/components/DangerIconButton'
 import { useFieldArray, type FieldValues, type UseFormReturn } from 'react-hook-form'
 
 import { errorAt } from '@/lib/forms'
@@ -27,9 +28,7 @@ export function KeyValueRows({ form, name, keyPlaceholder, valuePlaceholder, add
           <div className="flex gap-2">
             <Input placeholder={keyPlaceholder} aria-label={keyPlaceholder} {...form.register(`${name}.${index}.key`)} />
             <Input placeholder={valuePlaceholder} aria-label={valuePlaceholder} {...form.register(`${name}.${index}.value`)} />
-            <Button variant="ghost" size="sm" aria-label="Remove row" onClick={() => remove(index)}>
-              <Trash2 size={14} />
-            </Button>
+            <DangerIconButton icon={<Trash2 size={14} />} label="Remove row" onClick={() => remove(index)} />
           </div>
           {errorAt(form as UseFormReturn<FieldValues>, `${name}.${index}.key`) && (
             <p role="alert" className="mt-1 text-xs text-red-600">

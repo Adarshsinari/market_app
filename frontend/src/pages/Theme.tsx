@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import { useAdminTheme, useBrandPicture, useSaveTheme, type BrandPicture, type GradientDirection, type StoreWidth, type StoreTheme, type StoredTheme } from '@/api/theme'
+import { DangerIconButton } from '@/components/DangerIconButton'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { FormError } from '@/components/Field'
 import { InfoTip } from '@/components/InfoTip'
@@ -157,22 +158,12 @@ function BrandUpload({ kind, label, info, current }: { kind: BrandPicture; label
             }}
           />
           {current && (
-            <Button
-              variant="outline"
-              size="sm"
-              className="group relative border-red-200 bg-red-50 px-2.5 text-red-700 hover:border-red-300 hover:bg-red-100 focus-visible:outline-red-600"
-              aria-label={`Remove ${label.toLowerCase()}`}
+            <DangerIconButton
+              icon={<Trash2 size={14} />}
+              label={`Remove ${label.toLowerCase()}`}
               disabled={picture.isPending}
               onClick={() => void change(null)}
-            >
-              <Trash2 size={14} />
-              <span
-                role="tooltip"
-                className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded bg-slate-900 px-2 py-1 text-xs font-medium text-white opacity-0 shadow transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-              >
-                Remove {label.toLowerCase()}
-              </span>
-            </Button>
+            />
           )}
         </div>
       </div>

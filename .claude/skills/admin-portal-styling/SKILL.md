@@ -22,7 +22,7 @@ Follow these when adding or changing admin screens. Reuse the existing pieces; d
 
 ## Buttons
 - Use `components/ui/button.tsx` variants. Destructive actions on a form are red: `variant="destructive"`.
-- Remove buttons for pictures (logo, favicon) are icon-only (bin icon, `size="sm"`), soft red (`border-red-200 bg-red-50 text-red-700 hover:bg-red-100`), placed under the file chooser, with an `aria-label` and a floating dark tooltip on hover/focus (`group relative` button plus an absolutely placed `role="tooltip"` span). No native `title`.
+- Remove, deactivate and archive-style icon buttons use `components/DangerIconButton.tsx`: icon-only, soft red, `aria-label` plus a floating dark tooltip on hover and focus (no native `title`). Pass `side="left"` inside scrolling tables so the tag is not cut off. Picture remove buttons sit under the file chooser.
 - Everything clickable shows a pointer cursor (set globally in `src/index.css`); disabled ones `not-allowed`.
 
 ## Loading and feedback
