@@ -1,10 +1,10 @@
 from django.db import transaction
 from rest_framework.exceptions import ValidationError
 
-from .models import Product, StorefrontSettings
+from .models import Category, Product, StorefrontSettings
 from .product_services import save_checked
 from .services import lock_store
-from .storefront_services import CUSTOM_COUNT
+from .storefront_services import CATEGORY_TILE_COUNT, CUSTOM_COUNT
 
 
 def clean_title(value):
@@ -12,24 +12,43 @@ def clean_title(value):
 
 
 class CategoriesRowService:
-    """The Categories row on the home page: whether it shows, where, and its title."""
+    """The Categories row on the home page: whether it shows, where, its title and which categories (if picked)."""
 
     @classmethod
     def current(cls, client):
         settings, _ = StorefrontSettings.objects.get_or_create(client=client)
+        picks = Category.objects.filter(client=client, tile_position__isnull=False).order_by("tile_position", "id")
 
-        return settings
+        return settings, list(picks)
 
     @classmethod
     @transaction.atomic
     def save(cls, client, data):
         lock_store(client)
+        ids = data["category_ids"]
+
+        if len(ids) > CATEGORY_TILE_COUNT:
+            raise ValidationError({"category_ids": [f"Pick at most {CATEGORY_TILE_COUNT} categories."]})
+
+        categories = {c.id: c for c in Category.objects.filter(client=client, id__in=ids, status=Category.Status.ACTIVE)}
+
+        if len(categories) != len(set(ids)):
+            raise ValidationError({"category_ids": ["Only active categories of this store can be picked."]})
+
+        Category.objects.filter(client=client, tile_position__isnull=False).update(tile_position=None)
+
+        for position, category_id in enumerate(ids):
+            category = categories[category_id]
+            category.tile_position = position
+            save_checked(category)
+
         settings, _ = StorefrontSettings.objects.get_or_create(client=client)
         settings.categories_enabled = data["enabled"]
         settings.categories_placement = data["placement"]
         settings.categories_title = clean_title(data["title"])
+        save_checked(settings)
 
-        return save_checked(settings)
+        return settings, [categories[category_id] for category_id in ids]
 
 
 class LatestService:

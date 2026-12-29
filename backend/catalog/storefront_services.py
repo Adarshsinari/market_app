@@ -7,6 +7,7 @@ from .models import Category, Product, ProductImage, ProductReview, ProductVaria
 BESTSELLER_COUNT = 8
 BESTSELLER_MIN_SHOWN = 4
 CUSTOM_COUNT = 8
+CATEGORY_TILE_COUNT = 12  # most categories the admin can pick for the home page Categories row
 
 # Row titles used when the admin has not written their own.
 DEFAULT_TITLES = {"categories": "Categories", "bestsellers": "Bestsellers", "latest": "New Arrivals", "custom": "Featured"}
@@ -48,6 +49,24 @@ class StorefrontService:
         for node in tree:
             yield node
             yield from StorefrontService._walk(node["children"])
+
+    @classmethod
+    def category_tiles(cls, client, settings):
+        """
+        The categories for the home page Categories row, as category objects. The admin's visible picks in
+        their order; with no visible pick, every visible top level category. Empty when the row is off.
+        """
+
+        if not settings.categories_enabled:
+            return []
+
+        tree = cls.category_tree(client)
+        picked = sorted(
+            (n["category"] for n in cls._walk(tree) if n["category"].tile_position is not None),
+            key=lambda category: (category.tile_position, category.id),
+        )
+
+        return picked[:CATEGORY_TILE_COUNT] or [node["category"] for node in tree]
 
     @classmethod
     def visible_category_ids(cls, client):

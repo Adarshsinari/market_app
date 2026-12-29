@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/input'
 import type { Placement } from '@/api/bestsellers'
 import { useStoreBestsellers } from '@/api/bestsellers'
-import { useStoreCategoriesRow } from '@/api/homeSections'
+import { useStoreCategoriesRow, type CategoryTile } from '@/api/homeSections'
 import { Bestsellers } from '@/components/store/Bestsellers'
 import { HeroSlider } from '@/components/store/HeroSlider'
 import { CustomSection } from '@/components/store/CustomSection'
@@ -62,7 +62,7 @@ function abstractBackground(name: string) {
 }
 
 /** The top level categories as picture tiles, for the home page. The tiles stretch to fill the row. */
-function CategoryTiles({ nodes, title }: { nodes: StoreCategory[]; title: string }) {
+function CategoryTiles({ nodes, title }: { nodes: CategoryTile[]; title: string }) {
   if (nodes.length === 0) return null
 
   return (
@@ -271,7 +271,7 @@ export function CatalogPage() {
   // The rows that share a place show as Categories, Latest, Bestsellers, then Custom.
   const rows = (place: Placement) => (
     <>
-      {categoriesRow.data?.enabled && categoriesRow.data.placement === place && <CategoryTiles nodes={tree} title={categoriesRow.data.title} />}
+      {categoriesRow.data?.enabled && categoriesRow.data.placement === place && <CategoryTiles nodes={categoriesRow.data.categories} title={categoriesRow.data.title} />}
       <LatestProducts slot={place} />
       {bestsellers.data?.placement === place && <Bestsellers products={bestsellers.data.products} title={bestsellers.data.title} />}
       <CustomSection slot={place} />

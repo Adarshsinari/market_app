@@ -1,7 +1,8 @@
 import { useState } from 'react'
 
 import type { Placement } from '@/api/bestsellers'
-import { useCategoriesSettings, useSaveCategoriesRow, type CategoriesSettings } from '@/api/homeSections'
+import { useCategoriesSettings, useSaveCategoriesRow, type CategoriesSettings, type CategoryPick } from '@/api/homeSections'
+import { CategoryPicks } from '@/components/CategoryPicks'
 import { FormError } from '@/components/Field'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { SectionBasics } from '@/components/SectionBasics'
@@ -13,13 +14,14 @@ function Editor({ settings }: { settings: CategoriesSettings }) {
   const [enabled, setEnabled] = useState(settings.enabled)
   const [placement, setPlacement] = useState<Placement>(settings.placement)
   const [title, setTitle] = useState(settings.title)
+  const [picks, setPicks] = useState<CategoryPick[]>(settings.picks)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
 
   const submit = async () => {
     setMessage(null)
 
     try {
-      await save.mutateAsync({ enabled, placement, title })
+      await save.mutateAsync({ enabled, placement, title, category_ids: picks.map((pick) => pick.id) })
       setMessage({ ok: true, text: 'Saved. Your store now shows these changes.' })
     } catch (error) {
       setMessage({ ok: false, text: error instanceof ApiError ? error.message : 'Could not save.' })
@@ -41,13 +43,7 @@ function Editor({ settings }: { settings: CategoriesSettings }) {
           }}
         />
 
-        <section className="space-y-2 rounded-lg bg-white p-5 shadow-sm">
-          <h2 className="border-b border-slate-100 pb-3 text-lg font-semibold text-slate-900">Which Categories Show</h2>
-          <p className="text-sm text-slate-600">
-            This row shows your top level categories as picture tiles. Add or hide categories, and set their pictures, on the Categories
-            page. The row colour is set under Colours And Logo.
-          </p>
-        </section>
+        <CategoryPicks picks={picks} onChange={setPicks} limit={settings.limit} />
       </div>
 
       {message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}

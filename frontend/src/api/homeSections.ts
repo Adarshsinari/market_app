@@ -84,8 +84,9 @@ export function useSaveCustom() {
   })
 }
 
-/** The Categories row: the shopper side only says whether it shows, where, and its title. */
-export type CategoriesRow = { enabled: boolean; placement: Placement; title: string }
+/** The Categories row, as shoppers see it: whether it shows, where, its title and the tiles. */
+export type CategoryTile = { id: number; name: string; slug: string; image: string | null }
+export type CategoriesRow = { enabled: boolean; placement: Placement; title: string; categories: CategoryTile[] }
 
 export function useStoreCategoriesRow() {
   return useQuery({
@@ -94,7 +95,18 @@ export function useStoreCategoriesRow() {
   })
 }
 
-export type CategoriesSettings = CategoriesRow & { default_title: string }
+export type CategoryPick = { id: number; name: string; status: string; image: string | null }
+
+export type CategoriesSettings = {
+  enabled: boolean
+  placement: Placement
+  title: string
+  default_title: string
+  limit: number
+  picks: CategoryPick[]
+}
+
+export type CategoriesPayload = { enabled: boolean; placement: Placement; title: string; category_ids: number[] }
 
 export function useCategoriesSettings() {
   return useQuery({
@@ -107,7 +119,7 @@ export function useSaveCategoriesRow() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (body: CategoriesRow) => request('/categories-section/', { method: 'PUT', body }),
+    mutationFn: (body: CategoriesPayload) => request('/categories-section/', { method: 'PUT', body }),
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: ['admin', 'categories-section'] }),

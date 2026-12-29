@@ -72,6 +72,10 @@ class Category(models.Model):
 
     sort_order = models.PositiveIntegerField(default=0)
 
+    # Where this category sits among the admin's picks for the home page Categories row
+    # (0, 1, 2, ...), or empty when it is not picked. With no picks the row shows every top level category.
+    tile_position = models.PositiveIntegerField(null=True, blank=True)
+
     status = models.CharField(
         max_length=10,
         choices=Status.choices,

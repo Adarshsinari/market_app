@@ -2,7 +2,7 @@ from django.urls import reverse
 
 from orders.test_api import OrderAPITestCase
 
-from .models import Product, StorefrontSettings
+from .models import Category, Product, StorefrontSettings
 from .storefront_services import CUSTOM_COUNT
 
 
@@ -33,7 +33,7 @@ class HomeSectionTests(OrderAPITestCase):
 
     def put_categories(self, **data):
         self.as_admin()
-        body = {"enabled": True, "placement": "TOP", "title": "", **data}
+        body = {"enabled": True, "placement": "TOP", "title": "", "category_ids": [], **data}
         return self.client.put(reverse("admin-categories-section"), body, format="json")
 
     def categories_row(self):
@@ -41,7 +41,9 @@ class HomeSectionTests(OrderAPITestCase):
         return self.client.get(reverse("store-categories-section")).data["data"]
 
     def test_categories_row_defaults_to_shown_at_the_top_with_its_default_title(self):
-        self.assertEqual(self.categories_row(), {"enabled": True, "placement": "TOP", "title": "Categories"})
+        row = self.categories_row()
+        self.assertEqual((row["enabled"], row["placement"], row["title"]), (True, "TOP", "Categories"))
+        self.assertEqual([c["name"] for c in row["categories"]], ["Shirts"])  # no picks: every top level category
         self.assertFalse(StorefrontSettings.objects.exists())  # reading writes nothing
 
     def test_categories_row_can_be_retitled_moved_and_hidden(self):
@@ -49,7 +51,8 @@ class HomeSectionTests(OrderAPITestCase):
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["data"]["default_title"], "Categories")
 
-        self.assertEqual(self.categories_row(), {"enabled": False, "placement": "BOTTOM", "title": "Shop by type"})
+        row = self.categories_row()
+        self.assertEqual((row["enabled"], row["placement"], row["title"], row["categories"]), (False, "BOTTOM", "Shop by type", []))
 
         self.put_categories(title="")
         self.assertEqual(self.categories_row()["title"], "Categories")
@@ -67,6 +70,36 @@ class HomeSectionTests(OrderAPITestCase):
         self.put_categories(title="Types")
         row.refresh_from_db()
         self.assertEqual((row.categories_color, row.latest_title, row.categories_title), ("#112233", "Fresh", "Types"))
+
+    def test_categories_row_picks_set_which_tiles_show_and_their_order(self):
+        pants = Category.objects.create(client=self.store, name="Pants", slug="pants")
+        jeans = Category.objects.create(client=self.store, name="Jeans", slug="jeans", parent=pants)
+        Category.objects.create(client=self.store, name="Hats", slug="hats")
+
+        response = self.put_categories(category_ids=[jeans.id, self.category.id])
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual([p["name"] for p in response.data["data"]["picks"]], ["Jeans", "Shirts"])
+
+        names = lambda: [c["name"] for c in self.categories_row()["categories"]]
+        self.assertEqual(names(), ["Jeans", "Shirts"])  # a subcategory can be picked; Pants and Hats are left out
+
+        jeans.status = "INACTIVE"
+        jeans.save()
+        self.assertEqual(names(), ["Shirts"])  # a hidden pick is skipped
+
+        self.put_categories(category_ids=[])
+        self.assertEqual(names(), ["Hats", "Pants", "Shirts"])  # no picks: all top level again
+        self.assertFalse(Category.objects.filter(tile_position__isnull=False).exists())
+
+    def test_categories_row_picks_are_checked(self):
+        other = Category.objects.create(client=self.other_store, name="Foreign", slug="foreign")
+        hidden = Category.objects.create(client=self.store, name="Old", slug="old", status="INACTIVE")
+
+        for ids in ([other.id], [hidden.id], [self.category.id, self.category.id], [99999]):
+            self.assertEqual(self.put_categories(category_ids=ids).status_code, 400, ids)
+
+        many = [Category.objects.create(client=self.store, name=f"C{n}", slug=f"c{n}").id for n in range(13)]
+        self.assertEqual(self.put_categories(category_ids=many).status_code, 400)
 
     # --- Latest ---
 
