@@ -4,6 +4,24 @@
   body {
     @apply bg-slate-50 text-slate-900 antialiased;
   }
+
+  /* Anything that can be clicked shows the pointer; the browser default is an arrow. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='tab'],
+  [role='menuitem'],
+  summary,
+  select:not(:disabled),
+  label[for],
+  input:is([type='checkbox'], [type='radio'], [type='file'], [type='color'], [type='submit']):not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
 }
 
 /* The storefront's background: soft colour washes with a faint dot grid. Cards stay white on top of it. */

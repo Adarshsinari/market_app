@@ -1,3 +1,4 @@
+import { Trash2 } from 'lucide-react'
 import { useId, useState } from 'react'
 
 import { useAdminTheme, useBrandPicture, useSaveTheme, type BrandPicture, type GradientDirection, type StoreWidth, type StoreTheme, type StoredTheme } from '@/api/theme'
@@ -156,9 +157,10 @@ function BrandUpload({ kind, label, info, current }: { kind: BrandPicture; label
             }}
           />
           {current && (
-            <button type="button" className="block underline" disabled={picture.isPending} onClick={() => void change(null)}>
+            <Button variant="outline" size="sm" disabled={picture.isPending} onClick={() => void change(null)}>
+              <Trash2 size={14} />
               Remove {label.toLowerCase()}
-            </button>
+            </Button>
           )}
         </div>
       </div>
