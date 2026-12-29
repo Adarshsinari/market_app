@@ -79,7 +79,7 @@ export function AdminOrdersPage() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {orders.data?.data.map((order) => (
-              <tr key={order.number} className="hover:bg-slate-50">
+              <tr key={order.number} className="transition-colors hover:bg-slate-100">
                 <td className="px-5 py-3.5">
                   <Link to={`/admin/orders/${order.number}`} className="font-medium hover:underline">
                     {order.reference}
@@ -211,7 +211,7 @@ function OrderEditor({ order }: { order: Order }) {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {order.items.map((item) => (
-              <tr key={item.id}>
+              <tr key={item.id} className="transition-colors hover:bg-slate-100">
                 <td className="py-3 pr-4">
                   <div className="flex items-center gap-3">
                     <Thumb src={item.image} />

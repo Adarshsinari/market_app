@@ -95,7 +95,7 @@ export function ProductsPage() {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {products.data?.data.map((product) => (
-              <tr key={product.id} className="hover:bg-slate-50">
+              <tr key={product.id} className="transition-colors hover:bg-slate-100">
                 <td className="px-5 py-3.5">
                   <div className="flex items-center gap-3">
                     {product.images[0] ? (

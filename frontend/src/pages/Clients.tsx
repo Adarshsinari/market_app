@@ -64,7 +64,7 @@ export function ClientsPage() {
             </thead>
             <tbody>
               {clients.data.map((client) => (
-                <tr key={client.id} className="border-b border-slate-100 last:border-0">
+                <tr key={client.id} className="border-b border-slate-100 last:border-0 transition-colors hover:bg-slate-100">
                   <td className="px-5 py-3.5">
                     <Link to={`/admin/clients/${client.id}`} className="font-medium hover:underline">
                       {client.name}

@@ -316,7 +316,7 @@ function ProductEditor({ product }: { product: Product }) {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {product.variants.map((variant) => (
-                  <tr key={variant.id}>
+                  <tr key={variant.id} className="transition-colors hover:bg-slate-100">
                     <td className="py-3 pr-4">{variant.sku}</td>
                     <td className="py-3 pr-4">
                       {Object.entries(variant.options).map(([key, value]) => `${key}: ${value}`).join(', ') || '—'}

@@ -81,7 +81,7 @@ export function CategoriesPage() {
           </div>
           <ul className="divide-y divide-slate-100">
             {flat.map(({ node, depth }) => (
-              <li key={node.id} className={`${ROW} py-3`}>
+              <li key={node.id} className={`${ROW} py-3 transition-colors hover:bg-slate-100`}>
                 <span className={node.status === 'INACTIVE' ? 'text-slate-400' : ''} style={{ paddingLeft: (depth - 1) * 32 }}>
                   {node.name}
                 </span>

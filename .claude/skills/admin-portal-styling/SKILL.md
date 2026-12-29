@@ -17,6 +17,8 @@ Follow these when adding or changing admin screens. Reuse the existing pieces; d
 - Card titles: `text-lg font-semibold text-slate-900` with a bottom border (`CARD_TITLE` in `pages/Theme.tsx`: `border-b border-slate-100 pb-3`).
 - Field labels: `text-sm font-medium text-slate-600` (`FIELD_LABEL`). Inputs and pickers go **below** their label.
 
+- Table and list rows (`<tr>`, or `<li>` rows that span the whole card) highlight on hover: `transition-colors hover:bg-slate-100`.
+
 ## Help text
 - Explanations go in an info icon beside the label, not a line under the field: `components/InfoTip.tsx`, or `Field`'s `info` prop (`components/Field.tsx`). Keep `hint` only for short constraints; errors use `Field`'s `error`.
 
