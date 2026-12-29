@@ -202,17 +202,17 @@ function OrderEditor({ order }: { order: Order }) {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 text-slate-500">
             <tr>
-              <th className="py-2 font-medium">Item</th>
-              <th className="py-2 font-medium">SKU</th>
-              <th className="py-2 font-medium">Price</th>
-              <th className="py-2 font-medium">Qty</th>
-              <th className="py-2 text-right font-medium">Total</th>
+              <th className="py-3 pr-4 font-medium">Item</th>
+              <th className="py-3 pr-4 font-medium">SKU</th>
+              <th className="py-3 pr-4 font-medium">Price</th>
+              <th className="py-3 pr-4 font-medium">Qty</th>
+              <th className="py-3 pr-4 text-right font-medium">Total</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {order.items.map((item) => (
               <tr key={item.id}>
-                <td className="py-2">
+                <td className="py-3 pr-4">
                   <div className="flex items-center gap-3">
                     <Thumb src={item.image} />
                     <div>
@@ -221,10 +221,10 @@ function OrderEditor({ order }: { order: Order }) {
                     </div>
                   </div>
                 </td>
-                <td className="py-2">{item.sku}</td>
-                <td className="py-2">{formatPrice(item.unit_price)}</td>
-                <td className="py-2">{item.quantity}</td>
-                <td className="py-2 text-right">{formatPrice(item.line_total)}</td>
+                <td className="py-3 pr-4">{item.sku}</td>
+                <td className="py-3 pr-4">{formatPrice(item.unit_price)}</td>
+                <td className="py-3 pr-4">{item.quantity}</td>
+                <td className="py-3 pr-4 text-right">{formatPrice(item.line_total)}</td>
               </tr>
             ))}
           </tbody>

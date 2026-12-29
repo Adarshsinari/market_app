@@ -192,8 +192,8 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
   }
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_22rem]">
-      <section className="space-y-4 rounded-lg bg-white p-4 shadow-sm lg:col-span-2">
+    <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
+      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm lg:col-span-2">
         <h2 className="font-medium">Logo and favicon</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           <BrandUpload kind="logo" label="Logo" current={pictures.logo} hint="Replaces the store name in the header. JPEG, PNG or WebP, up to 5 MB. A wide picture on a transparent background works best." />
@@ -201,7 +201,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
         </div>
       </section>
 
-      <section className="space-y-4 rounded-lg bg-white p-4 shadow-sm">
+      <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
         {FIELDS.map((field) => (
           <ColourField
             key={field.key}
@@ -327,7 +327,7 @@ export function ThemePage() {
   const theme = useAdminTheme()
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="mx-auto max-w-6xl space-y-5">
       <h1 className="text-2xl font-semibold">Colours & logo</h1>
 
       {theme.isError && <FormError message="Could not load the colours." />}

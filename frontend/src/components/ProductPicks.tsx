@@ -34,7 +34,7 @@ export function ProductPicks({ picks, onChange, limit, intro, empty }: Props) {
   }
 
   return (
-    <section className="space-y-3 rounded-lg bg-white p-4 shadow-sm">
+    <section className="space-y-3 rounded-lg bg-white p-5 shadow-sm">
       <div>
         <h2 className="font-medium">Your picks ({picks.length} of {limit})</h2>
         <p className="text-sm text-slate-500">{intro}</p>
@@ -44,7 +44,7 @@ export function ProductPicks({ picks, onChange, limit, intro, empty }: Props) {
 
       <ul className="divide-y divide-slate-100">
         {picks.map((pick, index) => (
-          <li key={pick.id} className="flex items-center gap-3 py-2">
+          <li key={pick.id} className="flex items-center gap-3 py-3">
             <span className="w-5 text-sm text-slate-400">{index + 1}</span>
             <Thumb src={pick.image} />
             <span className="min-w-0 flex-1 truncate text-sm font-medium">{pick.name}</span>
@@ -76,7 +76,7 @@ export function ProductPicks({ picks, onChange, limit, intro, empty }: Props) {
           {search.data?.data
             .filter((product) => !chosen.has(product.id))
             .map((product) => (
-              <li key={product.id} className="flex items-center gap-3 py-2">
+              <li key={product.id} className="flex items-center gap-3 py-3">
                 <Thumb src={product.images[0]?.url} />
                 <span className="min-w-0 flex-1 truncate text-sm">{product.name}</span>
                 <Button

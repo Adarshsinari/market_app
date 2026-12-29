@@ -42,7 +42,7 @@ function Editor({ settings }: { settings: LatestSettings }) {
         }}
       />
 
-      <section className="space-y-2 rounded-lg bg-white p-4 shadow-sm">
+      <section className="space-y-2 rounded-lg bg-white p-5 shadow-sm">
         <div className="max-w-sm space-y-1">
           <label htmlFor="latest-count" className="text-sm font-medium">
             How many products
@@ -71,7 +71,7 @@ export function HomeSectionLatestPage() {
   const settings = useLatestSettings()
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-4xl space-y-5">
       <h1 className="text-2xl font-semibold">New arrivals</h1>
 
       {settings.isError && <FormError message="Could not load the settings." />}

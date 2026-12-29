@@ -289,7 +289,7 @@ function ProductEditor({ product }: { product: Product }) {
         </div>
       </form>
 
-      <section className="space-y-3 rounded-lg bg-white p-6 shadow-sm">
+      <section className="space-y-4 rounded-lg bg-white p-6 shadow-sm">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Variants</h2>
           <Button variant="outline" size="sm" onClick={() => setEditingVariant('new')}>
@@ -301,32 +301,32 @@ function ProductEditor({ product }: { product: Product }) {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-slate-200 text-slate-500">
             <tr>
-              <th className="py-2 font-medium">SKU</th>
-              <th className="py-2 font-medium">Options</th>
-              <th className="py-2 font-medium">Price</th>
-              <th className="py-2 font-medium">Stock</th>
-              <th className="py-2 font-medium">Status</th>
+              <th className="py-3 pr-4 font-medium">SKU</th>
+              <th className="py-3 pr-4 font-medium">Options</th>
+              <th className="py-3 pr-4 font-medium">Price</th>
+              <th className="py-3 pr-4 font-medium">Stock</th>
+              <th className="py-3 pr-4 font-medium">Status</th>
               <th />
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {product.variants.map((variant) => (
               <tr key={variant.id}>
-                <td className="py-2">{variant.sku}</td>
-                <td className="py-2">
+                <td className="py-3 pr-4">{variant.sku}</td>
+                <td className="py-3 pr-4">
                   {Object.entries(variant.options).map(([key, value]) => `${key}: ${value}`).join(', ') || '—'}
                 </td>
-                <td className="py-2">
+                <td className="py-3 pr-4">
                   {formatPrice(variant.price)}
                   {variant.compare_at_price && (
                     <span className="ml-1 text-xs text-slate-400 line-through">{formatPrice(variant.compare_at_price)}</span>
                   )}
                 </td>
-                <td className="py-2">{variant.stock_quantity}</td>
-                <td className="py-2">
+                <td className="py-3 pr-4">{variant.stock_quantity}</td>
+                <td className="py-3 pr-4">
                   <StatusBadge status={variant.status} />
                 </td>
-                <td className="py-2 text-right">
+                <td className="py-3 pr-4 text-right">
                   <Button variant="ghost" size="sm" aria-label={`Edit ${variant.sku}`} onClick={() => setEditingVariant(variant)}>
                     <Pencil size={14} />
                   </Button>

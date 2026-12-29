@@ -11,7 +11,7 @@ import { formatPrice } from '@/lib/money'
 
 function Stat({ label, value, to, note }: { label: string; value: ReactNode; to?: string; note?: string }) {
   const body = (
-    <div className="rounded-lg bg-white p-4 shadow-sm">
+    <div className="rounded-lg bg-white p-5 shadow-sm">
       <p className="text-sm text-slate-500">{label}</p>
       <p className="text-2xl font-semibold">{value}</p>
       {note && <p className="text-xs text-slate-500">{note}</p>}
@@ -29,7 +29,7 @@ function Stat({ label, value, to, note }: { label: string; value: ReactNode; to?
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg bg-white p-4 shadow-sm">
+    <section className="rounded-lg bg-white p-5 shadow-sm">
       <h2 className="mb-3 font-medium">{title}</h2>
       {children}
     </section>
@@ -41,14 +41,14 @@ function AdminView({ data }: { data: AdminDashboard }) {
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Sales" value={formatPrice(Number(data.sales))} note="Excludes cancelled orders" />
         <Stat label="Orders" value={data.orders_total} to="/admin/orders" />
         <Stat label="Active products" value={data.products} to="/admin/products" />
         <Stat label="Customers" value={data.customers} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Orders by status">
           <ul className="space-y-2 text-sm">
             {statuses.map((status) => (
@@ -97,7 +97,7 @@ function AdminView({ data }: { data: AdminDashboard }) {
 function SuperView({ data }: { data: SuperDashboard }) {
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <Stat
           label="Clients"
           value={data.clients.active + data.clients.inactive}
@@ -135,7 +135,7 @@ export function DashboardPage() {
   const data = dashboard.data
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-[100rem] space-y-6">
       <h1 className="text-2xl font-semibold">Dashboard</h1>
 
       {dashboard.isError && <FormError message="Could not load the dashboard." />}

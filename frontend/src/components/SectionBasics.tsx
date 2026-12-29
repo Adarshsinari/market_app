@@ -12,7 +12,7 @@ type Props = {
 /** The choices every home page row shares: shown or hidden, where, and its title. */
 export function SectionBasics({ enabled, placement, title, defaultTitle, onChange }: Props) {
   return (
-    <section className="space-y-4 rounded-lg bg-white p-4 shadow-sm">
+    <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
       <label className="flex items-center gap-2 text-sm font-medium">
         <input type="checkbox" checked={enabled} onChange={(event) => onChange({ enabled: event.target.checked })} />
         Show this section on the home page

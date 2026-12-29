@@ -65,7 +65,7 @@ export function HomeSectionCustomPage() {
   const settings = useCustomSettings()
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-4xl space-y-5">
       <h1 className="text-2xl font-semibold">Spotlight</h1>
 
       {settings.isError && <FormError message="Could not load the settings." />}

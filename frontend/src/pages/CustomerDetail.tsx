@@ -30,8 +30,8 @@ export function CustomerDetailPage() {
             <StatusBadge status={data.status} />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <section className="space-y-1 rounded-lg bg-white p-4 text-sm shadow-sm">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <section className="space-y-1 rounded-lg bg-white p-5 text-sm shadow-sm">
               <h2 className="font-medium">Details</h2>
               <p>{data.email ?? 'No email'}</p>
               <p>{data.phone_number ?? 'No phone number'}</p>
@@ -40,7 +40,7 @@ export function CustomerDetailPage() {
                 {data.last_login_at ? `Last signed in ${formatDateTime(data.last_login_at)}` : 'Has not signed in'}
               </p>
             </section>
-            <section className="grid grid-cols-2 gap-4 rounded-lg bg-white p-4 shadow-sm">
+            <section className="grid grid-cols-2 gap-5 rounded-lg bg-white p-5 shadow-sm">
               <div>
                 <p className="text-sm text-slate-500">Orders</p>
                 <p className="text-2xl font-semibold">{data.orders}</p>
@@ -53,7 +53,7 @@ export function CustomerDetailPage() {
             </section>
           </div>
 
-          <section className="rounded-lg bg-white p-4 shadow-sm">
+          <section className="rounded-lg bg-white p-5 shadow-sm">
             <h2 className="mb-3 font-medium">Recent orders</h2>
             {data.recent_orders.length === 0 ? (
               <p className="text-sm text-slate-500">No orders yet.</p>
@@ -77,12 +77,12 @@ export function CustomerDetailPage() {
             )}
           </section>
 
-          <section className="rounded-lg bg-white p-4 shadow-sm">
+          <section className="rounded-lg bg-white p-5 shadow-sm">
             <h2 className="mb-3 font-medium">Saved addresses</h2>
             {data.addresses.length === 0 ? (
               <p className="text-sm text-slate-500">None saved.</p>
             ) : (
-              <ul className="grid gap-4 sm:grid-cols-2">
+              <ul className="grid gap-5 sm:grid-cols-2">
                 {data.addresses.map((address) => (
                   <li key={address.id} className="space-y-1">
                     {address.is_default && (

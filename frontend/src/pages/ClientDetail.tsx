@@ -56,7 +56,7 @@ export function ClientDetailPage() {
             </div>
           </div>
 
-          <dl className="grid gap-4 rounded-lg bg-white p-4 shadow-sm sm:grid-cols-3">
+          <dl className="grid gap-5 rounded-lg bg-white p-5 shadow-sm sm:grid-cols-3">
             {(
               [
                 ['Products', data.counts.products],
@@ -71,14 +71,14 @@ export function ClientDetailPage() {
             ))}
           </dl>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <section className="space-y-1 rounded-lg bg-white p-4 text-sm shadow-sm">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <section className="space-y-1 rounded-lg bg-white p-5 text-sm shadow-sm">
               <h2 className="font-medium">Client</h2>
               <p>{data.email}</p>
               <p>{data.domain}</p>
               <p className="text-slate-500">Added {formatDateTime(data.created_at)}</p>
             </section>
-            <section className="space-y-1 rounded-lg bg-white p-4 text-sm shadow-sm">
+            <section className="space-y-1 rounded-lg bg-white p-5 text-sm shadow-sm">
               <div className="flex items-center justify-between">
                 <h2 className="font-medium">Admin</h2>
                 {data.admin && <StatusBadge status={data.admin.status} />}

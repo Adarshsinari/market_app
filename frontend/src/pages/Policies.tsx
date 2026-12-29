@@ -117,7 +117,7 @@ export function PoliciesPage() {
             ))}
           </div>
 
-          <section role="tabpanel" className="rounded-lg bg-white p-4 shadow-sm">
+          <section role="tabpanel" className="rounded-lg bg-white p-5 shadow-sm">
             {/* Keyed so switching tabs, or a save, starts the editor from the stored text. */}
             {current && <Editor key={`${current.slug}-${current.updated_at}`} policy={current} />}
           </section>
