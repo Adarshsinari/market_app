@@ -1,7 +1,7 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { Building2, FileText, Flame, GalleryHorizontal, Star, LayoutDashboard, LogOut, Menu, Package, Palette, ReceiptText, Tags, Users, X } from 'lucide-react'
+import { Building2, ChevronDown, Clock, FileText, Flame, GalleryHorizontal, LayoutPanelTop, Sparkles, Star, LayoutDashboard, LogOut, Menu, Package, Palette, ReceiptText, Tags, Users, X } from 'lucide-react'
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
 import { useAuth } from '@/lib/auth'
 import { cn } from '@/lib/utils'
@@ -16,7 +16,15 @@ const storeLinks = [
   { to: '/admin/categories', label: 'Categories', icon: Tags },
   { to: '/admin/orders', label: 'Orders', icon: ReceiptText },
   { to: '/admin/banners', label: 'Banners', icon: GalleryHorizontal },
-  { to: '/admin/bestsellers', label: 'Bestsellers', icon: Flame },
+  {
+    label: 'Home sections',
+    icon: LayoutPanelTop,
+    children: [
+      { to: '/admin/bestsellers', label: 'Bestsellers', icon: Flame },
+      { to: '/admin/latest', label: 'Latest', icon: Clock },
+      { to: '/admin/custom-section', label: 'Custom', icon: Sparkles },
+    ],
+  },
   { to: '/admin/theme', label: 'Store look', icon: Palette },
   { to: '/admin/reviews', label: 'Reviews', icon: Star },
   { to: '/admin/policies', label: 'Policies', icon: FileText },
@@ -25,24 +33,58 @@ const storeLinks = [
 
 const superLinks = [dashboard, { to: '/admin/clients', label: 'Clients', icon: Building2 }]
 
-type NavLinkItem = (typeof storeLinks)[number]
+type NavTo = { to: string; label: string; icon: typeof Package }
+type NavGroup = { label: string; icon: typeof Package; children: NavTo[] }
+type NavLinkItem = NavTo | NavGroup
+
+const linkClass = ({ isActive }: { isActive: boolean }) =>
+  cn('flex items-center gap-2 rounded-md px-3 py-2 text-sm', isActive ? 'bg-slate-900 text-white' : 'hover:bg-slate-100')
+
+/** A parent menu item that folds its pages away. It starts open when one of its pages is the current one. */
+function NavParent({ group, onNavigate }: { group: NavGroup; onNavigate?: () => void }) {
+  const { pathname } = useLocation()
+  const [open, setOpen] = useState(() => group.children.some((child) => pathname.startsWith(child.to)))
+  const Icon = group.icon
+
+  return (
+    <div>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-slate-100"
+      >
+        <Icon size={16} />
+        {group.label}
+        <ChevronDown size={14} className={cn('ml-auto transition-transform', open && 'rotate-180')} />
+      </button>
+      {open && (
+        <div className="mt-1 ml-4 flex flex-col gap-1 border-l border-slate-200 pl-2">
+          {group.children.map(({ to, label, icon: ChildIcon }) => (
+            <NavLink key={to} to={to} onClick={onNavigate} className={linkClass}>
+              <ChildIcon size={16} />
+              {label}
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
 
 function NavLinks({ links, onNavigate }: { links: NavLinkItem[]; onNavigate?: () => void }) {
   return (
     <nav aria-label="Admin" className="flex flex-col gap-1">
-      {links.map(({ to, label, icon: Icon }) => (
-        <NavLink
-          key={to}
-          to={to}
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            cn('flex items-center gap-2 rounded-md px-3 py-2 text-sm', isActive ? 'bg-slate-900 text-white' : 'hover:bg-slate-100')
-          }
-        >
-          <Icon size={16} />
-          {label}
-        </NavLink>
-      ))}
+      {links.map((item) =>
+        'children' in item ? (
+          <NavParent key={item.label} group={item} onNavigate={onNavigate} />
+        ) : (
+          <NavLink key={item.to} to={item.to} onClick={onNavigate} className={linkClass}>
+            <item.icon size={16} />
+            {item.label}
+          </NavLink>
+        ),
+      )}
     </nav>
   )
 }

@@ -3,15 +3,16 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { request } from '@/lib/api'
 import type { StoreProductCard } from './store'
 
-export type Placement = 'TOP' | 'AFTER_CATEGORIES' | 'AFTER_LATEST'
+/** Where a home page row goes. Rows in the same place show as Latest, Bestsellers, then Custom. */
+export type Placement = 'TOP' | 'AFTER_CATEGORIES' | 'BOTTOM'
 
 export const PLACEMENT_LABELS: Record<Placement, string> = {
   TOP: 'At the top, right after the slider',
   AFTER_CATEGORIES: 'After the categories',
-  AFTER_LATEST: 'After the Latest row',
+  BOTTOM: 'At the bottom, after the other rows',
 }
 
-export type StoreBestsellers = { enabled: boolean; placement: Placement; products: StoreProductCard[] }
+export type StoreBestsellers = { enabled: boolean; placement: Placement; title: string; products: StoreProductCard[] }
 
 export function useStoreBestsellers() {
   return useQuery({
@@ -26,11 +27,14 @@ export type BestsellerPick = { id: number; name: string; status: string; image: 
 export type BestsellerSettings = {
   enabled: boolean
   placement: Placement
+  /** Empty means the default title. */
+  title: string
+  default_title: string
   limit: number
   picks: BestsellerPick[]
 }
 
-export type BestsellerPayload = { enabled: boolean; placement: Placement; product_ids: number[] }
+export type BestsellerPayload = { enabled: boolean; placement: Placement; title: string; product_ids: number[] }
 
 export function useBestsellerSettings() {
   return useQuery({

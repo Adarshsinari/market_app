@@ -10,7 +10,7 @@ from .storefront_serializers import (
     StoreProductFilterSerializer,
     StoreProductSerializer,
 )
-from .storefront_services import StorefrontService
+from .storefront_services import DEFAULT_TITLES, StorefrontService
 from .theme_services import ThemeService
 
 
@@ -51,6 +51,7 @@ class StoreBestsellersView(PublicAPIView):
                 "data": {
                     "enabled": settings.bestsellers_enabled,
                     "placement": settings.bestsellers_placement,
+                    "title": settings.bestsellers_title or DEFAULT_TITLES["bestsellers"],
                     "products": StoreProductCardSerializer(products, many=True).data,
                 }
             }

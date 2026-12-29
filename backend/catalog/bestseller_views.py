@@ -5,12 +5,14 @@ from store_admins.views import StoreAdminAPIView
 
 from .bestseller_services import BestsellerService
 from .models import StorefrontSettings
-from .storefront_services import BESTSELLER_COUNT
+from .storefront_services import BESTSELLER_COUNT, DEFAULT_TITLES
 
 
 class BestsellerWriteSerializer(serializers.Serializer):
     enabled = serializers.BooleanField()
     placement = serializers.ChoiceField(choices=StorefrontSettings.Placement.choices)
+    # Empty means the default title. Optional, so older clients that do not send it keep the current one.
+    title = serializers.CharField(max_length=60, required=False, allow_blank=True)
     # In the order they should appear.
     product_ids = serializers.ListField(child=serializers.IntegerField(min_value=1), max_length=50)
 
@@ -29,6 +31,8 @@ def present(settings, picks):
     return {
         "enabled": settings.bestsellers_enabled,
         "placement": settings.bestsellers_placement,
+        "title": settings.bestsellers_title,
+        "default_title": DEFAULT_TITLES["bestsellers"],
         "limit": BESTSELLER_COUNT,
         "picks": [
             {"id": p.id, "name": p.name, "status": p.status, "image": image(p)} for p in picks

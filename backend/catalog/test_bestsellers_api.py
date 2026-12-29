@@ -22,7 +22,7 @@ class BestsellerTests(OrderAPITestCase):
 
     def admin_put(self, **data):
         self.as_admin()
-        body = {"enabled": True, "placement": "AFTER_LATEST", "product_ids": [], **data}
+        body = {"enabled": True, "placement": "BOTTOM", "product_ids": [], **data}
         return self.client.put(reverse("admin-bestsellers"), body, format="json")
 
     def sell(self, variant, quantity, **extra):
@@ -36,7 +36,7 @@ class BestsellerTests(OrderAPITestCase):
         data, names = self.shop()
 
         self.assertEqual(names, ["Belt", "Cap", "Sock"])  # most units first; the unsold shirt is left out
-        self.assertEqual((data["enabled"], data["placement"]), (True, "AFTER_LATEST"))
+        self.assertEqual((data["enabled"], data["placement"]), (True, "BOTTOM"))
 
     def test_cancelled_orders_and_hidden_products_do_not_count(self):
         gone = self.sell(self.belt, 9)

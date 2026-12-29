@@ -10,9 +10,11 @@ import {
 } from '@/api/store'
 import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/input'
+import type { Placement } from '@/api/bestsellers'
 import { useStoreBestsellers } from '@/api/bestsellers'
 import { Bestsellers } from '@/components/store/Bestsellers'
 import { HeroSlider } from '@/components/store/HeroSlider'
+import { CustomSection } from '@/components/store/CustomSection'
 import { LatestProducts } from '@/components/store/LatestProducts'
 import { Container, HomeSection } from '@/components/store/Container'
 import { ProductCard, ProductGridSkeleton } from '@/components/store/ProductCard'
@@ -265,17 +267,25 @@ export function CatalogPage() {
 
   const title = q ? `Results for “${q}”` : (category?.name ?? 'All products')
 
+  // The rows that share a place show as Latest, Bestsellers, then Custom.
+  const rows = (place: Placement) => (
+    <>
+      <LatestProducts slot={place} />
+      {bestsellers.data?.placement === place && <Bestsellers products={bestsellers.data.products} title={bestsellers.data.title} />}
+      <CustomSection slot={place} />
+    </>
+  )
+
   if (isHome) {
     return (
       <div className="flex flex-col pt-6">
         <div className="pb-2">
           <HeroSlider />
         </div>
-        {bestsellers.data?.placement === 'TOP' && <Bestsellers products={bestsellers.data.products} />}
+        {rows('TOP')}
         <CategoryTiles nodes={tree} />
-        {bestsellers.data?.placement === 'AFTER_CATEGORIES' && <Bestsellers products={bestsellers.data.products} />}
-        <LatestProducts />
-        {bestsellers.data?.placement === 'AFTER_LATEST' && <Bestsellers products={bestsellers.data.products} />}
+        {rows('AFTER_CATEGORIES')}
+        {rows('BOTTOM')}
       </div>
     )
   }

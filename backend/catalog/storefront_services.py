@@ -6,6 +6,10 @@ from .models import Category, Product, ProductImage, ProductReview, ProductVaria
 
 BESTSELLER_COUNT = 8
 BESTSELLER_MIN_SHOWN = 4
+CUSTOM_COUNT = 8
+
+# Row titles used when the admin has not written their own.
+DEFAULT_TITLES = {"bestsellers": "Bestsellers", "latest": "Latest", "custom": "Featured"}
 
 
 class StorefrontService:
@@ -234,6 +238,32 @@ class StorefrontService:
             picked += [found[pid] for pid in ranking if pid in found][:room]
 
         return settings, picked
+
+    @classmethod
+    def latest(cls, client):
+        """(settings, products): the newest visible products, as many as the admin chose."""
+        settings, _ = StorefrontSettings.objects.get_or_create(client=client)
+
+        if not settings.latest_enabled:
+            return settings, []
+
+        return settings, list(cls.products(client, ordering="newest")[: settings.latest_count])
+
+    @classmethod
+    def custom(cls, client):
+        """(settings, products): the admin's hand-picked products that are visible, in their order."""
+        settings, _ = StorefrontSettings.objects.get_or_create(client=client)
+
+        if not settings.custom_enabled:
+            return settings, []
+
+        picked = (
+            cls.products(client)
+            .filter(custom_position__isnull=False)
+            .order_by("custom_position", "id")[:CUSTOM_COUNT]
+        )
+
+        return settings, list(picked)
 
     @classmethod
     def similar(cls, client, product, limit=4):

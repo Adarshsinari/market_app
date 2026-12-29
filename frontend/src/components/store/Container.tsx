@@ -22,9 +22,9 @@ export function Container({ width = 'WIDE', flush = false, className, children }
  * top of the row to the bottom, and the content inside keeps the admin's chosen width. Rows touch
  * each other and carry their own vertical space, so a coloured band has no gap above or below it.
  */
-export function HomeSection({ colour, labelledBy, children }: { colour: SectionColour; labelledBy: string; children: ReactNode }) {
+export function HomeSection({ colour, labelledBy, children }: { colour?: SectionColour; labelledBy: string; children: ReactNode }) {
   const theme = useStoreInfo().data?.theme
-  const background = theme?.[colour]
+  const background = colour ? theme?.[colour] : undefined
 
   return (
     <section aria-labelledby={labelledBy} className={background ? 'py-6' : 'py-4'} style={background ? { backgroundColor: background } : undefined}>

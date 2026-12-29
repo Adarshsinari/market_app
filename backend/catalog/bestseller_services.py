@@ -48,6 +48,10 @@ class BestsellerService:
         settings, _ = StorefrontSettings.objects.get_or_create(client=client)
         settings.bestsellers_enabled = data["enabled"]
         settings.bestsellers_placement = data["placement"]
+
+        if "title" in data:
+            settings.bestsellers_title = " ".join(data["title"].split())
+
         save_checked(settings)
 
         return cls.current(client)

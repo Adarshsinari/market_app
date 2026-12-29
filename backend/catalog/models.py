@@ -187,6 +187,9 @@ class Product(models.Model):
     # number is its place there. Empty when it is not picked.
     bestseller_position = models.PositiveIntegerField(null=True, blank=True)
 
+    # The same for the admin's Custom home page section.
+    custom_position = models.PositiveIntegerField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     updated_at = models.DateTimeField(auto_now=True)
@@ -433,9 +436,10 @@ class StorefrontSettings(models.Model):
     """Choices the admin makes about the home page. One row per store, created when first needed."""
 
     class Placement(models.TextChoices):
+        # Where a home page row goes. Rows in the same place show as Latest, Bestsellers, Custom.
         TOP = "TOP"  # right after the slider
         AFTER_CATEGORIES = "AFTER_CATEGORIES"
-        AFTER_LATEST = "AFTER_LATEST"
+        BOTTOM = "BOTTOM"  # after everything else
 
     client = models.OneToOneField(
         "clients.Client",
@@ -449,8 +453,27 @@ class StorefrontSettings(models.Model):
     bestsellers_placement = models.CharField(
         max_length=20,
         choices=Placement.choices,
-        default=Placement.AFTER_LATEST,
+        default=Placement.BOTTOM,
     )
+
+    # Row titles: empty means the default ("Bestsellers", "Latest", "Featured").
+    bestsellers_title = models.CharField(max_length=60, blank=True, default="")
+
+    latest_enabled = models.BooleanField(default=True)
+    latest_placement = models.CharField(max_length=20, choices=Placement.choices, default=Placement.BOTTOM)
+    latest_title = models.CharField(max_length=60, blank=True, default="")
+
+    class LatestCount(models.IntegerChoices):
+        FOUR = 4
+        EIGHT = 8
+        TWELVE = 12
+
+    latest_count = models.PositiveSmallIntegerField(choices=LatestCount.choices, default=LatestCount.FOUR)
+
+    # A row the admin fills by hand with up to 8 products (Product.custom_position gives their order).
+    custom_enabled = models.BooleanField(default=False)
+    custom_placement = models.CharField(max_length=20, choices=Placement.choices, default=Placement.BOTTOM)
+    custom_title = models.CharField(max_length=60, blank=True, default="")
 
     # The store's logo (header) and favicon (browser tab). Clearing one keeps the file, like other pictures.
     logo = models.ImageField(upload_to=store_brand_path, max_length=500, blank=True)

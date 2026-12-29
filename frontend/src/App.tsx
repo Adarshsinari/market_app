@@ -28,6 +28,8 @@ const CustomerDetailPage = lazy(() => import('@/pages/CustomerDetail').then((m) 
 const BannersPage = lazy(() => import('@/pages/Banners').then((m) => ({ default: m.BannersPage })))
 const BestsellersPage = lazy(() => import('@/pages/Bestsellers').then((m) => ({ default: m.BestsellersPage })))
 const ThemePage = lazy(() => import('@/pages/Theme').then((m) => ({ default: m.ThemePage })))
+const HomeSectionLatestPage = lazy(() => import('@/pages/HomeSectionLatest').then((m) => ({ default: m.HomeSectionLatestPage })))
+const HomeSectionCustomPage = lazy(() => import('@/pages/HomeSectionCustom').then((m) => ({ default: m.HomeSectionCustomPage })))
 const ReviewsPage = lazy(() => import('@/pages/Reviews').then((m) => ({ default: m.ReviewsPage })))
 const PoliciesPage = lazy(() => import('@/pages/Policies').then((m) => ({ default: m.PoliciesPage })))
 const ClientsPage = lazy(() => import('@/pages/Clients').then((m) => ({ default: m.ClientsPage })))
@@ -86,6 +88,8 @@ export default function App() {
         <Route path="banners" element={<RequireRole role="ADMIN"><BannersPage /></RequireRole>} />
         <Route path="theme" element={<RequireRole role="ADMIN"><ThemePage /></RequireRole>} />
         <Route path="bestsellers" element={<RequireRole role="ADMIN"><BestsellersPage /></RequireRole>} />
+        <Route path="latest" element={<RequireRole role="ADMIN"><HomeSectionLatestPage /></RequireRole>} />
+        <Route path="custom-section" element={<RequireRole role="ADMIN"><HomeSectionCustomPage /></RequireRole>} />
         <Route path="reviews" element={<RequireRole role="ADMIN"><ReviewsPage /></RequireRole>} />
         <Route path="policies" element={<RequireRole role="ADMIN"><PoliciesPage /></RequireRole>} />
         <Route path="customers" element={<RequireRole role="ADMIN"><CustomersPage /></RequireRole>} />
