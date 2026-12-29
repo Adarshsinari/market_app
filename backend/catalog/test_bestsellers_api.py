@@ -74,9 +74,9 @@ class BestsellerTests(OrderAPITestCase):
         data, names = self.shop()
         self.assertEqual((data["enabled"], data["placement"], names), (False, "TOP", []))
 
-        self.admin_put(enabled=True, placement="AFTER_CATEGORIES")
+        self.admin_put(enabled=True, placement="TOP")
         data, names = self.shop()
-        self.assertEqual((data["enabled"], data["placement"], names), (True, "AFTER_CATEGORIES", ["Cap"]))
+        self.assertEqual((data["enabled"], data["placement"], names), (True, "TOP", ["Cap"]))
 
     def test_picks_that_are_not_visible_are_skipped_but_kept(self):
         self.admin_put(product_ids=[self.cap.product_id])

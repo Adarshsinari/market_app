@@ -3,12 +3,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { request } from '@/lib/api'
 import type { StoreProductCard } from './store'
 
-/** Where a home page row goes. Rows in the same place show as Latest, Bestsellers, then Custom. */
-export type Placement = 'TOP' | 'AFTER_CATEGORIES' | 'BOTTOM'
+/** Where a home page row goes. Rows in the same place show as Categories, Latest, Bestsellers, then Custom. */
+export type Placement = 'TOP' | 'BOTTOM'
 
 export const PLACEMENT_LABELS: Record<Placement, string> = {
   TOP: 'At the top, right after the slider',
-  AFTER_CATEGORIES: 'After the categories',
   BOTTOM: 'At the bottom, after the other rows',
 }
 

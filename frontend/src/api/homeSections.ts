@@ -83,3 +83,35 @@ export function useSaveCustom() {
       ]),
   })
 }
+
+/** The Categories row: the shopper side only says whether it shows, where, and its title. */
+export type CategoriesRow = { enabled: boolean; placement: Placement; title: string }
+
+export function useStoreCategoriesRow() {
+  return useQuery({
+    queryKey: ['store', 'categories-section'],
+    queryFn: async () => (await request<{ data: CategoriesRow }>('/categories-section/', { base: '/api/store', auth: false })).data,
+  })
+}
+
+export type CategoriesSettings = CategoriesRow & { default_title: string }
+
+export function useCategoriesSettings() {
+  return useQuery({
+    queryKey: ['admin', 'categories-section'],
+    queryFn: async () => (await request<{ data: CategoriesSettings }>('/categories-section/')).data,
+  })
+}
+
+export function useSaveCategoriesRow() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (body: CategoriesRow) => request('/categories-section/', { method: 'PUT', body }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['admin', 'categories-section'] }),
+        queryClient.invalidateQueries({ queryKey: ['store', 'categories-section'] }),
+      ]),
+  })
+}

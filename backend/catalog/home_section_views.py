@@ -4,12 +4,18 @@ from rest_framework.response import Response
 from store_admins.views import StoreAdminAPIView
 from user_authentication.views import PublicAPIView
 
-from .home_section_services import CustomSectionService, LatestService
+from .home_section_services import CategoriesRowService, CustomSectionService, LatestService
 from .models import StorefrontSettings
 from .storefront_serializers import StoreProductCardSerializer
 from .storefront_services import CUSTOM_COUNT, DEFAULT_TITLES, StorefrontService
 
 Placement = StorefrontSettings.Placement
+
+
+class CategoriesWriteSerializer(serializers.Serializer):
+    enabled = serializers.BooleanField()
+    placement = serializers.ChoiceField(choices=Placement.choices)
+    title = serializers.CharField(max_length=60, allow_blank=True)
 
 
 class LatestWriteSerializer(serializers.Serializer):
@@ -32,6 +38,15 @@ class CustomWriteSerializer(serializers.Serializer):
             raise serializers.ValidationError("A product can be picked only once.")
 
         return ids
+
+
+def present_categories(settings):
+    return {
+        "enabled": settings.categories_enabled,
+        "placement": settings.categories_placement,
+        "title": settings.categories_title,
+        "default_title": DEFAULT_TITLES["categories"],
+    }
 
 
 def present_latest(settings):
@@ -58,6 +73,21 @@ def present_custom(settings, picks):
         "limit": CUSTOM_COUNT,
         "picks": [{"id": p.id, "name": p.name, "status": p.status, "image": image(p)} for p in picks],
     }
+
+
+class AdminCategoriesRowView(StoreAdminAPIView):
+    """GET and PUT /api/admin/categories-section/"""
+
+    def get(self, request):
+        return Response({"data": present_categories(CategoriesRowService.current(request.client))})
+
+    def put(self, request):
+        serializer = CategoriesWriteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        settings = CategoriesRowService.save(request.client, serializer.validated_data)
+
+        return Response({"message": "Categories saved.", "data": present_categories(settings)})
 
 
 class AdminLatestView(StoreAdminAPIView):
@@ -88,6 +118,26 @@ class AdminCustomView(StoreAdminAPIView):
         result = CustomSectionService.save(request.client, serializer.validated_data)
 
         return Response({"message": "Section saved.", "data": present_custom(*result)})
+
+
+class StoreCategoriesRowView(PublicAPIView):
+    """GET /api/store/categories-section/ — whether the Categories row shows, its place and title.
+
+    The categories themselves come from /api/store/categories/. Read only: no row is written.
+    """
+
+    def get(self, request):
+        settings = StorefrontSettings.objects.filter(client=request.client).first() or StorefrontSettings()
+
+        return Response(
+            {
+                "data": {
+                    "enabled": settings.categories_enabled,
+                    "placement": settings.categories_placement,
+                    "title": settings.categories_title or DEFAULT_TITLES["categories"],
+                }
+            }
+        )
 
 
 class StoreLatestView(PublicAPIView):

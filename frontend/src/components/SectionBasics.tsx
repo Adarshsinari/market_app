@@ -40,7 +40,7 @@ export function SectionBasics({ enabled, placement, title, defaultTitle, onChang
           <label htmlFor="section-placement" className="text-sm font-medium">
             Where On The Home Page
           </label>
-          <InfoTip label="Where On The Home Page">Rows in the same place show as New arrivals, then Best sellers, then Spotlight.</InfoTip>
+          <InfoTip label="Where On The Home Page">Rows in the same place show as Categories, then New arrivals, then Best sellers, then Spotlight.</InfoTip>
         </div>
         <Select id="section-placement" value={placement} onChange={(event) => onChange({ placement: event.target.value as Placement })}>
           {Object.entries(PLACEMENT_LABELS).map(([value, label]) => (

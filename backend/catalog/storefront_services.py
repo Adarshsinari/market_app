@@ -9,7 +9,7 @@ BESTSELLER_MIN_SHOWN = 4
 CUSTOM_COUNT = 8
 
 # Row titles used when the admin has not written their own.
-DEFAULT_TITLES = {"bestsellers": "Bestsellers", "latest": "New Arrivals", "custom": "Featured"}
+DEFAULT_TITLES = {"categories": "Categories", "bestsellers": "Bestsellers", "latest": "New Arrivals", "custom": "Featured"}
 
 
 class StorefrontService:

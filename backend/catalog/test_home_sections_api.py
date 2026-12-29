@@ -29,6 +29,45 @@ class HomeSectionTests(OrderAPITestCase):
         body = {"enabled": True, "placement": "BOTTOM", "title": "", "product_ids": [], **data}
         return self.client.put(reverse("admin-custom-section"), body, format="json")
 
+    # --- Categories ---
+
+    def put_categories(self, **data):
+        self.as_admin()
+        body = {"enabled": True, "placement": "TOP", "title": "", **data}
+        return self.client.put(reverse("admin-categories-section"), body, format="json")
+
+    def categories_row(self):
+        self.client.credentials()
+        return self.client.get(reverse("store-categories-section")).data["data"]
+
+    def test_categories_row_defaults_to_shown_at_the_top_with_its_default_title(self):
+        self.assertEqual(self.categories_row(), {"enabled": True, "placement": "TOP", "title": "Categories"})
+        self.assertFalse(StorefrontSettings.objects.exists())  # reading writes nothing
+
+    def test_categories_row_can_be_retitled_moved_and_hidden(self):
+        response = self.put_categories(title="  Shop   by type ", placement="BOTTOM", enabled=False)
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(response.data["data"]["default_title"], "Categories")
+
+        self.assertEqual(self.categories_row(), {"enabled": False, "placement": "BOTTOM", "title": "Shop by type"})
+
+        self.put_categories(title="")
+        self.assertEqual(self.categories_row()["title"], "Categories")
+
+    def test_categories_row_rejects_bad_input_and_the_old_place(self):
+        self.assertEqual(self.put_categories(placement="AFTER_CATEGORIES").status_code, 400)
+        self.assertEqual(self.put_categories(title="x" * 61).status_code, 400)
+
+    def test_categories_row_keeps_the_colour_and_other_rows(self):
+        self.put_latest(title="Fresh")
+        row = StorefrontSettings.objects.get()
+        row.categories_color = "#112233"
+        row.save()
+
+        self.put_categories(title="Types")
+        row.refresh_from_db()
+        self.assertEqual((row.categories_color, row.latest_title, row.categories_title), ("#112233", "Fresh", "Types"))
+
     # --- Latest ---
 
     def test_latest_defaults_show_the_newest_under_the_default_title(self):

@@ -10,6 +10,7 @@ urlpatterns = [
     path("api/admin/categories/", include("catalog.urls")),
     path("api/admin/banners/", include("catalog.banner_urls")),
     path("api/admin/bestsellers/", include("catalog.bestseller_urls")),
+    path("api/admin/categories-section/", include("catalog.categories_section_urls")),
     path("api/admin/latest/", include("catalog.latest_urls")),
     path("api/admin/custom-section/", include("catalog.custom_section_urls")),
     path("api/admin/reviews/", include("catalog.review_urls")),

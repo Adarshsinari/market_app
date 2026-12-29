@@ -11,6 +11,27 @@ def clean_title(value):
     return " ".join((value or "").split())
 
 
+class CategoriesRowService:
+    """The Categories row on the home page: whether it shows, where, and its title."""
+
+    @classmethod
+    def current(cls, client):
+        settings, _ = StorefrontSettings.objects.get_or_create(client=client)
+
+        return settings
+
+    @classmethod
+    @transaction.atomic
+    def save(cls, client, data):
+        lock_store(client)
+        settings, _ = StorefrontSettings.objects.get_or_create(client=client)
+        settings.categories_enabled = data["enabled"]
+        settings.categories_placement = data["placement"]
+        settings.categories_title = clean_title(data["title"])
+
+        return save_checked(settings)
+
+
 class LatestService:
     """The Latest row: whether it shows, where, its title and how many of the newest products."""
 

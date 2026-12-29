@@ -451,6 +451,10 @@ def default_general():
     return {"background_color": "", "surface_color": "", "text_color": "", "button_color": "", "categories_color": ""}
 
 
+def default_categories():
+    return {"enabled": True, "placement": "TOP", "title": ""}
+
+
 def default_bestsellers():
     return {"enabled": True, "placement": "BOTTOM", "title": "", "color": ""}
 
@@ -468,16 +472,15 @@ class StorefrontSettings(models.Model):
     Choices the admin makes about the store front. One row per store, created when first needed.
 
     Plain columns hold the logo, favicon, widths, switches and the gradient. The JSON columns hold
-    the rest: general (the main colours) and one group per home page row (bestsellers, latest,
-    custom: enabled, placement, title, color, and count for latest). Code reads and writes them
+    the rest: general (the main colours) and one group per home page row (categories, bestsellers,
+    latest, custom: enabled, placement, title, color (not categories), and count for latest). Code reads and writes them
     through the shortcuts below (settings.latest_title), and clean() checks their shape.
     """
 
     class Placement(models.TextChoices):
-        # Where a home page row goes. Rows in the same place show as Latest, Bestsellers, Custom.
+        # Where a home page row goes. Rows in the same place show as Categories, Latest, Bestsellers, Custom.
         TOP = "TOP"  # right after the slider
-        AFTER_CATEGORIES = "AFTER_CATEGORIES"
-        BOTTOM = "BOTTOM"  # after everything else
+        BOTTOM = "BOTTOM"  # after the slider and the rows at the top
 
     class LatestCount(models.IntegerChoices):
         FOUR = 4
@@ -505,6 +508,10 @@ class StorefrontSettings(models.Model):
     # background_color, surface_color (header, footer, cards), text_color, button_color (buttons, cart badge)
     # and categories_color (the home page Categories section). Empty means the built-in look.
     general = models.JSONField(default=default_general)
+
+    # The Categories row (the top level categories as tiles): enabled, placement, title. Its colour is
+    # general.categories_color.
+    categories = models.JSONField(default=default_categories)
 
     # Rows: bestsellers (up to 8 picks), latest (the newest products) and custom (up to 8 hand picks,
     # Product.custom_position gives their order). title empty = the default title; color is optional.
@@ -539,6 +546,10 @@ class StorefrontSettings(models.Model):
     button_color = json_key("general", "button_color")
     categories_color = json_key("general", "categories_color")
 
+    categories_enabled = json_key("categories", "enabled")
+    categories_placement = json_key("categories", "placement")
+    categories_title = json_key("categories", "title")
+
     bestsellers_enabled = json_key("bestsellers", "enabled")
     bestsellers_placement = json_key("bestsellers", "placement")
     bestsellers_title = json_key("bestsellers", "title")
@@ -560,6 +571,7 @@ class StorefrontSettings(models.Model):
 
         for column, make in (
             ("general", default_general),
+            ("categories", default_categories),
             ("bestsellers", default_bestsellers),
             ("latest", default_latest),
             ("custom", default_custom),
@@ -576,7 +588,7 @@ class StorefrontSettings(models.Model):
         for key in default_general():
             self._check_colour(key, self.general[key], errors)
 
-        for column, make in (("bestsellers", default_bestsellers), ("latest", default_latest), ("custom", default_custom)):
+        for column in ("categories", "bestsellers", "latest", "custom"):
             row = getattr(self, column)
 
             if not isinstance(row["enabled"], bool):
@@ -588,7 +600,8 @@ class StorefrontSettings(models.Model):
             if not isinstance(row["title"], str) or len(row["title"]) > 60:
                 errors[f"{column}_title"] = "Enter at most 60 characters."
 
-            self._check_colour(f"{column}_color", row["color"], errors)
+            if "color" in row:
+                self._check_colour(f"{column}_color", row["color"], errors)
 
         if self.latest["count"] not in self.LatestCount.values:
             errors["latest_count"] = "Choose 4, 8 or 12."

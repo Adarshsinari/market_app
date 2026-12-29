@@ -1,5 +1,5 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { Building2, ChevronDown, Clock, FileText, Flame, GalleryHorizontal, LayoutPanelTop, Sparkles, Star, LayoutDashboard, LogOut, Menu, Package, Palette, ReceiptText, Tags, Users, X } from 'lucide-react'
+import { Building2, ChevronDown, Clock, FileText, Flame, GalleryHorizontal, LayoutGrid, LayoutPanelTop, Sparkles, Star, LayoutDashboard, LogOut, Menu, Package, Palette, ReceiptText, Tags, Users, X } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 
@@ -22,6 +22,7 @@ const storeLinks = [
     icon: LayoutPanelTop,
     children: [
       { to: '/admin/slider', label: 'Slider', icon: GalleryHorizontal },
+      { to: '/admin/category-tiles', label: 'Categories', icon: LayoutGrid },
       { to: '/admin/best-sellers', label: 'Best sellers', icon: Flame },
       { to: '/admin/new-arrivals', label: 'New arrivals', icon: Clock },
       { to: '/admin/spotlight', label: 'Spotlight', icon: Sparkles },

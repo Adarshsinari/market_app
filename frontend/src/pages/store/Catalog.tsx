@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/input'
 import type { Placement } from '@/api/bestsellers'
 import { useStoreBestsellers } from '@/api/bestsellers'
+import { useStoreCategoriesRow } from '@/api/homeSections'
 import { Bestsellers } from '@/components/store/Bestsellers'
 import { HeroSlider } from '@/components/store/HeroSlider'
 import { CustomSection } from '@/components/store/CustomSection'
@@ -61,14 +62,13 @@ function abstractBackground(name: string) {
 }
 
 /** The top level categories as picture tiles, for the home page. The tiles stretch to fill the row. */
-function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
-
+function CategoryTiles({ nodes, title }: { nodes: StoreCategory[]; title: string }) {
   if (nodes.length === 0) return null
 
   return (
     <HomeSection colour="categories_color" labelledBy="categories-heading">
       <h2 id="categories-heading" className="text-xl font-semibold">
-        Categories
+        {title}
       </h2>
       <ul className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3">
         {nodes.map((node) => (
@@ -238,6 +238,7 @@ export function CatalogPage() {
 
   const categories = useStoreCategories()
   const bestsellers = useStoreBestsellers()
+  const categoriesRow = useStoreCategoriesRow()
   const products = useStoreProducts({
     category: slug,
     q,
@@ -267,9 +268,10 @@ export function CatalogPage() {
 
   const title = q ? `Results for “${q}”` : (category?.name ?? 'All products')
 
-  // The rows that share a place show as Latest, Bestsellers, then Custom.
+  // The rows that share a place show as Categories, Latest, Bestsellers, then Custom.
   const rows = (place: Placement) => (
     <>
+      {categoriesRow.data?.enabled && categoriesRow.data.placement === place && <CategoryTiles nodes={tree} title={categoriesRow.data.title} />}
       <LatestProducts slot={place} />
       {bestsellers.data?.placement === place && <Bestsellers products={bestsellers.data.products} title={bestsellers.data.title} />}
       <CustomSection slot={place} />
@@ -283,8 +285,6 @@ export function CatalogPage() {
           <HeroSlider />
         </div>
         {rows('TOP')}
-        <CategoryTiles nodes={tree} />
-        {rows('AFTER_CATEGORIES')}
         {rows('BOTTOM')}
       </div>
     )
