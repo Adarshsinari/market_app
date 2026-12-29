@@ -15,8 +15,10 @@ const storeLinks = [
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/categories', label: 'Categories', icon: Tags },
   { to: '/admin/orders', label: 'Orders', icon: ReceiptText },
+  { to: '/admin/customers', label: 'Customers', icon: Users },
+  { to: '/admin/reviews', label: 'Reviews', icon: Star },
   {
-    label: 'Shop design',
+    label: 'Store design',
     icon: LayoutPanelTop,
     children: [
       { to: '/admin/slider', label: 'Slider', icon: GalleryHorizontal },
@@ -26,9 +28,7 @@ const storeLinks = [
       { to: '/admin/colours-logo', label: 'Colours & logo', icon: Palette },
     ],
   },
-  { to: '/admin/reviews', label: 'Reviews', icon: Star },
   { to: '/admin/policies', label: 'Policies', icon: FileText },
-  { to: '/admin/customers', label: 'Customers', icon: Users },
 ]
 
 const superLinks = [dashboard, { to: '/admin/clients', label: 'Clients', icon: Building2 }]
