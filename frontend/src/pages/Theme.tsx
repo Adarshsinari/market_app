@@ -144,7 +144,7 @@ function BrandUpload({ kind, label, info, current }: { kind: BrandPicture; label
         <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded border border-slate-200 bg-slate-50">
           {current && <img src={current} alt="" className="max-h-full max-w-full object-contain" />}
         </div>
-        <div className="flex items-center gap-2 text-sm">
+        <div className="flex flex-col items-start gap-1.5 text-sm">
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
