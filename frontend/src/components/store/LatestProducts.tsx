@@ -15,7 +15,7 @@ export function LatestProducts({ slot }: { slot: Placement }) {
   return (
     <HomeSection colour="latest_color" labelledBy="latest-heading">
       <h2 id="latest-heading" className="text-xl font-semibold">
-        {latest.data?.title ?? 'Latest'}
+        {latest.data?.title ?? 'New Arrivals'}
       </h2>
       {latest.isPending ? (
         <ProductGridSkeleton count={4} />

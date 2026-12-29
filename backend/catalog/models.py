@@ -456,7 +456,7 @@ class StorefrontSettings(models.Model):
         default=Placement.BOTTOM,
     )
 
-    # Row titles: empty means the default ("Bestsellers", "Latest", "Featured").
+    # Row titles: empty means the default ("Bestsellers", "New Arrivals", "Featured").
     bestsellers_title = models.CharField(max_length=60, blank=True, default="")
 
     latest_enabled = models.BooleanField(default=True)
