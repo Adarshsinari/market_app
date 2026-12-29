@@ -17,6 +17,7 @@ class ThemeWriteSerializer(serializers.Serializer):
     gradient_bg_enabled = serializers.BooleanField()
     sections_bg_enabled = serializers.BooleanField()
     gradient_bg_color = serializers.CharField(max_length=7, allow_blank=True)
+    gradient_bg_color3 = serializers.CharField(max_length=7, allow_blank=True)
     gradient_bg_direction = serializers.ChoiceField(choices=StorefrontSettings.GradientDirection.choices)
     surface_color = serializers.CharField(max_length=7, allow_blank=True)
     text_color = serializers.CharField(max_length=7, allow_blank=True)

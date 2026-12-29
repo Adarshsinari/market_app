@@ -179,8 +179,11 @@ class StorefrontSettings(models.Model):
     gradient_bg_enabled = models.BooleanField(default=False)
     sections_bg_enabled = models.BooleanField(default=False)
 
-    # With gradient_bg_color set, the page background fades from general.background_color to it.
+    # With gradient_bg_color set, the page background fades from general.background_color to it (and on to
+    # gradient_bg_color3 when that is set too: at most 3 colours).
     gradient_bg_color = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
+    # An optional third colour: the gradient then runs background_color, gradient_bg_color, gradient_bg_color3.
+    gradient_bg_color3 = models.CharField(max_length=7, blank=True, default="", validators=[hex_colour])
     gradient_bg_direction = models.CharField(max_length=10, choices=GradientDirection.choices, default=GradientDirection.DOWN)
 
     updated_at = models.DateTimeField(auto_now=True)
@@ -256,6 +259,9 @@ class StorefrontSettings(models.Model):
 
         if self.gradient_bg_color and not self.background_color:
             errors["gradient_bg_color"] = "Pick the first background colour too, to make a gradient."
+
+        if self.gradient_bg_color3 and not self.gradient_bg_color:
+            errors["gradient_bg_color3"] = "Pick the second gradient colour first."
 
         if errors:
             raise ValidationError(errors)

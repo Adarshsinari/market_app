@@ -17,6 +17,7 @@ export type StoreTheme = {
   background_color: string
   /** With this set, the background fades from the first colour to this one. */
   gradient_bg_color: string
+  gradient_bg_color3: string
   gradient_bg_direction: GradientDirection
   surface_color: string
   text_color: string

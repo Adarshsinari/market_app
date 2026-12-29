@@ -7,13 +7,13 @@ from .models import StorefrontSettings
 
 
 COLOUR_FIELDS = (
-    "background_color", "gradient_bg_color", "surface_color", "text_color", "button_color",
+    "background_color", "gradient_bg_color", "gradient_bg_color3", "surface_color", "text_color", "button_color",
     "categories_color", "latest_color", "bestsellers_color", "custom_color",
 )
 # Choices keep their stored value; "" (or the default) means the built-in look.
 FIELDS = COLOUR_FIELDS + ("gradient_bg_direction", "banner_width", "sections_width")
 SWITCHES = ("gradient_bg_enabled", "sections_bg_enabled")
-GRADIENT_ONLY = ("gradient_bg_color",)
+GRADIENT_ONLY = ("gradient_bg_color", "gradient_bg_color3")
 SECTION_ONLY = ("categories_color", "latest_color", "bestsellers_color", "custom_color")
 
 

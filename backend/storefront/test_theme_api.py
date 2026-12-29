@@ -16,7 +16,7 @@ MEDIA_ROOT = tempfile.mkdtemp()
 BLANK = {
     "banner_width": "WIDE", "sections_width": "WIDE",
     "gradient_bg_enabled": False, "sections_bg_enabled": False,
-    "background_color": "", "gradient_bg_color": "", "gradient_bg_direction": "DOWN", "surface_color": "",
+    "background_color": "", "gradient_bg_color": "", "gradient_bg_color3": "", "gradient_bg_direction": "DOWN", "surface_color": "",
     "text_color": "", "button_color": "", "categories_color": "",
     "latest_color": "", "bestsellers_color": "", "custom_color": "",
 }
@@ -196,3 +196,17 @@ class ThemeTests(APITestCase):
         row = StorefrontSettings.objects.get(client=self.store)
         self.assertEqual(row.latest, {"enabled": True, "placement": "TOP", "title": "Fresh", "color": "#111111", "count": 8})
         self.assertEqual((row.custom["color"], row.general["surface_color"]), ("#222222", "#333333"))
+
+    def test_a_gradient_can_have_a_third_colour_but_only_after_the_second(self):
+        self.put(background_color="#111111", gradient_bg_enabled=True, gradient_bg_color="#222222", gradient_bg_color3="#333333")
+        self.assertEqual(self.shop_theme()["gradient_bg_color3"], "#333333")
+
+        response = self.put(background_color="#111111", gradient_bg_color3="#333333")
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(self.put(background_color="#111111", gradient_bg_color="#222222", gradient_bg_color3="blue").status_code, 400)
+
+        # Switching the gradient off hides both extra colours from the store but keeps them.
+        self.put(background_color="#111111", gradient_bg_enabled=False, gradient_bg_color="#222222", gradient_bg_color3="#333333")
+        shop = self.shop_theme()
+        self.assertEqual((shop["gradient_bg_color"], shop["gradient_bg_color3"]), ("", ""))
+        self.assertEqual(self.client.get(reverse("admin-theme")).data["data"]["gradient_bg_color3"], "#333333")

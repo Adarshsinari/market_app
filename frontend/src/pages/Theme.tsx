@@ -20,6 +20,7 @@ const DEFAULTS: StoreTheme = {
   sections_bg_enabled: false,
   background_color: '#f8fafc',
   gradient_bg_color: '#e0f2fe',
+  gradient_bg_color3: '#fce7f3',
   gradient_bg_direction: 'DOWN',
   surface_color: '#ffffff',
   text_color: '#0f172a',
@@ -33,7 +34,7 @@ const DEFAULTS: StoreTheme = {
 const BLANK_THEME: StoreTheme = {
   banner_width: 'WIDE', sections_width: 'WIDE',
   gradient_bg_enabled: false, sections_bg_enabled: false,
-  background_color: '', gradient_bg_color: '', gradient_bg_direction: 'DOWN', surface_color: '', text_color: '', button_color: '',
+  background_color: '', gradient_bg_color: '', gradient_bg_color3: '', gradient_bg_direction: 'DOWN', surface_color: '', text_color: '', button_color: '',
   categories_color: '', latest_color: '', bestsellers_color: '', custom_color: '',
 }
 
@@ -58,7 +59,7 @@ const SECTIONS: { key: ColourKey; label: string; hint: string }[] = [
   { key: 'custom_color', label: 'Spotlight Section', hint: 'A band of colour across the full width, behind the Spotlight row.' },
 ]
 
-function ColourField({ label, hint, value, fallback, onChange }: { label: string; hint: string; value: string; fallback: string; onChange: (value: string) => void }) {
+function ColourField({ label, hint, value, fallback, onChange, clearLabel = 'Use built-in', emptyLabel = 'Built-in look' }: { label: string; hint: string; value: string; fallback: string; onChange: (value: string) => void; clearLabel?: string; emptyLabel?: string }) {
   const id = useId()
 
   return (
@@ -74,10 +75,10 @@ function ColourField({ label, hint, value, fallback, onChange }: { label: string
         onChange={(event) => onChange(event.target.value)}
       />
       <p className="text-xs text-slate-500">
-        {value ? value : 'Built-in look'} · {hint}{' '}
+        {value ? value : emptyLabel} · {hint}{' '}
         {value && (
           <button type="button" className="underline" onClick={() => onChange('')}>
-            Use built-in
+            {clearLabel}
           </button>
         )}
       </p>
@@ -96,7 +97,7 @@ function Preview({ theme }: { theme: StoreTheme }) {
   }
 
   return (
-    <div aria-label="Preview" className="overflow-hidden rounded-lg border border-slate-200" style={{ backgroundColor: colours.bg, ...backgroundStyle({ ...theme, gradient_bg_color: theme.gradient_bg_enabled ? theme.gradient_bg_color : '' }), color: colours.text }}>
+    <div aria-label="Preview" className="overflow-hidden rounded-lg border border-slate-200" style={{ backgroundColor: colours.bg, ...backgroundStyle({ ...theme, gradient_bg_color: theme.gradient_bg_enabled ? theme.gradient_bg_color : '', gradient_bg_color3: theme.gradient_bg_enabled ? theme.gradient_bg_color3 : '' }), color: colours.text }}>
       <div className="flex items-center justify-between px-4 py-3" style={{ backgroundColor: colours.header }}>
         <span className="font-semibold">Your store</span>
         <span className="rounded-full px-2 text-xs" style={{ backgroundColor: colours.accent, color: readableOn(colours.accent) }}>
@@ -184,6 +185,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
   const warnings = [
     ['the page background', theme.background_color || DEFAULTS.background_color],
     ['the second background colour', theme.gradient_bg_enabled ? theme.gradient_bg_color : ''],
+    ['the third background colour', theme.gradient_bg_enabled ? theme.gradient_bg_color3 : ''],
     ['the header, footer and cards', theme.surface_color || DEFAULTS.surface_color],
     ...(theme.sections_bg_enabled
       ? [
@@ -292,14 +294,23 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
           </label>
           {theme.gradient_bg_enabled ? (
             <>
-              <p className="text-xs text-slate-500">The page background fades from the page background colour above into this one.</p>
+              <p className="text-xs text-slate-500">The page background fades from the page background colour above into the colours here. Use one or two, so the gradient has 2 or 3 colours.</p>
               <div className="grid gap-5 sm:grid-cols-2">
                 <ColourField
                   label="Fade Into"
-                  hint="The second background colour."
+                  hint="The second colour."
                   value={theme.gradient_bg_color}
                   fallback={DEFAULTS.gradient_bg_color}
                   onChange={(value) => setTheme({ ...theme, gradient_bg_color: value })}
+                />
+                <ColourField
+                  label="Then Fade Into (Optional)"
+                  hint="A third colour."
+                  value={theme.gradient_bg_color3}
+                  fallback={DEFAULTS.gradient_bg_color3}
+                  clearLabel="Remove"
+                  emptyLabel="Not used"
+                  onChange={(value) => setTheme({ ...theme, gradient_bg_color3: value })}
                 />
                 <div className="space-y-1">
                   <label htmlFor="gradient-direction" className={FIELD_LABEL}>
@@ -319,12 +330,15 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
                   </Select>
                 </div>
               </div>
+              {theme.gradient_bg_color3 && !theme.gradient_bg_color && (
+                <p role="status" className="text-xs text-amber-800">Pick the second colour before the third.</p>
+              )}
               {theme.gradient_bg_color && !theme.background_color && (
                 <p role="status" className="text-xs text-amber-800">Pick a page background colour too: it is where the gradient starts.</p>
               )}
             </>
           ) : (
-            <p className="text-xs text-slate-500">Switch this on to fade the page background between two colours.</p>
+            <p className="text-xs text-slate-500">Switch this on to fade the page background between two or three colours.</p>
           )}
         </section>
 
