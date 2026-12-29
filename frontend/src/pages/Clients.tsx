@@ -96,7 +96,7 @@ export function ClientsPage() {
       <Dialog
         open={adding}
         onOpenChange={setAdding}
-        title="Add client"
+        title="Add Client"
         description="Creates the client and its admin. The admin can sign in on the domain right away."
       >
         {adding && <ClientForm onSubmit={(values) => create.mutateAsync(values)} onDone={() => setAdding(false)} />}

@@ -157,7 +157,7 @@ export function ProductCreatePage() {
   return (
     <form onSubmit={submit} className="mx-auto w-full max-w-[100rem] space-y-5">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">New product</h1>
+        <h1 className="text-2xl font-semibold">New Product</h1>
         <Link to="/admin/products" className="text-sm underline">
           Back to products
         </Link>
@@ -366,7 +366,7 @@ function ProductEditor({ product }: { product: Product }) {
           setArchiving(open)
           if (!open) archive.reset()
         }}
-        title="Archive this product?"
+        title="Archive This Product?"
         description="The product is kept with its variants but marked archived. You can make it active again by changing its status."
         confirmLabel="Archive"
         busy={archive.isPending}
@@ -416,7 +416,7 @@ function VariantDialog({ productId, variant, onClose }: { productId: number; var
   })
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} title={variant ? 'Edit variant' : 'New variant'} wide>
+    <Dialog open onOpenChange={(open) => !open && onClose()} title={variant ? 'Edit Variant' : 'New Variant'} wide>
       <form onSubmit={submit} className="space-y-3">
         <VariantFields form={form} prefix="" />
         <FormError message={formError} />

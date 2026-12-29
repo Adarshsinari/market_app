@@ -150,7 +150,7 @@ export function ProductImages({ product }: { product: Product }) {
             remove.reset()
           }
         }}
-        title="Remove this image?"
+        title="Remove This Image?"
         description="It disappears from the product. The file itself is kept."
         confirmLabel="Remove"
         busy={remove.isPending}

@@ -176,7 +176,7 @@ function CategoryDialog({ target, tree, onClose }: { target: DialogTarget; tree:
   const { errors } = form.formState
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} title={category ? 'Edit category' : 'New category'}>
+    <Dialog open onOpenChange={(open) => !open && onClose()} title={category ? 'Edit Category' : 'New Category'}>
       <form onSubmit={submit} className="space-y-3">
         <Field label="Name" htmlFor="category-name" error={errors.name?.message}>
           <Input id="category-name" autoFocus aria-invalid={!!errors.name} {...form.register('name')} />

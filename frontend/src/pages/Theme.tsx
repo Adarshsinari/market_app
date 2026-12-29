@@ -209,7 +209,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
       <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm lg:col-span-2">
-        <h2 className={CARD_TITLE}>Logo and favicon</h2>
+        <h2 className={CARD_TITLE}>Logo And Favicon</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           <BrandUpload kind="logo" label="Logo" current={pictures.logo} info="Shown in the header instead of your store name. JPEG, PNG or WebP, up to 5 MB. A wide picture on a transparent background works best." />
           <BrandUpload kind="favicon" label="Favicon" current={pictures.favicon} info="The small icon in the browser tab. Use a square picture, at least 64 × 64 pixels (JPEG, PNG or WebP, up to 5 MB)." />
@@ -234,7 +234,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
         </section>
 
         <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-          <h2 className={CARD_TITLE}>Home page width</h2>
+          <h2 className={CARD_TITLE}>Home Page Width</h2>
           <div className="grid gap-5 sm:grid-cols-2">
             {([
               ['banner_width', 'Banner', 'How wide the slider at the top of the home page is. Full width runs the pictures edge to edge, without rounded corners.'],
@@ -262,7 +262,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
         <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
           <label className={`flex items-center gap-2 ${CARD_TITLE}`}>
             <input type="checkbox" checked={theme.sections_enabled} onChange={(event) => setTheme({ ...theme, sections_enabled: event.target.checked })} />
-            Section colours
+            Section Colours
           </label>
           {theme.sections_enabled ? (
             <>
@@ -288,7 +288,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
         <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
           <label className={`flex items-center gap-2 ${CARD_TITLE}`}>
             <input type="checkbox" checked={theme.gradient_enabled} onChange={(event) => setTheme({ ...theme, gradient_enabled: event.target.checked })} />
-            Gradient background
+            Gradient Background
           </label>
           {theme.gradient_enabled ? (
             <>
@@ -360,7 +360,7 @@ export function ThemePage() {
 
   return (
     <div className="mx-auto w-full max-w-[100rem] space-y-5">
-      <h1 className="text-2xl font-semibold">Colours & logo</h1>
+      <h1 className="text-2xl font-semibold">Colours & Logo</h1>
 
       {theme.isError && <FormError message="Could not load the colours." />}
       {theme.isPending && <PageSkeleton />}

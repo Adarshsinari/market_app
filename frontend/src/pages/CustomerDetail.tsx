@@ -54,7 +54,7 @@ export function CustomerDetailPage() {
           </div>
 
           <section className="rounded-lg bg-white p-5 shadow-sm">
-            <h2 className="mb-3 font-medium">Recent orders</h2>
+            <h2 className="mb-3 font-medium">Recent Orders</h2>
             {data.recent_orders.length === 0 ? (
               <p className="text-sm text-slate-500">No orders yet.</p>
             ) : (
@@ -78,7 +78,7 @@ export function CustomerDetailPage() {
           </section>
 
           <section className="rounded-lg bg-white p-5 shadow-sm">
-            <h2 className="mb-3 font-medium">Saved addresses</h2>
+            <h2 className="mb-3 font-medium">Saved Addresses</h2>
             {data.addresses.length === 0 ? (
               <p className="text-sm text-slate-500">None saved.</p>
             ) : (

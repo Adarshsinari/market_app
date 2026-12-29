@@ -191,7 +191,7 @@ export function BannersPage() {
         ))}
       </ul>
 
-      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} title={editing === 'new' ? 'Add banner' : 'Edit banner'}>
+      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)} title={editing === 'new' ? 'Add Banner' : 'Edit Banner'}>
         {editing !== null && <BannerForm banner={editing === 'new' ? undefined : editing} onDone={() => setEditing(null)} />}
       </Dialog>
     </div>

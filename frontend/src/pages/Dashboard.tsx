@@ -49,7 +49,7 @@ function AdminView({ data }: { data: AdminDashboard }) {
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Panel title="Orders by status">
+        <Panel title="Orders By Status">
           <ul className="space-y-2 text-sm">
             {statuses.map((status) => (
               <li key={status} className="flex items-center justify-between">
@@ -65,7 +65,7 @@ function AdminView({ data }: { data: AdminDashboard }) {
           )}
         </Panel>
 
-        <Panel title="Recent orders">
+        <Panel title="Recent Orders">
           {data.recent_orders.length === 0 ? (
             <p className="text-sm text-slate-500">No orders yet.</p>
           ) : (
@@ -109,7 +109,7 @@ function SuperView({ data }: { data: SuperDashboard }) {
         <Stat label="Customers" value={data.customers} note="All clients" />
       </div>
 
-      <Panel title="Newest clients">
+      <Panel title="Newest Clients">
         <ul className="divide-y divide-slate-100 text-sm">
           {data.recent_clients.map((client) => (
             <li key={client.id} className="flex items-center justify-between gap-3 py-2">

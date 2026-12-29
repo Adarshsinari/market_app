@@ -68,7 +68,7 @@ export function BestsellersPage() {
 
   return (
     <div className="mx-auto w-full max-w-[100rem] space-y-5">
-      <h1 className="text-2xl font-semibold">Best sellers</h1>
+      <h1 className="text-2xl font-semibold">Best Sellers</h1>
 
       {settings.isError && <FormError message="Could not load the settings." />}
       {settings.isPending && <PageSkeleton />}

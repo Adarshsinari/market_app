@@ -244,7 +244,7 @@ function OrderEditor({ order }: { order: Order }) {
         </section>
 
         <section className="rounded-lg bg-white p-6 text-sm shadow-sm">
-          <h2 className="mb-2 font-semibold">Ship to</h2>
+          <h2 className="mb-2 font-semibold">Ship To</h2>
           <p>{order.shipping_name}</p>
           <p>{order.shipping_address_line1}</p>
           {order.shipping_address_line2 && <p>{order.shipping_address_line2}</p>}

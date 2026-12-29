@@ -105,7 +105,7 @@ export function ClientDetailPage() {
             </section>
           </div>
 
-          <Dialog open={editing} onOpenChange={setEditing} title="Edit client">
+          <Dialog open={editing} onOpenChange={setEditing} title="Edit Client">
             {editing && (
               <ClientForm client={data} onSubmit={(values) => edit.mutateAsync(values)} onDone={() => setEditing(false)} />
             )}
@@ -113,7 +113,7 @@ export function ClientDetailPage() {
 
           {data.admin && (
             <>
-              <Dialog open={editingAdmin} onOpenChange={setEditingAdmin} title="Edit admin">
+              <Dialog open={editingAdmin} onOpenChange={setEditingAdmin} title="Edit Admin">
                 {editingAdmin && (
                   <ClientAdminForm
                     admin={data.admin}
@@ -126,7 +126,7 @@ export function ClientDetailPage() {
               <ConfirmDialog
                 open={togglingAdmin}
                 onOpenChange={setTogglingAdmin}
-                title={data.admin.status === 'ACTIVE' ? 'Switch this admin off?' : 'Switch this admin on?'}
+                title={data.admin.status === 'ACTIVE' ? 'Switch This Admin Off?' : 'Switch This Admin On?'}
                 description={
                   data.admin.status === 'ACTIVE'
                     ? 'They are signed out and cannot sign in until you switch them on again. The store stays online.'
@@ -148,7 +148,7 @@ export function ClientDetailPage() {
           <ConfirmDialog
             open={toggling}
             onOpenChange={setToggling}
-            title={data.status === 'ACTIVE' ? 'Deactivate this client?' : 'Activate this client?'}
+            title={data.status === 'ACTIVE' ? 'Deactivate This Client?' : 'Activate This Client?'}
             description={
               data.status === 'ACTIVE'
                 ? 'Its store and admin login go offline. Nothing is deleted, and you can activate it again.'
