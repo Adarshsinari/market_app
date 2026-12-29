@@ -201,110 +201,125 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
         </div>
       </section>
 
-      <section className="grid content-start gap-5 rounded-lg bg-white p-5 shadow-sm xl:grid-cols-2">
-        {FIELDS.map((field) => (
-          <ColourField
-            key={field.key}
-            label={field.label}
-            hint={field.hint}
-            value={theme[field.key]}
-            fallback={DEFAULTS[field.key]}
-            onChange={(value) => setTheme({ ...theme, [field.key]: value })}
-          />
-        ))}
-
-        <fieldset className="space-y-3 rounded-md border border-slate-200 p-3">
-          <legend className="px-1 text-sm font-medium">Home page width</legend>
-          {([
-            ['banner_width', 'Banner (slider)', 'Full width runs the pictures edge to edge, without rounded corners.'],
-            ['sections_width', 'Sections', 'Categories, Latest and Bestsellers. Coloured bands always run across the whole page; this is how wide their content is.'],
-          ] as const).map(([key, label, hint]) => (
-            <div key={key} className="space-y-1">
-              <label htmlFor={key} className="text-sm font-medium">
-                {label}
-              </label>
-              <Select id={key} className="max-w-xs" value={theme[key]} onChange={(event) => setTheme({ ...theme, [key]: event.target.value as StoreWidth })}>
-                {Object.entries(WIDTH_LABELS).map(([value, text]) => (
-                  <option key={value} value={value}>
-                    {text}
-                  </option>
-                ))}
-              </Select>
-              <p className="text-xs text-slate-500">{hint}</p>
-            </div>
-          ))}
-        </fieldset>
-
-        <fieldset className="space-y-3 rounded-md border border-slate-200 p-3">
-          <label className="flex items-center gap-2 text-sm font-medium">
-            <input type="checkbox" checked={theme.gradient_enabled} onChange={(event) => setTheme({ ...theme, gradient_enabled: event.target.checked })} />
-            Use a gradient background
-          </label>
-          {theme.gradient_enabled && (
-            <>
-              <p className="text-xs text-slate-500">The page background fades from the page background colour above into this one.</p>
+      <div className="space-y-5">
+        <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+          <h2 className="font-medium">Colours</h2>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {FIELDS.map((field) => (
               <ColourField
-                label="Fade into"
-                hint="The second background colour."
-                value={theme.background_color2}
-                fallback={DEFAULTS.background_color2}
-                onChange={(value) => setTheme({ ...theme, background_color2: value })}
+                key={field.key}
+                label={field.label}
+                hint={field.hint}
+                value={theme[field.key]}
+                fallback={DEFAULTS[field.key]}
+                onChange={(value) => setTheme({ ...theme, [field.key]: value })}
               />
-              <div className="space-y-1">
-                <label htmlFor="gradient-direction" className="text-sm font-medium">
-                  Direction
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+          <h2 className="font-medium">Home page width</h2>
+          <div className="grid gap-5 sm:grid-cols-2">
+            {([
+              ['banner_width', 'Banner (slider)', 'Full width runs the pictures edge to edge, without rounded corners.'],
+              ['sections_width', 'Sections', 'Categories, Latest and Bestsellers. Coloured bands always run across the whole page; this is how wide their content is.'],
+            ] as const).map(([key, label, hint]) => (
+              <div key={key} className="space-y-1">
+                <label htmlFor={key} className="text-sm font-medium">
+                  {label}
                 </label>
-                <Select
-                  id="gradient-direction"
-                  className="max-w-xs"
-                  value={theme.gradient_direction}
-                  onChange={(event) => setTheme({ ...theme, gradient_direction: event.target.value as GradientDirection })}
-                >
-                  {Object.entries(DIRECTION_LABELS).map(([value, label]) => (
+                <Select id={key} className="max-w-xs" value={theme[key]} onChange={(event) => setTheme({ ...theme, [key]: event.target.value as StoreWidth })}>
+                  {Object.entries(WIDTH_LABELS).map(([value, text]) => (
                     <option key={value} value={value}>
-                      {label}
+                      {text}
                     </option>
                   ))}
                 </Select>
+                <p className="text-xs text-slate-500">{hint}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+          <label className="flex items-center gap-2 font-medium">
+            <input type="checkbox" checked={theme.sections_enabled} onChange={(event) => setTheme({ ...theme, sections_enabled: event.target.checked })} />
+            Section colours
+          </label>
+          {theme.sections_enabled ? (
+            <>
+              <p className="text-xs text-slate-500">Give one part of the home page its own full-width band of colour. Blank keeps the colours above.</p>
+              <div className="grid gap-5 sm:grid-cols-2">
+                {SECTIONS.map((field) => (
+                  <ColourField
+                    key={field.key}
+                    label={field.label}
+                    hint={field.hint}
+                    value={theme[field.key]}
+                    fallback={DEFAULTS[field.key]}
+                    onChange={(value) => setTheme({ ...theme, [field.key]: value })}
+                  />
+                ))}
+              </div>
+            </>
+          ) : (
+            <p className="text-xs text-slate-500">Switch this on to give the Categories, Latest and Bestsellers rows their own colour.</p>
+          )}
+        </section>
+
+        <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+          <label className="flex items-center gap-2 font-medium">
+            <input type="checkbox" checked={theme.gradient_enabled} onChange={(event) => setTheme({ ...theme, gradient_enabled: event.target.checked })} />
+            Gradient background
+          </label>
+          {theme.gradient_enabled ? (
+            <>
+              <p className="text-xs text-slate-500">The page background fades from the page background colour above into this one.</p>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <ColourField
+                  label="Fade into"
+                  hint="The second background colour."
+                  value={theme.background_color2}
+                  fallback={DEFAULTS.background_color2}
+                  onChange={(value) => setTheme({ ...theme, background_color2: value })}
+                />
+                <div className="space-y-1">
+                  <label htmlFor="gradient-direction" className="text-sm font-medium">
+                    Direction
+                  </label>
+                  <Select
+                    id="gradient-direction"
+                    className="max-w-xs"
+                    value={theme.gradient_direction}
+                    onChange={(event) => setTheme({ ...theme, gradient_direction: event.target.value as GradientDirection })}
+                  >
+                    {Object.entries(DIRECTION_LABELS).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
               </div>
               {theme.background_color2 && !theme.background_color && (
                 <p role="status" className="text-xs text-amber-800">Pick a page background colour too: it is where the gradient starts.</p>
               )}
             </>
+          ) : (
+            <p className="text-xs text-slate-500">Switch this on to fade the page background between two colours.</p>
           )}
-        </fieldset>
-
-        <fieldset className="space-y-3 rounded-md border border-slate-200 p-3">
-          <label className="flex items-center gap-2 text-sm font-medium">
-            <input type="checkbox" checked={theme.sections_enabled} onChange={(event) => setTheme({ ...theme, sections_enabled: event.target.checked })} />
-            Use section colours
-          </label>
-          {theme.sections_enabled && (
-            <>
-              <p className="text-xs text-slate-500">Give one part of the home page its own full-width band of colour. Blank keeps the colours above.</p>
-              {SECTIONS.map((field) => (
-                <ColourField
-                  key={field.key}
-                  label={field.label}
-                  hint={field.hint}
-                  value={theme[field.key]}
-                  fallback={DEFAULTS[field.key]}
-                  onChange={(value) => setTheme({ ...theme, [field.key]: value })}
-                />
-              ))}
-            </>
-          )}
-        </fieldset>
+        </section>
 
         {warnings.length > 0 && (
-          <p role="status" className="rounded-md bg-amber-50 p-2 text-sm text-amber-800 xl:col-span-2">
+          <p role="status" className="rounded-md bg-amber-50 p-2 text-sm text-amber-800">
             The text colour is hard to read on {warnings.map(([name]) => name).join(' and ')}. Pick colours that differ more.
           </p>
         )}
 
-        <div className="xl:col-span-2">{message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}</div>
+        {message && (message.ok ? <p role="status" className="text-sm text-green-700">{message.text}</p> : <FormError message={message.text} />)}
 
-        <div className="sticky bottom-0 -mx-5 -mb-5 flex gap-2 xl:col-span-2 rounded-b-lg border-t border-slate-200 bg-white/90 px-5 py-3 backdrop-blur">
+        <div className="sticky bottom-0 -mx-4 flex gap-2 border-t border-slate-200 bg-slate-50/90 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
           <Button onClick={() => void submit()} disabled={save.isPending}>
             {save.isPending ? 'Saving…' : 'Save'}
           </Button>
@@ -312,9 +327,9 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
             Reset to built-in look
           </Button>
         </div>
-      </section>
+      </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2 lg:sticky lg:top-4 lg:self-start">
         <h2 className="text-sm font-medium">Preview</h2>
         <Preview theme={theme} />
         <p className="text-xs text-slate-500">A rough guide. Open your store to see the real thing.</p>
