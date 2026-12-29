@@ -158,14 +158,16 @@ function BrandUpload({ kind, label, info, current }: { kind: BrandPicture; label
           />
           {current && (
             <Button
-              variant="destructive"
+              variant="outline"
               size="sm"
+              className="gap-1.5 border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100 focus-visible:outline-red-600"
               title={`Remove ${label.toLowerCase()}`}
               aria-label={`Remove ${label.toLowerCase()}`}
               disabled={picture.isPending}
               onClick={() => void change(null)}
             >
               <Trash2 size={14} />
+              Remove
             </Button>
           )}
         </div>
