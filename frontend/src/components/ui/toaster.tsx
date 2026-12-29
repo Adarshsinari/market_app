@@ -8,7 +8,7 @@ export function Toaster() {
   const toasts = useSyncExternalStore(subscribeToasts, getToasts)
 
   return (
-    <div aria-live="polite" className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2">
+    <div aria-live="polite" className="pointer-events-none fixed top-4 right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2">
       {toasts.map((toast) => (
         <div
           key={toast.id}
