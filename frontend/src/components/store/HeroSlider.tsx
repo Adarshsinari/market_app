@@ -2,7 +2,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+import { useStoreInfo } from '@/api/store'
 import { useStoreBanners, type StoreBanner } from '@/api/banners'
+import { Container } from '@/components/store/Container'
 import { LoadingRegion, Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
@@ -29,6 +31,8 @@ function SlideButton({ banner }: { banner: StoreBanner }) {
 /** The home page slides set by the store's admin. Shows nothing when there are none. */
 export function HeroSlider() {
   const query = useStoreBanners()
+  const width = useStoreInfo().data?.theme.banner_width ?? 'WIDE'
+  const full = width === 'FULL'  // edge to edge: no side space and no rounded corners
   const banners = query.data ?? []
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -47,9 +51,11 @@ export function HeroSlider() {
 
   if (query.isPending) {
     return (
-      <LoadingRegion>
-        <Skeleton className="h-48 w-full rounded-lg sm:h-72" />
-      </LoadingRegion>
+      <Container width={width} flush={full}>
+        <LoadingRegion>
+          <Skeleton className={`h-48 w-full sm:h-72 ${full ? 'rounded-none' : 'rounded-lg'}`} />
+        </LoadingRegion>
+      </Container>
     )
   }
 
@@ -58,10 +64,11 @@ export function HeroSlider() {
   const go = (to: number) => setIndex((to + count) % count)
 
   return (
+    <Container width={width} flush={full}>
     <section
       aria-roledescription="carousel"
       aria-label="Offers"
-      className="relative overflow-hidden rounded-lg bg-slate-900"
+      className={`relative overflow-hidden bg-slate-900 ${full ? '' : 'rounded-lg'}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
@@ -120,5 +127,6 @@ export function HeroSlider() {
         </>
       )}
     </section>
+    </Container>
   )
 }

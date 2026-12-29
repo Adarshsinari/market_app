@@ -14,6 +14,7 @@ from .test_product_image_api import picture
 MEDIA_ROOT = tempfile.mkdtemp()
 
 BLANK = {
+    "banner_width": "WIDE", "sections_width": "WIDE",
     "gradient_enabled": False, "sections_enabled": False,
     "background_color": "", "background_color2": "", "gradient_direction": "DOWN", "surface_color": "",
     "text_color": "", "accent_color": "", "categories_color": "",
@@ -107,6 +108,15 @@ class ThemeTests(APITestCase):
         )
         shop = self.shop_theme()
         self.assertEqual((shop["background_color2"], shop["categories_color"]), ("#e0f2fe", ""))
+
+    def test_widths_are_one_of_the_offered_choices(self):
+        self.assertEqual(self.put(banner_width="FULL", sections_width="NARROW").status_code, 200)
+
+        shop = self.shop_theme()
+        self.assertEqual((shop["banner_width"], shop["sections_width"]), ("FULL", "NARROW"))
+
+        self.assertEqual(self.put(banner_width="HUGE").status_code, 400)
+        self.assertEqual(self.put(sections_width="").status_code, 400)
 
     def test_a_gradient_needs_its_first_colour(self):
         response = self.put(background_color2="#E0F2FE")

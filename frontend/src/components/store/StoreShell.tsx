@@ -1,10 +1,11 @@
 import { Search, ShoppingCart } from 'lucide-react'
 import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
-import { Link, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useStoreInfo } from '@/api/store'
 import { POLICIES } from '@/pages/store/Policy'
 import { AccountMenu } from '@/components/store/AccountMenu'
+import { Container } from '@/components/store/Container'
 import { Input } from '@/components/ui/input'
 import { useCart } from '@/lib/cart'
 import { readableOn } from '@/lib/colour'
@@ -16,6 +17,7 @@ export function StoreShell() {
   const info = useStoreInfo()
   const cart = useCart()
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const [params] = useSearchParams()
   // Typing is local; the URL changes when the search is submitted.
   const [search, setSearch] = useState(params.get('q') ?? '')
@@ -100,8 +102,15 @@ export function StoreShell() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[96rem] flex-1 px-4 py-6 sm:px-6 lg:px-8">
-        <Outlet />
+      {/* The home page lays out its own rows, each with the width the admin chose. */}
+      <main className="flex-1">
+        {pathname === '/' ? (
+          <Outlet />
+        ) : (
+          <Container className="py-6">
+            <Outlet />
+          </Container>
+        )}
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">

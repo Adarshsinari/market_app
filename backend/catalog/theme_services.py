@@ -9,7 +9,7 @@ COLOUR_FIELDS = (
     "categories_color", "latest_color", "bestsellers_color",
 )
 # Choices keep their stored value; "" (or the default) means the built-in look.
-FIELDS = COLOUR_FIELDS + ("gradient_direction",)
+FIELDS = COLOUR_FIELDS + ("gradient_direction", "banner_width", "sections_width")
 SWITCHES = ("gradient_enabled", "sections_enabled")
 GRADIENT_ONLY = ("background_color2",)
 SECTION_ONLY = ("categories_color", "latest_color", "bestsellers_color")

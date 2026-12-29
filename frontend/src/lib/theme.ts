@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 
-import { useStoreInfo } from '@/api/store'
-import type { GradientDirection, SectionColour, StoreTheme } from '@/api/theme'
+import type { GradientDirection, StoreTheme, StoreWidth } from '@/api/theme'
 
 const DIRECTIONS: Record<GradientDirection, string> = { DOWN: 'to bottom', RIGHT: 'to right', DIAGONAL: 'to bottom right' }
 
@@ -25,19 +24,9 @@ export function backgroundStyle(theme: Pick<StoreTheme, 'background_color' | 'ba
   return { backgroundColor: theme.background_color }
 }
 
-/**
- * Props for a home page section: a band of colour across the whole width of the page behind it
- * when the admin chose a colour, nothing otherwise. The shadow and the clip paint the colour out
- * to both screen edges without making the page scroll sideways.
- */
-export function useSectionBand(section: SectionColour): { className: string; style?: CSSProperties } {
-  const colour = useStoreInfo().data?.theme[section]
-
-  // Sections sit directly against each other and carry their own vertical space, so a band has no gap above or below it.
-  return colour
-    ? {
-        className: 'py-6',
-        style: { backgroundColor: colour, boxShadow: `0 0 0 100vmax ${colour}`, clipPath: 'inset(0 -100vmax)' },
-      }
-    : { className: 'py-4' }
+export const WIDTH_LABELS: Record<StoreWidth, string> = {
+  NARROW: 'Narrow',
+  STANDARD: 'Standard',
+  WIDE: 'Wide (default)',
+  FULL: 'Full width of the screen',
 }

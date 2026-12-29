@@ -461,6 +461,16 @@ class StorefrontSettings(models.Model):
         RIGHT = "RIGHT"  # left to right
         DIAGONAL = "DIAGONAL"  # top left to bottom right
 
+    class Width(models.TextChoices):
+        NARROW = "NARROW"  # 64rem
+        STANDARD = "STANDARD"  # 72rem
+        WIDE = "WIDE"  # 96rem, the original width
+        FULL = "FULL"  # the whole browser width
+
+    # How wide the home page slider and the home page sections are (the sections are all the rows except the slider).
+    banner_width = models.CharField(max_length=10, choices=Width.choices, default=Width.WIDE)
+    sections_width = models.CharField(max_length=10, choices=Width.choices, default=Width.WIDE)
+
     # Switches: the colours below are kept when a switch is off, but the store ignores them.
     gradient_enabled = models.BooleanField(default=False)
     sections_enabled = models.BooleanField(default=False)

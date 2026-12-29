@@ -3,9 +3,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { request } from '@/lib/api'
 
 /** Colours are "#rrggbb"; an empty string means the built-in look. */
+export type StoreWidth = 'NARROW' | 'STANDARD' | 'WIDE' | 'FULL'
+
 export type GradientDirection = 'DOWN' | 'RIGHT' | 'DIAGONAL'
 
 export type StoreTheme = {
+  /** How wide the home page slider and the home page rows are. */
+  banner_width: StoreWidth
+  sections_width: StoreWidth
   /** Switches. The colours behind an off switch are kept, but the store ignores them. */
   gradient_enabled: boolean
   sections_enabled: boolean

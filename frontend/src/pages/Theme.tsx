@@ -1,16 +1,18 @@
 import { useState } from 'react'
 
-import { useAdminTheme, useBrandPicture, useSaveTheme, type BrandPicture, type GradientDirection, type StoreTheme, type StoredTheme } from '@/api/theme'
+import { useAdminTheme, useBrandPicture, useSaveTheme, type BrandPicture, type GradientDirection, type StoreWidth, type StoreTheme, type StoredTheme } from '@/api/theme'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { FormError } from '@/components/Field'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/input'
 import { ApiError } from '@/lib/api'
 import { contrast, isHex, readableOn } from '@/lib/colour'
-import { backgroundStyle, DIRECTION_LABELS } from '@/lib/theme'
+import { backgroundStyle, DIRECTION_LABELS, WIDTH_LABELS } from '@/lib/theme'
 
 // What a blank colour looks like on the storefront, used for the preview only.
 const DEFAULTS: StoreTheme = {
+  banner_width: 'WIDE',
+  sections_width: 'WIDE',
   gradient_enabled: false,
   sections_enabled: false,
   background_color: '#f8fafc',
@@ -25,12 +27,13 @@ const DEFAULTS: StoreTheme = {
 }
 
 const BLANK_THEME: StoreTheme = {
+  banner_width: 'WIDE', sections_width: 'WIDE',
   gradient_enabled: false, sections_enabled: false,
   background_color: '', background_color2: '', gradient_direction: 'DOWN', surface_color: '', text_color: '', accent_color: '',
   categories_color: '', latest_color: '', bestsellers_color: '',
 }
 
-type ColourKey = Exclude<keyof StoreTheme, 'gradient_direction' | 'gradient_enabled' | 'sections_enabled'>
+type ColourKey = Exclude<keyof StoreTheme, 'gradient_direction' | 'gradient_enabled' | 'sections_enabled' | 'banner_width' | 'sections_width'>
 
 const FIELDS: { key: ColourKey; label: string; hint: string }[] = [
   { key: 'background_color', label: 'Page background', hint: 'Behind everything. Replaces the soft pattern.' },
@@ -209,6 +212,28 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
             onChange={(value) => setTheme({ ...theme, [field.key]: value })}
           />
         ))}
+
+        <fieldset className="space-y-3 rounded-md border border-slate-200 p-3">
+          <legend className="px-1 text-sm font-medium">Home page width</legend>
+          {([
+            ['banner_width', 'Banner (slider)', 'Full width runs the pictures edge to edge, without rounded corners.'],
+            ['sections_width', 'Sections', 'Categories, Latest and Bestsellers. Coloured bands always run across the whole page; this is how wide their content is.'],
+          ] as const).map(([key, label, hint]) => (
+            <div key={key} className="space-y-1">
+              <label htmlFor={key} className="text-sm font-medium">
+                {label}
+              </label>
+              <Select id={key} className="max-w-xs" value={theme[key]} onChange={(event) => setTheme({ ...theme, [key]: event.target.value as StoreWidth })}>
+                {Object.entries(WIDTH_LABELS).map(([value, text]) => (
+                  <option key={value} value={value}>
+                    {text}
+                  </option>
+                ))}
+              </Select>
+              <p className="text-xs text-slate-500">{hint}</p>
+            </div>
+          ))}
+        </fieldset>
 
         <fieldset className="space-y-3 rounded-md border border-slate-200 p-3">
           <label className="flex items-center gap-2 text-sm font-medium">

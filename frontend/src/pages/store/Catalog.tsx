@@ -14,7 +14,7 @@ import { useStoreBestsellers } from '@/api/bestsellers'
 import { Bestsellers } from '@/components/store/Bestsellers'
 import { HeroSlider } from '@/components/store/HeroSlider'
 import { LatestProducts } from '@/components/store/LatestProducts'
-import { useSectionBand } from '@/lib/theme'
+import { Container, HomeSection } from '@/components/store/Container'
 import { ProductCard, ProductGridSkeleton } from '@/components/store/ProductCard'
 import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -60,12 +60,11 @@ function abstractBackground(name: string) {
 
 /** The top level categories as picture tiles, for the home page. The tiles stretch to fill the row. */
 function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
-  const band = useSectionBand('categories_color')
 
   if (nodes.length === 0) return null
 
   return (
-    <section aria-labelledby="categories-heading" className={`space-y-3 ${band.className}`} style={band.style}>
+    <HomeSection colour="categories_color" labelledBy="categories-heading">
       <h2 id="categories-heading" className="text-xl font-semibold">
         Categories
       </h2>
@@ -92,7 +91,7 @@ function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
           </li>
         ))}
       </ul>
-    </section>
+    </HomeSection>
   )
 }
 
@@ -266,21 +265,23 @@ export function CatalogPage() {
 
   const title = q ? `Results for “${q}”` : (category?.name ?? 'All products')
 
-  return (
-    <div className="space-y-4">
-      {isHome && (
-        <div className="-mb-6 flex flex-col">
-          <div className="mb-4">
-            <HeroSlider />
-          </div>
-          {bestsellers.data?.placement === 'TOP' && <Bestsellers products={bestsellers.data.products} />}
-          <CategoryTiles nodes={tree} />
-          {bestsellers.data?.placement === 'AFTER_CATEGORIES' && <Bestsellers products={bestsellers.data.products} />}
-          <LatestProducts />
-          {bestsellers.data?.placement === 'AFTER_LATEST' && <Bestsellers products={bestsellers.data.products} />}
+  if (isHome) {
+    return (
+      <div className="flex flex-col pt-6">
+        <div className="pb-2">
+          <HeroSlider />
         </div>
-      )}
+        {bestsellers.data?.placement === 'TOP' && <Bestsellers products={bestsellers.data.products} />}
+        <CategoryTiles nodes={tree} />
+        {bestsellers.data?.placement === 'AFTER_CATEGORIES' && <Bestsellers products={bestsellers.data.products} />}
+        <LatestProducts />
+        {bestsellers.data?.placement === 'AFTER_LATEST' && <Bestsellers products={bestsellers.data.products} />}
+      </div>
+    )
+  }
 
+  const content = (
+    <div className="space-y-4">
       {/* On a category page: the path and the next categories. On a search: the top level, to narrow it down. */}
       {!isHome && !notFound && (slug ? trail.length > 0 : true) && (
         <CategoryTrail tree={tree} trail={trail} search={search} />
@@ -365,4 +366,7 @@ export function CatalogPage() {
       )}
     </div>
   )
+
+  // At "/" (home with filters on) the shell leaves the width to the page; elsewhere it has already centred it.
+  return pathname === '/' ? <Container className="py-6">{content}</Container> : content
 }

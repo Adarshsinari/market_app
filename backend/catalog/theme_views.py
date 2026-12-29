@@ -12,6 +12,8 @@ from .theme_services import ThemeImageService, ThemeService
 class ThemeWriteSerializer(serializers.Serializer):
     # Shape only; the model checks the "#rrggbb" format.
     background_color = serializers.CharField(max_length=7, allow_blank=True)
+    banner_width = serializers.ChoiceField(choices=StorefrontSettings.Width.choices)
+    sections_width = serializers.ChoiceField(choices=StorefrontSettings.Width.choices)
     gradient_enabled = serializers.BooleanField()
     sections_enabled = serializers.BooleanField()
     background_color2 = serializers.CharField(max_length=7, allow_blank=True)
