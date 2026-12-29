@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import { useAdminTheme, useBrandPicture, useSaveTheme, type BrandPicture, type GradientDirection, type StoreWidth, type StoreTheme, type StoredTheme } from '@/api/theme'
 import { PageSkeleton } from '@/components/PageSkeleton'
@@ -34,6 +34,10 @@ const BLANK_THEME: StoreTheme = {
   categories_color: '', latest_color: '', bestsellers_color: '',
 }
 
+// A card's title, and the small label above each field inside it.
+const CARD_TITLE = 'border-b border-slate-100 pb-3 text-lg font-semibold text-slate-900'
+const FIELD_LABEL = 'block text-sm font-medium text-slate-600'
+
 type ColourKey = Exclude<keyof StoreTheme, 'gradient_direction' | 'gradient_enabled' | 'sections_enabled' | 'banner_width' | 'sections_width'>
 
 const FIELDS: { key: ColourKey; label: string; hint: string }[] = [
@@ -51,20 +55,20 @@ const SECTIONS: { key: ColourKey; label: string; hint: string }[] = [
 ]
 
 function ColourField({ label, hint, value, fallback, onChange }: { label: string; hint: string; value: string; fallback: string; onChange: (value: string) => void }) {
+  const id = useId()
+
   return (
     <div className="space-y-1">
-      <label className="text-sm font-medium">
+      <label htmlFor={id} className={FIELD_LABEL}>
         {label}
-        <span className="ml-2 inline-flex items-center gap-2 align-middle">
-          <input
-            type="color"
-            aria-label={`${label} colour`}
-            className="h-8 w-12 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
-            value={isHex(value) ? value : fallback}
-            onChange={(event) => onChange(event.target.value)}
-          />
-        </span>
       </label>
+      <input
+        id={id}
+        type="color"
+        className="block h-9 w-16 cursor-pointer rounded border border-slate-300 bg-white p-0.5"
+        value={isHex(value) ? value : fallback}
+        onChange={(event) => onChange(event.target.value)}
+      />
       <p className="text-xs text-slate-500">
         {value ? value : 'Built-in look'} · {hint}{' '}
         {value && (
@@ -131,7 +135,7 @@ function BrandUpload({ kind, label, info, current }: { kind: BrandPicture; label
 
   return (
     <div className="space-y-2">
-      <p className="flex items-center gap-1 text-sm font-medium">
+      <p className="flex items-center gap-1 text-sm font-medium text-slate-600">
         {label}
         <InfoTip label={label}>{info}</InfoTip>
       </p>
@@ -197,7 +201,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_24rem]">
       <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm lg:col-span-2">
-        <h2 className="font-medium">Logo and favicon</h2>
+        <h2 className={CARD_TITLE}>Logo and favicon</h2>
         <div className="grid gap-5 sm:grid-cols-2">
           <BrandUpload kind="logo" label="Logo" current={pictures.logo} info="Shown in the header instead of your store name. JPEG, PNG or WebP, up to 5 MB. A wide picture on a transparent background works best." />
           <BrandUpload kind="favicon" label="Favicon" current={pictures.favicon} info="The small icon in the browser tab. Use a square picture, at least 64 × 64 pixels (JPEG, PNG or WebP, up to 5 MB)." />
@@ -206,7 +210,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
 
       <div className="space-y-5">
         <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-          <h2 className="font-medium">Colours</h2>
+          <h2 className={CARD_TITLE}>Colours</h2>
           <div className="grid gap-5 sm:grid-cols-2">
             {FIELDS.map((field) => (
               <ColourField
@@ -222,7 +226,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
         </section>
 
         <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-          <h2 className="font-medium">Home page width</h2>
+          <h2 className={CARD_TITLE}>Home page width</h2>
           <div className="grid gap-5 sm:grid-cols-2">
             {([
               ['banner_width', 'Banner', 'How wide the slider at the top of the home page is. Full width runs the pictures edge to edge, without rounded corners.'],
@@ -230,7 +234,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
             ] as const).map(([key, label, info]) => (
               <div key={key} className="space-y-1">
                 <div className="flex items-center gap-1">
-                  <label htmlFor={key} className="text-sm font-medium">
+                  <label htmlFor={key} className="text-sm font-medium text-slate-600">
                     {label}
                   </label>
                   <InfoTip label={label}>{info}</InfoTip>
@@ -248,7 +252,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
         </section>
 
         <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-          <label className="flex items-center gap-2 font-medium">
+          <label className={`flex items-center gap-2 ${CARD_TITLE}`}>
             <input type="checkbox" checked={theme.sections_enabled} onChange={(event) => setTheme({ ...theme, sections_enabled: event.target.checked })} />
             Section colours
           </label>
@@ -274,7 +278,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
         </section>
 
         <section className="space-y-4 rounded-lg bg-white p-5 shadow-sm">
-          <label className="flex items-center gap-2 font-medium">
+          <label className={`flex items-center gap-2 ${CARD_TITLE}`}>
             <input type="checkbox" checked={theme.gradient_enabled} onChange={(event) => setTheme({ ...theme, gradient_enabled: event.target.checked })} />
             Gradient background
           </label>
@@ -290,7 +294,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
                   onChange={(value) => setTheme({ ...theme, background_color2: value })}
                 />
                 <div className="space-y-1">
-                  <label htmlFor="gradient-direction" className="text-sm font-medium">
+                  <label htmlFor="gradient-direction" className={FIELD_LABEL}>
                     Direction
                   </label>
                   <Select
@@ -335,7 +339,7 @@ function Editor({ saved, pictures }: { saved: StoreTheme; pictures: Pick<StoredT
       </div>
 
       <div className="space-y-2 lg:sticky lg:top-4 lg:self-start">
-        <h2 className="text-sm font-medium">Preview</h2>
+        <h2 className="text-lg font-semibold text-slate-900">Preview</h2>
         <Preview theme={theme} />
         <p className="text-xs text-slate-500">A rough guide. Open your store to see the real thing.</p>
       </div>
