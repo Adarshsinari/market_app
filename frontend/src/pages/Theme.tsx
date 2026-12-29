@@ -91,7 +91,7 @@ function Preview({ theme }: { theme: StoreTheme }) {
           2
         </span>
       </div>
-      <div className="my-3 grid grid-cols-2 gap-3 px-3 py-3" style={colours.panel ? { backgroundColor: colours.panel } : undefined}>
+      <div className="grid grid-cols-2 gap-3 px-3 py-4" style={colours.panel ? { backgroundColor: colours.panel } : undefined}>
         {['Linen shirt', 'Canvas bag'].map((name) => (
           <div key={name} className="space-y-1 rounded-md p-3" style={{ backgroundColor: colours.surface }}>
             <div className="h-14 rounded" style={{ backgroundColor: colours.bg }} />

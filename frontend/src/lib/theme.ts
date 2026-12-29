@@ -30,13 +30,14 @@ export function backgroundStyle(theme: Pick<StoreTheme, 'background_color' | 'ba
  * when the admin chose a colour, nothing otherwise. The shadow and the clip paint the colour out
  * to both screen edges without making the page scroll sideways.
  */
-export function useSectionBand(section: SectionColour): { className?: string; style?: CSSProperties } {
+export function useSectionBand(section: SectionColour): { className: string; style?: CSSProperties } {
   const colour = useStoreInfo().data?.theme[section]
 
+  // Sections sit directly against each other and carry their own vertical space, so a band has no gap above or below it.
   return colour
     ? {
         className: 'py-6',
         style: { backgroundColor: colour, boxShadow: `0 0 0 100vmax ${colour}`, clipPath: 'inset(0 -100vmax)' },
       }
-    : {}
+    : { className: 'py-4' }
 }

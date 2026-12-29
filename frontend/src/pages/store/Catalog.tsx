@@ -65,7 +65,7 @@ function CategoryTiles({ nodes }: { nodes: StoreCategory[] }) {
   if (nodes.length === 0) return null
 
   return (
-    <section aria-labelledby="categories-heading" className={`space-y-3 ${band.className ?? ''}`} style={band.style}>
+    <section aria-labelledby="categories-heading" className={`space-y-3 ${band.className}`} style={band.style}>
       <h2 id="categories-heading" className="text-xl font-semibold">
         Categories
       </h2>
@@ -269,8 +269,10 @@ export function CatalogPage() {
   return (
     <div className="space-y-4">
       {isHome && (
-        <div className="space-y-8 pb-2">
-          <HeroSlider />
+        <div className="-mb-6 flex flex-col">
+          <div className="mb-4">
+            <HeroSlider />
+          </div>
           {bestsellers.data?.placement === 'TOP' && <Bestsellers products={bestsellers.data.products} />}
           <CategoryTiles nodes={tree} />
           {bestsellers.data?.placement === 'AFTER_CATEGORIES' && <Bestsellers products={bestsellers.data.products} />}

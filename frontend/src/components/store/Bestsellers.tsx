@@ -9,7 +9,7 @@ export function Bestsellers({ products }: { products: StoreProductCard[] }) {
   if (products.length === 0) return null
 
   return (
-    <section aria-labelledby="bestsellers-heading" className={`space-y-3 ${band.className ?? ''}`} style={band.style}>
+    <section aria-labelledby="bestsellers-heading" className={`space-y-3 ${band.className}`} style={band.style}>
       <h2 id="bestsellers-heading" className="text-xl font-semibold">
         Bestsellers
       </h2>

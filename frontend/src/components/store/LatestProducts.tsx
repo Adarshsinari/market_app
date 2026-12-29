@@ -14,7 +14,7 @@ export function LatestProducts() {
   if (!latest.isPending && products.length === 0) return null
 
   return (
-    <section aria-labelledby="latest-heading" className={`space-y-3 ${band.className ?? ''}`} style={band.style}>
+    <section aria-labelledby="latest-heading" className={`space-y-3 ${band.className}`} style={band.style}>
       <h2 id="latest-heading" className="text-xl font-semibold">
         Latest
       </h2>
