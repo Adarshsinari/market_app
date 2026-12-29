@@ -15,7 +15,7 @@ import { ApiError } from '@/lib/api'
 import { applyServerErrors } from '@/lib/forms'
 
 const schema = z.object({
-  title: z.string().trim().min(1, 'Enter a title.').max(120),
+  title: z.string().trim().max(120),
   subtitle: z.string().trim().max(300),
   button_label: z.string().trim().max(40),
   link: z.string().trim().max(500),
@@ -57,10 +57,10 @@ function BannerForm({ banner, onDone }: { banner?: Banner; onDone: () => void })
 
   return (
     <form onSubmit={submit} className="space-y-3" noValidate>
-      <Field label="Title" htmlFor="b-title" error={errors.title?.message}>
+      <Field label="Title (optional)" htmlFor="b-title" error={errors.title?.message}>
         <Input id="b-title" {...form.register('title')} />
       </Field>
-      <Field label="Text under the title" htmlFor="b-sub" error={errors.subtitle?.message}>
+      <Field label="Text under the title (optional)" htmlFor="b-sub" error={errors.subtitle?.message}>
         <Input id="b-sub" placeholder="Up to 50% off this week" {...form.register('subtitle')} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
@@ -161,7 +161,7 @@ export function BannersPage() {
             <img src={banner.image} alt="" className="h-16 w-40 shrink-0 rounded object-cover" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <p className="truncate font-medium">{banner.title}</p>
+                <p className="truncate font-medium">{banner.title || <span className="text-slate-400">Picture only</span>}</p>
                 <StatusBadge status={banner.status} />
               </div>
               {banner.subtitle && <p className="truncate text-sm text-slate-500">{banner.subtitle}</p>}

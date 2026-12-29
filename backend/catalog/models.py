@@ -384,7 +384,7 @@ class Banner(models.Model):
         related_name="banners",
     )
 
-    title = models.CharField(max_length=120)
+    title = models.CharField(max_length=120, blank=True)
 
     subtitle = models.CharField(max_length=300, blank=True)
 

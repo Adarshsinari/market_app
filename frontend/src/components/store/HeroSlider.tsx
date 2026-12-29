@@ -28,6 +28,12 @@ function SlideButton({ banner }: { banner: StoreBanner }) {
   )
 }
 
+function PictureLink({ banner }: { banner: StoreBanner }) {
+  const props = { className: 'absolute inset-0', 'aria-label': banner.title || 'See this offer' }
+
+  return banner.link.startsWith('/') ? <Link to={banner.link} {...props} /> : <a href={banner.link} rel="noreferrer" {...props} />
+}
+
 /** The home page slides set by the store's admin. Shows nothing when there are none. */
 export function HeroSlider() {
   const query = useStoreBanners()
@@ -84,12 +90,17 @@ export function HeroSlider() {
             aria-hidden={position !== current}
             className="relative aspect-[16/6] min-w-full"
           >
-            <img src={banner.image} alt="" className="size-full object-cover" />
-            <div className="absolute inset-0 flex flex-col justify-center bg-gradient-to-r from-black/60 to-transparent p-6 text-white sm:p-10">
-              <h2 className="max-w-md text-2xl font-semibold sm:text-4xl">{banner.title}</h2>
-              {banner.subtitle && <p className="mt-2 max-w-md text-sm sm:text-base">{banner.subtitle}</p>}
-              <div>{position === current && <SlideButton banner={banner} />}</div>
-            </div>
+            <img src={banner.image} alt={banner.title} className="size-full object-cover" />
+            {/* Text, the dark fade behind it and the button only appear when the admin filled them in. */}
+            {(banner.title || banner.subtitle || (banner.link && banner.button_label)) && (
+              <div className="absolute inset-0 flex flex-col justify-center bg-gradient-to-r from-black/60 to-transparent p-6 text-white sm:p-10">
+                {banner.title && <h2 className="max-w-md text-2xl font-semibold sm:text-4xl">{banner.title}</h2>}
+                {banner.subtitle && <p className="mt-2 max-w-md text-sm sm:text-base">{banner.subtitle}</p>}
+                <div>{position === current && <SlideButton banner={banner} />}</div>
+              </div>
+            )}
+            {/* A link with no button text makes the whole picture the link. */}
+            {banner.link && !banner.button_label && position === current && <PictureLink banner={banner} />}
           </div>
         ))}
       </div>

@@ -26,7 +26,7 @@ class StoreBannerSerializer(BannerSerializer):
 class BannerWriteSerializer(serializers.Serializer):
     """Shape checks only; the link rule and the limit are in the model and service."""
 
-    title = serializers.CharField(max_length=120)
+    title = serializers.CharField(max_length=120, required=False, allow_blank=True)
     subtitle = serializers.CharField(max_length=300, required=False, allow_blank=True)
     button_label = serializers.CharField(max_length=40, required=False, allow_blank=True)
     link = serializers.CharField(max_length=500, required=False, allow_blank=True)

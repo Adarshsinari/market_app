@@ -75,7 +75,10 @@ class BannerAPITests(APITestCase):
         self.assertEqual([b["title"] for b in self.shop()], ["Three", "Two", "One"])
 
     def test_rejects_bad_input(self):
-        self.assertEqual(self.create(title="").status_code, 400)
+        # Only the picture is required: the title, text, button and link are all optional.
+        bare = self.client.post(reverse("admin-banners"), {"image": picture()}, format="multipart")
+        self.assertEqual(bare.status_code, 201, bare.data)
+        self.assertEqual((bare.data["data"]["title"], bare.data["data"]["link"]), ("", ""))
         self.assertEqual(self.client.post(reverse("admin-banners"), {"title": "x"}, format="multipart").status_code, 400)
         self.assertEqual(self.create(image=picture("GIF", "a.gif")).status_code, 400)
         for link in ("javascript:alert(1)", "//evil.com", "shop"):
