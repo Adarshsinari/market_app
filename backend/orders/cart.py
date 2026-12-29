@@ -1,5 +1,5 @@
 from catalog.models import Product, ProductVariant
-from catalog.storefront_services import StorefrontService
+from storefront.services import StorefrontService
 
 from .services import MAX_QUANTITY
 

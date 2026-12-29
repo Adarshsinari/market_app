@@ -7,13 +7,14 @@ from django.core.management.base import BaseCommand, CommandError
 from django.utils.text import slugify
 from PIL import Image, ImageDraw, ImageFont
 
-from catalog.banner_services import MAX_ACTIVE_BANNERS, BannerService
 from catalog.category_image_services import CategoryImageService
-from catalog.models import Banner, Category, Product
-from catalog.review_services import ReviewService
+from catalog.models import Category, Product
 from catalog.product_image_services import ImageService
 from catalog.product_services import ProductService
 from catalog.services import CategoryService
+from reviews.services import ReviewService
+from storefront.banner_services import MAX_ACTIVE_BANNERS, BannerService
+from storefront.models import Banner
 from clients.models import Client
 from orders.models import Order
 from orders.services import OrderService

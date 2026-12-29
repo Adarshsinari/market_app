@@ -1,6 +1,6 @@
 from django.db import migrations, models
 
-import catalog.models
+import storefront.models
 
 
 def move_rows(apps, schema_editor):
@@ -24,6 +24,6 @@ class Migration(migrations.Migration):
     ]
 
     operations = [
-        migrations.AddField("storefrontsettings", "categories", models.JSONField(default=catalog.models.default_categories)),
+        migrations.AddField("storefrontsettings", "categories", models.JSONField(default=storefront.models.default_categories)),
         migrations.RunPython(move_rows, migrations.RunPython.noop),
     ]

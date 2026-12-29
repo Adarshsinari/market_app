@@ -9,7 +9,9 @@ from clients.models import Client
 from orders.models import Order
 from users.models import User
 
-from .models import Banner, Category, Product, ProductImage
+from storefront.models import Banner
+
+from .models import Category, Product, ProductImage
 
 MEDIA_ROOT = tempfile.mkdtemp()
 

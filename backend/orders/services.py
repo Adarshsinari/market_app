@@ -8,7 +8,7 @@ from rest_framework.exceptions import NotFound, ValidationError
 from catalog.models import Product, ProductVariant
 from catalog.product_services import save_checked
 from catalog.services import lock_store
-from catalog.storefront_services import StorefrontService
+from storefront.services import StorefrontService
 
 from .emails import send_order_email
 from .models import FIRST_ORDER_NUMBER, SHIPPING_FIELD_NAMES, Order, OrderItem

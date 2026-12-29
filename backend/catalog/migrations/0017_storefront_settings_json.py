@@ -1,6 +1,6 @@
 from django.db import migrations, models
 
-import catalog.models
+import storefront.models
 
 # New key -> old column
 GENERAL = {
@@ -53,10 +53,10 @@ class Migration(migrations.Migration):
 
     operations = (
         [
-            migrations.AddField("storefrontsettings", "general", models.JSONField(default=catalog.models.default_general)),
-            migrations.AddField("storefrontsettings", "bestsellers", models.JSONField(default=catalog.models.default_bestsellers)),
-            migrations.AddField("storefrontsettings", "latest", models.JSONField(default=catalog.models.default_latest)),
-            migrations.AddField("storefrontsettings", "custom", models.JSONField(default=catalog.models.default_custom)),
+            migrations.AddField("storefrontsettings", "general", models.JSONField(default=storefront.models.default_general)),
+            migrations.AddField("storefrontsettings", "bestsellers", models.JSONField(default=storefront.models.default_bestsellers)),
+            migrations.AddField("storefrontsettings", "latest", models.JSONField(default=storefront.models.default_latest)),
+            migrations.AddField("storefrontsettings", "custom", models.JSONField(default=storefront.models.default_custom)),
             migrations.RunPython(to_json, migrations.RunPython.noop),
         ]
         + [migrations.RemoveField("storefrontsettings", old) for old in GENERAL.values()]
