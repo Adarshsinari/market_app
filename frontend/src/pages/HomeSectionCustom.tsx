@@ -66,7 +66,7 @@ export function HomeSectionCustomPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-2xl font-semibold">Custom section</h1>
+      <h1 className="text-2xl font-semibold">Spotlight</h1>
 
       {settings.isError && <FormError message="Could not load the settings." />}
       {settings.isPending && <PageSkeleton />}

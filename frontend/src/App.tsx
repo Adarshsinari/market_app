@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, Route, Routes } from 'react-router-dom'
 
 import { StoreShell } from '@/components/store/StoreShell'
 import { AdminAuthLayout, AdminHome, RequireAuth, RequireRole } from '@/lib/auth'
@@ -85,11 +85,17 @@ export default function App() {
         <Route path="products/new" element={<RequireRole role="ADMIN"><ProductCreatePage /></RequireRole>} />
         <Route path="products/:id" element={<RequireRole role="ADMIN"><ProductEditPage /></RequireRole>} />
         <Route path="categories" element={<RequireRole role="ADMIN"><CategoriesPage /></RequireRole>} />
-        <Route path="banners" element={<RequireRole role="ADMIN"><BannersPage /></RequireRole>} />
-        <Route path="theme" element={<RequireRole role="ADMIN"><ThemePage /></RequireRole>} />
-        <Route path="bestsellers" element={<RequireRole role="ADMIN"><BestsellersPage /></RequireRole>} />
-        <Route path="latest" element={<RequireRole role="ADMIN"><HomeSectionLatestPage /></RequireRole>} />
-        <Route path="custom-section" element={<RequireRole role="ADMIN"><HomeSectionCustomPage /></RequireRole>} />
+        <Route path="slider" element={<RequireRole role="ADMIN"><BannersPage /></RequireRole>} />
+        <Route path="colours-logo" element={<RequireRole role="ADMIN"><ThemePage /></RequireRole>} />
+        <Route path="best-sellers" element={<RequireRole role="ADMIN"><BestsellersPage /></RequireRole>} />
+        <Route path="new-arrivals" element={<RequireRole role="ADMIN"><HomeSectionLatestPage /></RequireRole>} />
+        <Route path="spotlight" element={<RequireRole role="ADMIN"><HomeSectionCustomPage /></RequireRole>} />
+        {/* The old addresses of these pages, so bookmarks keep working. */}
+        <Route path="banners" element={<Navigate to="/admin/slider" replace />} />
+        <Route path="theme" element={<Navigate to="/admin/colours-logo" replace />} />
+        <Route path="bestsellers" element={<Navigate to="/admin/best-sellers" replace />} />
+        <Route path="latest" element={<Navigate to="/admin/new-arrivals" replace />} />
+        <Route path="custom-section" element={<Navigate to="/admin/spotlight" replace />} />
         <Route path="reviews" element={<RequireRole role="ADMIN"><ReviewsPage /></RequireRole>} />
         <Route path="policies" element={<RequireRole role="ADMIN"><PoliciesPage /></RequireRole>} />
         <Route path="customers" element={<RequireRole role="ADMIN"><CustomersPage /></RequireRole>} />

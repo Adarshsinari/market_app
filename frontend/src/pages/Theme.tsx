@@ -328,7 +328,7 @@ export function ThemePage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-4">
-      <h1 className="text-2xl font-semibold">Store look</h1>
+      <h1 className="text-2xl font-semibold">Colours & logo</h1>
 
       {theme.isError && <FormError message="Could not load the colours." />}
       {theme.isPending && <PageSkeleton />}

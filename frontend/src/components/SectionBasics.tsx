@@ -43,7 +43,7 @@ export function SectionBasics({ enabled, placement, title, defaultTitle, onChang
             </option>
           ))}
         </Select>
-        <p className="text-xs text-slate-500">Rows in the same place show as Latest, then Bestsellers, then Custom.</p>
+        <p className="text-xs text-slate-500">Rows in the same place show as New arrivals, then Best sellers, then Spotlight.</p>
       </div>
     </section>
   )

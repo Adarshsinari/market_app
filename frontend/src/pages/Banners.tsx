@@ -137,7 +137,7 @@ export function BannersPage() {
     <div className="mx-auto max-w-4xl space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-semibold">Banners</h1>
+          <h1 className="text-2xl font-semibold">Slider</h1>
           <p className="text-sm text-slate-500">The slides at the top of your store's home page. Up to 10 can be shown.</p>
         </div>
         <Button onClick={() => setEditing('new')}>

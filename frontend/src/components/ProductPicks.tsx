@@ -18,7 +18,7 @@ type Props = {
   empty: string
 }
 
-/** An ordered list of picked products with a search to add more. Used by Bestsellers and the Custom section. */
+/** An ordered list of picked products with a search to add more. Used by Best sellers and Spotlight. */
 export function ProductPicks({ picks, onChange, limit, intro, empty }: Props) {
   const [q, setQ] = useState('')
 

@@ -72,7 +72,7 @@ export function HomeSectionLatestPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-2xl font-semibold">Latest</h1>
+      <h1 className="text-2xl font-semibold">New arrivals</h1>
 
       {settings.isError && <FormError message="Could not load the settings." />}
       {settings.isPending && <PageSkeleton />}
