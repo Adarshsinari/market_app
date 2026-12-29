@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { BestsellerPick } from '@/api/bestsellers'
 import { useProducts } from '@/api/products'
 import { Thumb } from '@/components/Thumb'
+import { InfoTip } from '@/components/InfoTip'
 import { StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -35,9 +36,9 @@ export function ProductPicks({ picks, onChange, limit, intro, empty }: Props) {
 
   return (
     <section className="space-y-3 rounded-lg bg-white p-5 shadow-sm">
-      <div>
+      <div className="flex items-center gap-1">
         <h2 className="font-medium">Your Picks ({picks.length} of {limit})</h2>
-        <p className="text-sm text-slate-500">{intro}</p>
+        <InfoTip label="Your Picks">{intro}</InfoTip>
       </div>
 
       {picks.length === 0 && <p className="text-sm text-slate-500">{empty}</p>}

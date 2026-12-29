@@ -18,7 +18,7 @@ export function InfoTip({ label, children }: { label: string; children: string }
       <span
         id={id}
         role="tooltip"
-        className="pointer-events-none invisible absolute top-full left-0 z-20 mt-1 w-64 rounded-md bg-slate-900 p-2 text-xs font-normal text-white shadow-lg group-focus-within:visible group-hover:visible"
+        className="pointer-events-none invisible absolute top-full left-1/2 z-20 mt-1 w-56 -translate-x-1/2 rounded-md bg-slate-900 p-2 text-xs font-normal text-white shadow-lg group-focus-within:visible group-hover:visible"
       >
         {children}
       </span>

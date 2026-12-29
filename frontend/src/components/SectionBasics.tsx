@@ -1,3 +1,4 @@
+import { InfoTip } from '@/components/InfoTip'
 import { PLACEMENT_LABELS, type Placement } from '@/api/bestsellers'
 import { Input, Select } from '@/components/ui/input'
 
@@ -19,9 +20,12 @@ export function SectionBasics({ enabled, placement, title, defaultTitle, onChang
       </label>
 
       <div className="max-w-sm space-y-1">
-        <label htmlFor="section-title" className="text-sm font-medium">
-          Title
-        </label>
+        <div className="flex items-center gap-1">
+          <label htmlFor="section-title" className="text-sm font-medium">
+            Title
+          </label>
+          <InfoTip label="Title">{`Leave it empty to use the default, "${defaultTitle}".`}</InfoTip>
+        </div>
         <Input
           id="section-title"
           maxLength={60}
@@ -29,13 +33,15 @@ export function SectionBasics({ enabled, placement, title, defaultTitle, onChang
           value={title}
           onChange={(event) => onChange({ title: event.target.value })}
         />
-        <p className="text-xs text-slate-500">Leave it empty to use the default, "{defaultTitle}".</p>
       </div>
 
       <div className="max-w-sm space-y-1">
-        <label htmlFor="section-placement" className="text-sm font-medium">
-          Where On The Home Page
-        </label>
+        <div className="flex items-center gap-1">
+          <label htmlFor="section-placement" className="text-sm font-medium">
+            Where On The Home Page
+          </label>
+          <InfoTip label="Where On The Home Page">Rows in the same place show as New arrivals, then Best sellers, then Spotlight.</InfoTip>
+        </div>
         <Select id="section-placement" value={placement} onChange={(event) => onChange({ placement: event.target.value as Placement })}>
           {Object.entries(PLACEMENT_LABELS).map(([value, label]) => (
             <option key={value} value={value}>
@@ -43,7 +49,6 @@ export function SectionBasics({ enabled, placement, title, defaultTitle, onChang
             </option>
           ))}
         </Select>
-        <p className="text-xs text-slate-500">Rows in the same place show as New arrivals, then Best sellers, then Spotlight.</p>
       </div>
     </section>
   )

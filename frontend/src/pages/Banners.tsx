@@ -71,7 +71,7 @@ function BannerForm({ banner, onDone }: { banner?: Banner; onDone: () => void })
           label="Button Link"
           htmlFor="b-link"
           error={errors.link?.message}
-          hint="A page such as /c/shoes, or a full https:// address."
+          info="A page such as /c/shoes, or a full https:// address."
         >
           <Input id="b-link" placeholder="/c/shoes" {...form.register('link')} />
         </Field>
@@ -79,7 +79,7 @@ function BannerForm({ banner, onDone }: { banner?: Banner; onDone: () => void })
       <Field
         label={banner ? 'Replace picture (optional)' : 'Picture'}
         htmlFor="b-image"
-        hint="JPEG, PNG or WebP, up to 5 MB. Wide pictures (about 8:3) look best."
+        info="JPEG, PNG or WebP, up to 5 MB. Wide pictures (about 8:3) look best."
       >
         <input
           id="b-image"

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { Placement } from '@/api/bestsellers'
 import { useLatestSettings, useSaveLatest, type LatestSettings } from '@/api/homeSections'
 import { FormError } from '@/components/Field'
+import { InfoTip } from '@/components/InfoTip'
 import { PageSkeleton } from '@/components/PageSkeleton'
 import { SectionBasics } from '@/components/SectionBasics'
 import { Button } from '@/components/ui/button'
@@ -45,9 +46,12 @@ function Editor({ settings }: { settings: LatestSettings }) {
 
         <section className="space-y-2 rounded-lg bg-white p-5 shadow-sm">
           <div className="max-w-sm space-y-1">
-            <label htmlFor="latest-count" className="text-sm font-medium">
-              How Many Products
-            </label>
+            <div className="flex items-center gap-1">
+              <label htmlFor="latest-count" className="text-sm font-medium">
+                How Many Products
+              </label>
+              <InfoTip label="How Many Products">This row always shows your newest products, so there is nothing to pick.</InfoTip>
+            </div>
             <Select id="latest-count" value={count} onChange={(event) => setCount(Number(event.target.value))}>
               {settings.count_choices.map((choice) => (
                 <option key={choice} value={choice}>
@@ -55,7 +59,6 @@ function Editor({ settings }: { settings: LatestSettings }) {
                 </option>
               ))}
             </Select>
-            <p className="text-xs text-slate-500">This row always shows your newest products, so there is nothing to pick.</p>
           </div>
         </section>
       </div>
