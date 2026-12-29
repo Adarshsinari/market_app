@@ -155,7 +155,7 @@ export function BannersPage() {
         </p>
       )}
 
-      <ul className="grid gap-4 xl:grid-cols-2">
+      <ul className="space-y-3">
         {list.map((banner, position) => (
           <li key={banner.id} className="flex items-center gap-4 rounded-lg bg-white p-4 shadow-sm">
             <img src={banner.image} alt="" className="h-16 w-40 shrink-0 rounded object-cover" />
