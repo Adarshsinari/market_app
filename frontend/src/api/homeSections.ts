@@ -1,15 +1,51 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { request } from '@/lib/api'
-import type { BestsellerPick, Placement } from './bestsellers'
+import type { StoreBanner } from './banners'
+import type { BestsellerPick, Placement, StoreBestsellers } from './bestsellers'
 import type { StoreProductCard } from './store'
 
 type Row = { enabled: boolean; placement: Placement; title: string; products: StoreProductCard[] }
+
+/** How long the home page parts stay fresh, so showing them after the combined request does not fetch them again. */
+const HOME_STALE_MS = 60_000
+
+export type StoreHome = {
+  banners: StoreBanner[]
+  categories_section: CategoriesRow
+  latest: Row
+  bestsellers: StoreBestsellers
+  custom: Row
+}
+
+/**
+ * Everything the home page needs in one request. It also puts each part in the cache under its own key,
+ * so the slider and the rows (which read their own queries) find their data and ask for nothing more.
+ */
+export function useStoreHome(enabled = true) {
+  const queryClient = useQueryClient()
+
+  return useQuery({
+    enabled,
+    queryKey: ['store', 'home'],
+    staleTime: HOME_STALE_MS,
+    queryFn: async () => {
+      const home = (await request<{ data: StoreHome }>('/home/', { base: '/api/store', auth: false })).data
+
+      queryClient.setQueryData(['store', 'banners'], home.banners)
+      queryClient.setQueryData(['store', 'latest'], home.latest)
+      queryClient.setQueryData(['store', 'custom'], home.custom)
+
+      return home
+    },
+  })
+}
 
 /** What shoppers see: the Latest row and the Custom row. */
 export function useStoreLatest() {
   return useQuery({
     queryKey: ['store', 'latest'],
+    staleTime: HOME_STALE_MS,
     queryFn: async () => (await request<{ data: Row }>('/latest/', { base: '/api/store', auth: false })).data,
   })
 }
@@ -17,6 +53,7 @@ export function useStoreLatest() {
 export function useStoreCustom() {
   return useQuery({
     queryKey: ['store', 'custom'],
+    staleTime: HOME_STALE_MS,
     queryFn: async () => (await request<{ data: Row }>('/custom/', { base: '/api/store', auth: false })).data,
   })
 }
@@ -87,13 +124,6 @@ export function useSaveCustom() {
 /** The Categories row, as shoppers see it: whether it shows, where, its title and the tiles. */
 export type CategoryTile = { id: number; name: string; slug: string; image: string | null }
 export type CategoriesRow = { enabled: boolean; placement: Placement; title: string; categories: CategoryTile[] }
-
-export function useStoreCategoriesRow() {
-  return useQuery({
-    queryKey: ['store', 'categories-section'],
-    queryFn: async () => (await request<{ data: CategoriesRow }>('/categories-section/', { base: '/api/store', auth: false })).data,
-  })
-}
 
 export type CategoryPick = { id: number; name: string; status: string; image: string | null }
 

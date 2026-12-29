@@ -29,6 +29,34 @@ class HomeSectionTests(OrderAPITestCase):
         body = {"enabled": True, "placement": "BOTTOM", "title": "", "product_ids": [], **data}
         return self.client.put(reverse("admin-custom-section"), body, format="json")
 
+    # --- One request for the home page ---
+
+    def test_home_endpoint_matches_the_separate_endpoints_and_writes_nothing(self):
+        self.client.credentials()
+        home = self.client.get(reverse("store-home")).data["data"]
+
+        self.assertEqual(
+            set(home), {"banners", "categories_section", "latest", "bestsellers", "custom"}
+        )
+        for key, name in (
+            ("banners", "store-banners"),
+            ("categories_section", "store-categories-section"),
+            ("latest", "store-latest"),
+            ("bestsellers", "store-bestsellers"),
+            ("custom", "store-custom"),
+        ):
+            self.assertEqual(home[key], self.client.get(reverse(name)).data["data"], key)
+
+        # Reading the public store never creates the settings row.
+        self.assertFalse(StorefrontSettings.objects.exists())
+
+    def test_home_endpoint_follows_the_admins_choices(self):
+        self.put_latest(title="Fresh", placement="TOP")
+        self.client.credentials()
+        home = self.client.get(reverse("store-home")).data["data"]
+
+        self.assertEqual((home["latest"]["title"], home["latest"]["placement"]), ("Fresh", "TOP"))
+
     # --- Categories ---
 
     def put_categories(self, **data):

@@ -3,14 +3,13 @@ from rest_framework.response import Response
 
 from user_authentication.views import PublicAPIView
 
-from .banner_serializers import StoreBannerSerializer
-from .banner_services import BannerService
+from . import storefront_payloads as payloads
 from .storefront_serializers import (
     StoreProductCardSerializer,
     StoreProductFilterSerializer,
     StoreProductSerializer,
 )
-from .storefront_services import DEFAULT_TITLES, StorefrontService
+from .storefront_services import StorefrontService
 from .theme_services import ThemeService
 
 
@@ -35,24 +34,33 @@ class StoreBannerListView(PublicAPIView):
     """GET /api/store/banners/ — the home page slides, in order."""
 
     def get(self, request):
-        banners = BannerService.active(request.client)
-
-        return Response({"data": StoreBannerSerializer(banners, many=True).data})
+        return Response({"data": payloads.banners(request.client)})
 
 
 class StoreBestsellersView(PublicAPIView):
     """GET /api/store/bestsellers/ — the admin's picks, then the top sellers, plus where to show them."""
 
     def get(self, request):
-        settings, products = StorefrontService.bestsellers(request.client)
+        return Response({"data": payloads.bestsellers(request.client)})
+
+
+class StoreHomeView(PublicAPIView):
+    """
+    GET /api/store/home/ — everything the home page needs in one request: the slides and the four rows.
+    Each part has the same shape as its own endpoint (banners/, categories-section/, latest/, bestsellers/, custom/).
+    """
+
+    def get(self, request):
+        client = request.client
 
         return Response(
             {
                 "data": {
-                    "enabled": settings.bestsellers_enabled,
-                    "placement": settings.bestsellers_placement,
-                    "title": settings.bestsellers_title or DEFAULT_TITLES["bestsellers"],
-                    "products": StoreProductCardSerializer(products, many=True).data,
+                    "banners": payloads.banners(client),
+                    "categories_section": payloads.categories_section(client),
+                    "latest": payloads.latest(client),
+                    "bestsellers": payloads.bestsellers(client),
+                    "custom": payloads.custom(client),
                 }
             }
         )

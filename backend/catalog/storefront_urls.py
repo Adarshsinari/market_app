@@ -5,6 +5,7 @@ from .storefront_views import (
     StoreBannerListView,
     StoreBestsellersView,
     StoreCategoryListView,
+    StoreHomeView,
     StoreInfoView,
     StoreProductDetailView,
     StoreSimilarProductsView,
@@ -16,6 +17,7 @@ from .review_views import MyReviewView, ProductReviewListView
 
 urlpatterns = [
     path("", StoreInfoView.as_view(), name="store-info"),
+    path("home/", StoreHomeView.as_view(), name="store-home"),
     path("banners/", StoreBannerListView.as_view(), name="store-banners"),
     path("bestsellers/", StoreBestsellersView.as_view(), name="store-bestsellers"),
     path("latest/", StoreLatestView.as_view(), name="store-latest"),

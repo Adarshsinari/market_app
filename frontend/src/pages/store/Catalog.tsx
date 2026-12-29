@@ -11,14 +11,14 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input, Select } from '@/components/ui/input'
 import type { Placement } from '@/api/bestsellers'
-import { useStoreBestsellers } from '@/api/bestsellers'
-import { useStoreCategoriesRow, type CategoryTile } from '@/api/homeSections'
+import { useStoreHome, type CategoryTile } from '@/api/homeSections'
 import { Bestsellers } from '@/components/store/Bestsellers'
 import { HeroSlider } from '@/components/store/HeroSlider'
 import { CustomSection } from '@/components/store/CustomSection'
 import { LatestProducts } from '@/components/store/LatestProducts'
 import { Container, HomeSection } from '@/components/store/Container'
 import { ProductCard, ProductGridSkeleton } from '@/components/store/ProductCard'
+import { LoadingRegion, Skeleton } from '@/components/ui/skeleton'
 import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
@@ -237,8 +237,10 @@ export function CatalogPage() {
   const isHome = pathname === '/' && !slug && !q && offset === 0 && !minPrice && !maxPrice && !inStock && !params.get('ordering')
 
   const categories = useStoreCategories()
-  const bestsellers = useStoreBestsellers()
-  const categoriesRow = useStoreCategoriesRow()
+  // The home page loads in one request; it fills the cache for the slider and rows, which then render.
+  const home = useStoreHome(isHome)
+  const bestsellers = home.data?.bestsellers
+  const categoriesRow = home.data?.categories_section
   const products = useStoreProducts({
     category: slug,
     q,
@@ -271,12 +273,25 @@ export function CatalogPage() {
   // The rows that share a place show as Categories, Latest, Bestsellers, then Custom.
   const rows = (place: Placement) => (
     <>
-      {categoriesRow.data?.enabled && categoriesRow.data.placement === place && <CategoryTiles nodes={categoriesRow.data.categories} title={categoriesRow.data.title} />}
+      {categoriesRow?.enabled && categoriesRow.placement === place && <CategoryTiles nodes={categoriesRow.categories} title={categoriesRow.title} />}
       <LatestProducts slot={place} />
-      {bestsellers.data?.placement === place && <Bestsellers products={bestsellers.data.products} title={bestsellers.data.title} />}
+      {bestsellers?.placement === place && <Bestsellers products={bestsellers.products} title={bestsellers.title} />}
       <CustomSection slot={place} />
     </>
   )
+
+  if (isHome && home.isPending) {
+    return (
+      <div className="px-4 pt-6">
+        <LoadingRegion>
+          <Skeleton className="h-56 w-full rounded-lg sm:h-72" />
+        </LoadingRegion>
+        <div className="pt-6">
+          <ProductGridSkeleton count={4} />
+        </div>
+      </div>
+    )
+  }
 
   if (isHome) {
     return (

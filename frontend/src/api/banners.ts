@@ -16,6 +16,7 @@ export type Banner = StoreBanner & { sort_order: number; status: 'ACTIVE' | 'INA
 export function useStoreBanners() {
   return useQuery({
     queryKey: ['store', 'banners'],
+    staleTime: 60_000,
     queryFn: async () => (await request<{ data: StoreBanner[] }>('/banners/', { base: '/api/store', auth: false })).data,
   })
 }

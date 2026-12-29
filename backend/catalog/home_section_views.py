@@ -5,9 +5,9 @@ from store_admins.views import StoreAdminAPIView
 from user_authentication.views import PublicAPIView
 
 from .home_section_services import CategoriesRowService, CustomSectionService, LatestService
+from . import storefront_payloads as payloads
 from .models import StorefrontSettings
-from .storefront_serializers import StoreProductCardSerializer
-from .storefront_services import CATEGORY_TILE_COUNT, CUSTOM_COUNT, DEFAULT_TITLES, StorefrontService
+from .storefront_services import CATEGORY_TILE_COUNT, CUSTOM_COUNT, DEFAULT_TITLES
 
 Placement = StorefrontSettings.Placement
 
@@ -131,60 +131,21 @@ class AdminCustomView(StoreAdminAPIView):
 
 
 class StoreCategoriesRowView(PublicAPIView):
-    """GET /api/store/categories-section/ — the Categories row: whether it shows, its place, title and tiles.
-
-    Read only: no row is written.
-    """
+    """GET /api/store/categories-section/ — the Categories row: whether it shows, its place, title and tiles."""
 
     def get(self, request):
-        settings = StorefrontSettings.objects.filter(client=request.client).first() or StorefrontSettings()
-
-        return Response(
-            {
-                "data": {
-                    "enabled": settings.categories_enabled,
-                    "placement": settings.categories_placement,
-                    "title": settings.categories_title or DEFAULT_TITLES["categories"],
-                    "categories": [
-                        {"id": c.id, "name": c.name, "slug": c.slug, "image": c.image.url if c.image else None}
-                        for c in StorefrontService.category_tiles(request.client, settings)
-                    ],
-                }
-            }
-        )
+        return Response({"data": payloads.categories_section(request.client)})
 
 
 class StoreLatestView(PublicAPIView):
     """GET /api/store/latest/ — the newest products, with the row's title and place."""
 
     def get(self, request):
-        settings, products = StorefrontService.latest(request.client)
-
-        return Response(
-            {
-                "data": {
-                    "enabled": settings.latest_enabled,
-                    "placement": settings.latest_placement,
-                    "title": settings.latest_title or DEFAULT_TITLES["latest"],
-                    "products": StoreProductCardSerializer(products, many=True).data,
-                }
-            }
-        )
+        return Response({"data": payloads.latest(request.client)})
 
 
 class StoreCustomView(PublicAPIView):
     """GET /api/store/custom/ — the admin's hand-picked row."""
 
     def get(self, request):
-        settings, products = StorefrontService.custom(request.client)
-
-        return Response(
-            {
-                "data": {
-                    "enabled": settings.custom_enabled,
-                    "placement": settings.custom_placement,
-                    "title": settings.custom_title or DEFAULT_TITLES["custom"],
-                    "products": StoreProductCardSerializer(products, many=True).data,
-                }
-            }
-        )
+        return Response({"data": payloads.custom(request.client)})

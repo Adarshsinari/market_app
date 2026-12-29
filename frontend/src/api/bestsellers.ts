@@ -13,14 +13,6 @@ export const PLACEMENT_LABELS: Record<Placement, string> = {
 
 export type StoreBestsellers = { enabled: boolean; placement: Placement; title: string; products: StoreProductCard[] }
 
-export function useStoreBestsellers() {
-  return useQuery({
-    queryKey: ['store', 'bestsellers'],
-    queryFn: async () =>
-      (await request<{ data: StoreBestsellers }>('/bestsellers/', { base: '/api/store', auth: false })).data,
-  })
-}
-
 export type BestsellerPick = { id: number; name: string; status: string; image: string | null }
 
 export type BestsellerSettings = {

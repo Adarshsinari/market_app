@@ -50,6 +50,12 @@ class StorefrontService:
             yield node
             yield from StorefrontService._walk(node["children"])
 
+    @staticmethod
+    def settings(client):
+        """The store's home page settings. Read only: with no row yet, an unsaved one holds the defaults."""
+
+        return StorefrontSettings.objects.filter(client=client).first() or StorefrontSettings(client=client)
+
     @classmethod
     def category_tiles(cls, client, settings):
         """
@@ -229,7 +235,7 @@ class StorefrontService:
         """
         from orders.models import Order, OrderItem
 
-        settings, _ = StorefrontSettings.objects.get_or_create(client=client)
+        settings = cls.settings(client)
 
         if not settings.bestsellers_enabled:
             return settings, []
@@ -261,7 +267,7 @@ class StorefrontService:
     @classmethod
     def latest(cls, client):
         """(settings, products): the newest visible products, as many as the admin chose."""
-        settings, _ = StorefrontSettings.objects.get_or_create(client=client)
+        settings = cls.settings(client)
 
         if not settings.latest_enabled:
             return settings, []
@@ -271,7 +277,7 @@ class StorefrontService:
     @classmethod
     def custom(cls, client):
         """(settings, products): the admin's hand-picked products that are visible, in their order."""
-        settings, _ = StorefrontSettings.objects.get_or_create(client=client)
+        settings = cls.settings(client)
 
         if not settings.custom_enabled:
             return settings, []
